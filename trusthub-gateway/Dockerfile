@@ -14,7 +14,9 @@ FROM python:3.12-slim AS runner
 WORKDIR /app
 
 RUN groupadd --system --gid 1001 trusthub && \
-    useradd --system --uid 1001 --gid trusthub gateway
+    useradd --system --uid 1001 --gid trusthub --create-home gateway && \
+    mkdir -p /home/gateway/.trusthub && \
+    chown -R gateway:trusthub /home/gateway /app
 
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
