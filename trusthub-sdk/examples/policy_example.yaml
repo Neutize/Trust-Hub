@@ -1,0 +1,57 @@
+version: "1.0"
+default_effect: deny
+
+roles:
+  admin:
+    name: admin
+    capabilities:
+      - "*"
+  operator:
+    name: operator
+    capabilities:
+      - "tool:*"
+      - "service:read"
+  reader:
+    name: reader
+    capabilities:
+      - "service:read"
+
+bindings:
+  - role: admin
+    subjects:
+      - "did:trusthub:acme:admin-*"
+  - role: operator
+    subjects:
+      - "entity:agent"
+  - role: reader
+    subjects:
+      - "entity:human"
+
+rules:
+  - name: allow-admin-all
+    subject: "role:admin"
+    action: "*"
+    resource: "*"
+    effect: allow
+    priority: 200
+
+  - name: allow-operators-tools
+    subject: "role:operator"
+    action: "tool_call"
+    resource: "service:*"
+    effect: allow
+    priority: 100
+
+  - name: deny-payment-without-admin
+    subject: "role:operator"
+    action: "tool_call"
+    resource: "service:payment"
+    effect: deny
+    priority: 150
+
+  - name: allow-readers-read
+    subject: "role:reader"
+    action: "read"
+    resource: "*"
+    effect: allow
+    priority: 50

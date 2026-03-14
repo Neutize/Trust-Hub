@@ -1,0 +1,4 @@
+packages:
+  - "trusthub-console"
+  - "trusthub-site"
+  - "trusthub-docs"

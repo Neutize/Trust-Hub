@@ -1,0 +1,896 @@
+import React from "react";
+
+function H1({ children }: { children: React.ReactNode }) { return <h1>{children}</h1>; }
+function H2({ children }: { children: React.ReactNode }) { return <h2>{children}</h2>; }
+function H3({ children }: { children: React.ReactNode }) { return <h3>{children}</h3>; }
+function P({ children }: { children: React.ReactNode }) { return <p>{children}</p>; }
+function Code({ children }: { children: React.ReactNode }) { return <pre><code>{children}</code></pre>; }
+function Table({ headers, rows }: { headers: string[]; rows: string[][] }) {
+  return (
+    <table>
+      <thead><tr>{headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+    </table>
+  );
+}
+
+export const content: Record<string, React.ReactNode> = {
+  installation: (
+    <>
+      <H1>Installation</H1>
+      <P>Install the Trust Hub SDK using pip:</P>
+      <Code>{`pip install trusthub-sdk`}</Code>
+      <H2>Optional Dependencies</H2>
+      <P>Install with framework integrations:</P>
+      <Code>{`# Gateway (FastAPI sidecar)
+pip install trusthub-sdk[gateway]
+
+# LangChain integration
+pip install trusthub-sdk[langchain]
+
+# Claude Agent SDK integration
+pip install trusthub-sdk[claude]
+
+# Development tools
+pip install trusthub-sdk[dev]`}</Code>
+      <H2>Requirements</H2>
+      <ul>
+        <li>Python 3.10 or later</li>
+        <li>dilithium-py &gt;= 1.4.0 (ML-DSA signing)</li>
+        <li>kyber-py &gt;= 1.2.0 (ML-KEM key exchange)</li>
+        <li>pydantic &gt;= 2.0 (data models)</li>
+        <li>cryptography &gt;= 43.0 (AES-256-GCM, HKDF)</li>
+      </ul>
+      <H2>Verify Installation</H2>
+      <Code>{`trusthub version
+# Trust Hub SDK v0.1.0`}</Code>
+    </>
+  ),
+  quickstart: (
+    <>
+      <H1>Quickstart</H1>
+      <P>Create two agents with post-quantum identity and exchange signed messages.</P>
+      <Code>{`from trusthub import TrustAgent
+
+# Create agents with ML-DSA-65 identity
+alice = TrustAgent.create(org="acme", entity_type="agent")
+bob = TrustAgent.create(org="acme", entity_type="human")
+
+# Sign a message
+signed = alice.sign_message(b"Transfer $500 to account XYZ")
+print(f"DID: {alice.did}")
+print(f"Algorithm: {signed.algorithm}")  # ML-DSA-65
+
+# Verify (Bob needs Alice's DID document)
+bob._resolver.register(alice.did_document)
+assert bob.verify_message(signed, alice.did)
+print("Verified!")`}</Code>
+      <H2>Trust Scoring</H2>
+      <Code>{`from trusthub import LedgerStore, TrustScorer
+from trusthub.constants import LedgerEntryType
+
+store = LedgerStore("ledger.db")
+
+# Record trust proofs
+store.append(LedgerEntryType.TRUST_PROOF,
+             alice.did, bob.did, {"proof": "verified"})
+
+# Compute trust score
+scorer = TrustScorer(store)
+score = scorer.compute_score(bob.did)
+print(f"Trust Score: {score.score:.1%}")
+print(f"Components: {score.components}")`}</Code>
+      <H2>Next Steps</H2>
+      <ul>
+        <li><a href="/docs/dids">Learn about DIDs</a></li>
+        <li><a href="/docs/trust-ledger">Explore the Trust Ledger</a></li>
+        <li><a href="/docs/credential-exchange">Issue Verifiable Credentials</a></li>
+      </ul>
+    </>
+  ),
+  configuration: (
+    <>
+      <H1>Configuration</H1>
+      <H2>Security Levels</H2>
+      <P>Trust Hub supports three NIST post-quantum security levels:</P>
+      <Table headers={["Level", "Signing", "Key Exchange", "Equivalent"]} rows={[
+        ["2", "ML-DSA-44", "ML-KEM-512", "AES-128"],
+        ["3 (default)", "ML-DSA-65", "ML-KEM-768", "AES-192"],
+        ["5", "ML-DSA-87", "ML-KEM-1024", "AES-256"],
+      ]} />
+      <H2>Gateway Configuration</H2>
+      <Code>{`from trusthub.gateway.config import GatewayConfig
+
+config = GatewayConfig(
+    host="127.0.0.1",
+    port=8700,
+    security_level=3,
+    rate_limit_rpm=60,
+    session_ttl_seconds=3600,
+    gateway_org="my-gateway",
+)`}</Code>
+      <H2>Environment Variables</H2>
+      <Table headers={["Variable", "Default", "Description"]} rows={[
+        ["TRUSTHUB_SECURITY_LEVEL", "3", "Default NIST security level"],
+        ["TRUSTHUB_GATEWAY_HOST", "127.0.0.1", "Gateway bind address"],
+        ["TRUSTHUB_GATEWAY_PORT", "8700", "Gateway port"],
+      ]} />
+    </>
+  ),
+  dids: (
+    <>
+      <H1>Decentralized Identifiers (DIDs)</H1>
+      <P>Trust Hub uses the <code>did:trusthub</code> method to create quantum-resistant decentralized identifiers. Each DID is derived from an ML-DSA public key fingerprint.</P>
+      <H2>DID Format</H2>
+      <Code>{`did:trusthub:<org>:<base58-fingerprint>
+
+Example:
+did:trusthub:acme:7Ks9rQx2mVp3nYw...`}</Code>
+      <H2>DID Documents</H2>
+      <P>Every DID has an associated DID Document containing verification methods, authentication endpoints, and Trust Hub metadata (org, entity type, security level, capabilities).</P>
+      <H2>Creating DIDs</H2>
+      <Code>{`from trusthub import TrustAgent
+
+agent = TrustAgent.create(
+    org="acme",
+    entity_type="agent",      # agent, human, organization, orchestrator
+    security_level=3,          # NIST level 2, 3, or 5
+    capabilities=["tool:search", "tool:payment"],
+)
+
+print(agent.did)               # did:trusthub:acme:7Ks9r...
+print(agent.did_document)      # Full DID Document`}</Code>
+      <H2>Resolving DIDs</H2>
+      <Code>{`from trusthub import DIDResolver
+
+resolver = DIDResolver()
+resolver.register(agent.did_document)
+
+doc = resolver.resolve(agent.did)
+print(doc.trust_hub.entity_type)  # "agent"`}</Code>
+    </>
+  ),
+  "pqc-cryptography": (
+    <>
+      <H1>Post-Quantum Cryptography</H1>
+      <P>Trust Hub is built on NIST-standardized post-quantum algorithms that are resistant to attacks from both classical and quantum computers.</P>
+      <H2>Signing: ML-DSA (Dilithium)</H2>
+      <P>All identity and credential signatures use ML-DSA (FIPS 204), the NIST-standardized lattice-based digital signature scheme.</P>
+      <Table headers={["Parameter Set", "NIST Level", "Signature Size", "Public Key Size"]} rows={[
+        ["ML-DSA-44", "2", "2,420 bytes", "1,312 bytes"],
+        ["ML-DSA-65", "3", "3,309 bytes", "1,952 bytes"],
+        ["ML-DSA-87", "5", "4,627 bytes", "2,592 bytes"],
+      ]} />
+      <H2>Key Exchange: ML-KEM (Kyber)</H2>
+      <P>Secure agent-to-agent communication uses ML-KEM (FIPS 203) for key encapsulation, establishing shared secrets for AES-256-GCM encrypted channels.</P>
+      <H2>Hybrid Mode</H2>
+      <P>Trust Hub supports hybrid cryptography combining ECC (P-256/P-384) with PQC for transition-period security. Both signatures must verify for the message to be considered authentic.</P>
+      <Code>{`agent = TrustAgent.create(
+    org="acme",
+    entity_type="agent",
+    hybrid_mode=True  # ECC + PQC combined
+)`}</Code>
+    </>
+  ),
+  "trust-ledger": (
+    <>
+      <H1>Trust Ledger</H1>
+      <P>The Trust Ledger is an append-only, hash-chained record of trust events. Each entry is linked to the previous via SHA3-256 hashing, creating a tamper-evident chain.</P>
+      <H2>Entry Types</H2>
+      <Table headers={["Type", "Description"]} rows={[
+        ["TRUST_PROOF", "Verification proof between two entities"],
+        ["CREDENTIAL", "Credential issuance record"],
+        ["DELEGATION", "Capability delegation record"],
+        ["REVOCATION", "Revocation of a credential or delegation"],
+        ["TRUST_SCORE", "Recorded trust score computation"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`from trusthub import LedgerStore
+from trusthub.constants import LedgerEntryType
+
+store = LedgerStore("ledger.db")
+
+# Append entries
+store.append(
+    entry_type=LedgerEntryType.TRUST_PROOF,
+    issuer_did=admin.did,
+    subject_did=agent.did,
+    payload={"proof_type": "identity_verified"}
+)
+
+# Query entries
+entries = store.query(
+    subject_did=agent.did,
+    entry_type=LedgerEntryType.TRUST_PROOF
+)`}</Code>
+      <H2>Hash Chain Verification</H2>
+      <Code>{`from trusthub.ledger.integrity import verify_ledger_chain
+
+is_valid, errors = verify_ledger_chain(store)
+print(f"Chain valid: {is_valid}")`}</Code>
+    </>
+  ),
+  "merkle-proofs": (
+    <>
+      <H1>Merkle Proofs</H1>
+      <P>Trust Hub builds a Merkle tree over all ledger entries using SHA3-256. This enables compact inclusion proofs: proof that a specific entry exists in the ledger without downloading the entire chain.</P>
+      <H2>Generating Proofs</H2>
+      <Code>{`from trusthub.ledger.integrity import generate_inclusion_proof
+
+proof = generate_inclusion_proof(store, entry_id)
+print(f"Root: {proof.root_hash}")
+print(f"Path: {len(proof.proof_hashes)} nodes")`}</Code>
+      <H2>Verifying Proofs</H2>
+      <Code>{`from trusthub.ledger.integrity import verify_inclusion_proof
+
+is_valid = verify_inclusion_proof(proof)
+print(f"Proof valid: {is_valid}")`}</Code>
+    </>
+  ),
+  "verifiable-credentials": (
+    <>
+      <H1>W3C Verifiable Credentials</H1>
+      <P>Trust Hub implements the W3C Verifiable Credentials standard with post-quantum signatures. Credentials can be issued, held, presented, and verified.</P>
+      <H2>Issuance</H2>
+      <Code>{`from trusthub import CredentialIssuer
+
+issuer = CredentialIssuer(signer=signer, keypair=keypair)
+credential = issuer.issue(
+    issuer_did=admin.did,
+    subject_did=agent.did,
+    credential_types=["VerifiableCredential", "AgentCapability"],
+    claims={"capability": "tool:search"},
+)`}</Code>
+      <H2>Holder & Presentation</H2>
+      <Code>{`from trusthub import CredentialHolder
+
+holder = CredentialHolder(holder_did=agent.did)
+holder.store(credential)
+
+presentation = holder.create_presentation(
+    credential_ids=[credential.id],
+    signer=signer, keypair=keypair
+)`}</Code>
+      <H2>Verification</H2>
+      <Code>{`from trusthub import CredentialVerifier
+
+verifier = CredentialVerifier(resolver=resolver, signer=signer)
+result = verifier.verify(credential)
+print(f"Valid: {result}")  # True`}</Code>
+    </>
+  ),
+  "trust-scoring": (
+    <>
+      <H1>Trust Scoring</H1>
+      <P>Trust scores are computed as a weighted sum of trust signals from the ledger, normalized to 0.0-1.0.</P>
+      <H2>Components</H2>
+      <Table headers={["Component", "Default Weight", "Source"]} rows={[
+        ["Verification", "0.4", "Trust proof count / saturation"],
+        ["Credential", "0.3", "Active credential count / saturation"],
+        ["Delegation", "0.2", "Delegation count / saturation"],
+        ["Revocation Penalty", "0.1", "Revocation count (subtracted)"],
+      ]} />
+      <H2>Time Decay</H2>
+      <P>When enabled, older entries contribute less to the score using exponential decay:</P>
+      <Code>{`factor = 2^(-age_days / half_life_days)`}</Code>
+      <Code>{`from trusthub import TrustScorer, TrustScoringConfig
+
+config = TrustScoringConfig(
+    time_decay_enabled=True,
+    decay_half_life_days=30,
+    saturation_proofs=10,
+)
+
+scorer = TrustScorer(store, config=config)
+score = scorer.compute_score(agent.did)
+print(f"Score: {score.score}")
+print(f"Components: {score.components}")`}</Code>
+      <H2>Cross-Org Scoring</H2>
+      <Code>{`# Scale score by org trust factor
+cross_org = scorer.compute_cross_org_score(
+    agent.did, org_trust_factor=0.8
+)`}</Code>
+    </>
+  ),
+  federation: (
+    <>
+      <H1>Federation</H1>
+      <P>Federation enables trust relationships across organizational boundaries. A FederatedResolver wraps local and remote DID resolvers, routing resolution by org prefix.</P>
+      <H2>Setup</H2>
+      <Code>{`from trusthub import FederatedResolver, FederationConfig
+
+federated = FederatedResolver(
+    local_resolver=resolver_a,
+    local_org="acme"
+)
+
+federated.add_remote_resolver("globex", resolver_b,
+    FederationConfig(
+        org_id="acme",
+        remote_org_id="globex",
+        trust_level=0.8,
+    )
+)`}</Code>
+      <H2>Cross-Org Resolution</H2>
+      <Code>{`# Resolves via the globex remote resolver
+doc = federated.resolve("did:trusthub:globex:abc123...")`}</Code>
+      <H2>Cross-Org Trust</H2>
+      <Code>{`trust = federated.compute_cross_org_trust("globex")
+print(f"Trust with globex: {trust}")`}</Code>
+    </>
+  ),
+  "policy-engine": (
+    <>
+      <H1>Policy Engine</H1>
+      <P>The policy engine provides rule-based access control with RBAC, pattern matching on DIDs, actions, and resources.</P>
+      <H2>Rules</H2>
+      <P>Rules match requests by subject (DID pattern), action, and resource, with priorities for conflict resolution.</P>
+      <Code>{`from trusthub import PolicyRule, PolicySet, PolicyEngine
+from trusthub.constants import PolicyEffect
+
+rule = PolicyRule(
+    name="allow_search",
+    subject="role:analyst",
+    action="search",
+    resource="*",
+    effect=PolicyEffect.ALLOW,
+    priority=100,
+)`}</Code>
+      <H2>Subject Patterns</H2>
+      <ul>
+        <li><code>did:trusthub:acme:abc...</code> — Exact DID match</li>
+        <li><code>did:trusthub:acme:*</code> — Org-level wildcard</li>
+        <li><code>role:admin</code> — Role-based match</li>
+        <li><code>entity:agent</code> — Entity type match</li>
+      </ul>
+    </>
+  ),
+  "audit-chain": (
+    <>
+      <H1>Audit Chain</H1>
+      <P>Every action in Trust Hub is logged to a SHA3-256 hash-chained audit log. Each entry contains the hash of the previous entry, creating a tamper-evident chain.</P>
+      <H2>Audit Entry Fields</H2>
+      <Table headers={["Field", "Description"]} rows={[
+        ["entry_id", "Unique identifier"],
+        ["timestamp", "ISO 8601 timestamp"],
+        ["agent_did", "DID of the acting agent"],
+        ["peer_did", "DID of the peer (if applicable)"],
+        ["action", "Action performed"],
+        ["result", "success, failure, error, started, decided"],
+        ["entry_hash", "SHA3-256 hash of this entry"],
+        ["previous_hash", "Hash of the previous entry"],
+      ]} />
+      <H2>Verification</H2>
+      <Code>{`from trusthub.audit.integrity import verify_audit_chain
+
+logger = AuditLogger("audit.db")
+is_valid, errors = verify_audit_chain(logger)
+print(f"Chain integrity: {is_valid}")`}</Code>
+    </>
+  ),
+  "trust-agent": (
+    <>
+      <H1>TrustAgent API</H1>
+      <P>The primary interface for creating and managing trust identities.</P>
+      <H2>Constructor</H2>
+      <Code>{`TrustAgent.create(
+    org: str,
+    entity_type: str = "agent",
+    security_level: int = 3,
+    capabilities: list[str] = [],
+    hybrid_mode: bool = False,
+    framework: str | None = None,
+    resolver: DIDResolver | None = None,
+    audit_path: Path | None = None,
+) -> TrustAgent`}</Code>
+      <H2>Properties</H2>
+      <Table headers={["Property", "Type", "Description"]} rows={[
+        ["did", "str", "DID string (did:trusthub:org:fingerprint)"],
+        ["did_document", "TrustHubDIDDocument", "Full DID document"],
+        ["public_key", "bytes", "ML-DSA public key"],
+        ["security_level", "int", "NIST security level (2, 3, or 5)"],
+      ]} />
+      <H2>Methods</H2>
+      <Table headers={["Method", "Returns", "Description"]} rows={[
+        ["sign_message(data: bytes)", "SignedMessage", "Sign with ML-DSA"],
+        ["verify_message(signed, peer_did)", "bool", "Verify a peer's signature"],
+        ["record_trust_proof(peer_did, ...)", "LedgerEntry", "Record a trust proof"],
+        ["issue_credential(subject_did, ...)", "VerifiableCredential", "Issue a credential"],
+        ["get_trust_score(subject_did)", "float", "Compute trust score"],
+      ]} />
+    </>
+  ),
+  "did-resolver": (
+    <>
+      <H1>DIDResolver API</H1>
+      <P>Resolves DID strings to DID Documents.</P>
+      <H2>Methods</H2>
+      <Code>{`resolver = DIDResolver()
+
+# Register a DID document
+resolver.register(agent.did_document)
+
+# Resolve
+doc = resolver.resolve("did:trusthub:acme:abc123...")
+
+# List registered DIDs
+dids = resolver.list_dids()
+dids_by_org = resolver.list_dids(org="acme")`}</Code>
+    </>
+  ),
+  "pqc-signer": (
+    <>
+      <H1>PQCSigner API</H1>
+      <P>Low-level ML-DSA signing and verification.</P>
+      <Code>{`from trusthub import PQCSigner
+from trusthub.constants import MLDSALevel
+
+signer = PQCSigner(MLDSALevel.LEVEL_3)
+keypair = signer.generate_keypair()
+
+signature = signer.sign(keypair.secret_key, b"message")
+valid = signer.verify(keypair.public_key, b"message", signature)`}</Code>
+    </>
+  ),
+  "ledger-store": (
+    <>
+      <H1>LedgerStore API</H1>
+      <P>SQLite-backed append-only hash-chained ledger.</P>
+      <Code>{`store = LedgerStore("ledger.db")
+
+# Append
+entry = store.append(entry_type, issuer_did, subject_did, payload)
+
+# Query
+entries = store.query(
+    subject_did="did:...",
+    entry_type=LedgerEntryType.CREDENTIAL,
+    limit=50,
+)
+
+# Get by ID
+entry = store.get(entry_id)`}</Code>
+    </>
+  ),
+  "trust-scorer": (
+    <>
+      <H1>TrustScorer API</H1>
+      <Code>{`scorer = TrustScorer(store, config=TrustScoringConfig(...))
+
+# Compute score
+score = scorer.compute_score(subject_did)
+
+# Record score to ledger
+score = scorer.record_score(subject_did)
+
+# Get history
+history = scorer.get_score_history(subject_did, limit=10)
+
+# Cross-org scoring
+score = scorer.compute_cross_org_score(subject_did, org_trust_factor=0.8)`}</Code>
+    </>
+  ),
+  "credential-issuer": (
+    <>
+      <H1>CredentialIssuer API</H1>
+      <Code>{`issuer = CredentialIssuer(signer=signer, keypair=keypair)
+
+# Issue single credential
+cred = issuer.issue(
+    issuer_did, subject_did,
+    credential_types=["AgentCapability"],
+    claims={"capability": "tool:search"},
+    expiration_seconds=86400,
+)
+
+# Batch issue
+creds = issuer.batch_issue([...credential_specs])`}</Code>
+    </>
+  ),
+  "credential-verifier": (
+    <>
+      <H1>CredentialVerifier API</H1>
+      <Code>{`verifier = CredentialVerifier(resolver=resolver, signer=signer)
+
+# Verify credential
+is_valid = verifier.verify(credential)
+
+# Verify presentation
+is_valid = verifier.verify_presentation(presentation)`}</Code>
+    </>
+  ),
+  "policy-engine-api": (
+    <>
+      <H1>PolicyEngine API</H1>
+      <Code>{`engine = PolicyEngine(policy_set)
+
+# Evaluate
+decision = engine.evaluate(agent_did, action="search", resource="*")
+print(decision.effect)      # ALLOW, DENY, or AUDIT_ONLY
+print(decision.matched_rule) # Name of matching rule`}</Code>
+    </>
+  ),
+  "audit-logger": (
+    <>
+      <H1>AuditLogger API</H1>
+      <Code>{`logger = AuditLogger("audit.db")
+
+# Log an entry
+logger.log(agent_did, action="sign_message", result="success",
+           peer_did=peer_did, metadata={"algo": "ML-DSA-65"})
+
+# Query
+entries = logger.query(agent_did=agent_did, limit=50)
+
+# Verify chain
+from trusthub.audit.integrity import verify_audit_chain
+is_valid, errors = verify_audit_chain(logger)`}</Code>
+    </>
+  ),
+  "console-overview": (
+    <>
+      <H1>Console API Overview</H1>
+      <P>The Console API provides RESTful management endpoints under <code>/console/</code>, served by the Trust Hub Gateway (FastAPI).</P>
+      <H2>Base URL</H2>
+      <Code>{`http://localhost:8700/console/`}</Code>
+      <H2>Endpoint Groups</H2>
+      <Table headers={["Group", "Prefix", "Description"]} rows={[
+        ["Identity", "/console/identity/", "DID management"],
+        ["Policy", "/console/policy/", "Rule, role, and binding CRUD"],
+        ["Audit", "/console/audit/", "Audit log viewer and verification"],
+        ["Ledger", "/console/ledger/", "Ledger entries, scores, proofs"],
+        ["Organization", "/console/org/", "Org management and federation"],
+      ]} />
+    </>
+  ),
+  "identity-endpoints": (
+    <>
+      <H1>Identity Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/identity/dids", "List DIDs (filter by org, entity_type)"],
+        ["POST", "/console/identity/dids", "Create new DID"],
+        ["GET", "/console/identity/dids/{did}", "Get DID document"],
+        ["PUT", "/console/identity/dids/{did}/deactivate", "Deactivate DID"],
+        ["GET", "/console/identity/stats", "DID statistics by org"],
+      ]} />
+      <H2>Create DID</H2>
+      <Code>{`POST /console/identity/dids
+{
+  "org": "acme",
+  "entity_type": "agent",
+  "security_level": 3,
+  "capabilities": ["tool:search"]
+}`}</Code>
+    </>
+  ),
+  "policy-endpoints": (
+    <>
+      <H1>Policy Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/policy/rules", "List all rules"],
+        ["POST", "/console/policy/rules", "Add a rule"],
+        ["DELETE", "/console/policy/rules/{name}", "Remove a rule"],
+        ["GET", "/console/policy/roles", "List roles"],
+        ["POST", "/console/policy/roles", "Add a role"],
+        ["GET", "/console/policy/bindings", "List bindings"],
+        ["POST", "/console/policy/bindings", "Add binding"],
+        ["POST", "/console/policy/test", "Dry-run policy evaluation"],
+        ["GET", "/console/policy/export", "Export policy as JSON"],
+      ]} />
+    </>
+  ),
+  "audit-endpoints": (
+    <>
+      <H1>Audit Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/audit/entries", "List entries (filter by agent_did, action, result)"],
+        ["GET", "/console/audit/entries/{id}", "Get entry detail with metadata"],
+        ["GET", "/console/audit/verify", "Verify audit hash chain"],
+        ["GET", "/console/audit/stats", "Aggregate statistics"],
+        ["GET", "/console/audit/export", "Export entries as JSON"],
+      ]} />
+    </>
+  ),
+  "ledger-endpoints": (
+    <>
+      <H1>Ledger Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/ledger/entries", "List entries (filter by type, issuer, subject)"],
+        ["GET", "/console/ledger/entries/{id}", "Get entry with payload"],
+        ["GET", "/console/ledger/credentials", "List credentials"],
+        ["GET", "/console/ledger/delegations", "List delegations"],
+        ["GET", "/console/ledger/scores/{did}", "Compute trust score"],
+        ["GET", "/console/ledger/verify", "Verify ledger chain"],
+        ["GET", "/console/ledger/merkle-root", "Get Merkle root hash"],
+        ["GET", "/console/ledger/proof/{id}", "Generate inclusion proof"],
+      ]} />
+    </>
+  ),
+  "organization-endpoints": (
+    <>
+      <H1>Organization Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/org", "List organizations"],
+        ["GET", "/console/org/{id}/dids", "List org DIDs"],
+        ["GET", "/console/org/{id}/stats", "Org statistics"],
+        ["GET", "/console/org/{id}/federation", "Get federation config"],
+        ["PUT", "/console/org/{id}/federation", "Set federation config"],
+      ]} />
+    </>
+  ),
+  "credential-exchange": (
+    <>
+      <H1>Credential Exchange Guide</H1>
+      <P>This guide walks through the full lifecycle of W3C Verifiable Credentials in Trust Hub.</P>
+      <H2>1. Setup</H2>
+      <Code>{`from trusthub import TrustAgent, CredentialIssuer, CredentialVerifier, CredentialHolder
+from trusthub.crypto.signing import PQCSigner
+
+resolver = DIDResolver()
+admin = TrustAgent.create(org="acme", entity_type="human", resolver=resolver)
+agent = TrustAgent.create(org="acme", entity_type="agent", resolver=resolver)
+
+signer = PQCSigner(MLDSALevel.LEVEL_3)`}</Code>
+      <H2>2. Issue</H2>
+      <Code>{`issuer = CredentialIssuer(signer=signer, keypair=admin._signing_keypair)
+credential = issuer.issue(
+    issuer_did=admin.did,
+    subject_did=agent.did,
+    credential_types=["AgentCapability"],
+    claims={"capability": "tool:search"},
+)`}</Code>
+      <H2>3. Hold & Present</H2>
+      <Code>{`holder = CredentialHolder(holder_did=agent.did)
+holder.store(credential)
+
+presentation = holder.create_presentation(
+    credential_ids=[credential.id],
+    signer=signer,
+    keypair=agent._signing_keypair,
+)`}</Code>
+      <H2>4. Verify</H2>
+      <Code>{`verifier = CredentialVerifier(resolver=resolver, signer=signer)
+assert verifier.verify(credential)
+print("Credential verified!")`}</Code>
+    </>
+  ),
+  "federation-setup": (
+    <>
+      <H1>Federation Setup Guide</H1>
+      <P>Configure cross-organization trust for multi-org deployments.</P>
+      <Code>{`from trusthub import FederatedResolver, FederationConfig, DIDResolver
+
+# Org A setup
+resolver_a = DIDResolver()
+federated = FederatedResolver(local_resolver=resolver_a, local_org="acme")
+
+# Add remote org
+resolver_b = DIDResolver()  # populated with globex DIDs
+federated.add_remote_resolver("globex", resolver_b, FederationConfig(
+    org_id="acme",
+    remote_org_id="globex",
+    trust_level=0.8,
+    allowed_capabilities=["tool:search"],
+))
+
+# Resolve cross-org
+doc = federated.resolve("did:trusthub:globex:abc123...")
+
+# Compute cross-org trust
+trust = federated.compute_cross_org_trust("globex")
+print(f"Trust with globex: {trust}")`}</Code>
+    </>
+  ),
+  "policy-management": (
+    <>
+      <H1>Policy Management Guide</H1>
+      <Code>{`from trusthub import PolicyRule, PolicySet, PolicyEngine, Role, RoleBinding
+from trusthub.constants import PolicyEffect
+
+# Define roles
+analyst = Role(name="analyst", capabilities=["search", "read"])
+admin = Role(name="admin", capabilities=["*"])
+
+# Create rules
+rules = [
+    PolicyRule(name="allow_analysts", subject="role:analyst",
+              action="search", effect=PolicyEffect.ALLOW, priority=100),
+    PolicyRule(name="deny_default", subject="*",
+              effect=PolicyEffect.DENY, priority=0),
+]
+
+# Create policy set
+policy = PolicySet(
+    roles={"analyst": analyst, "admin": admin},
+    bindings=[RoleBinding(role="analyst", subjects=[agent.did])],
+    rules=rules,
+)
+
+# Evaluate
+engine = PolicyEngine(policy)
+decision = engine.evaluate(agent.did, action="search")
+print(f"Effect: {decision.effect}")  # ALLOW`}</Code>
+    </>
+  ),
+  "trust-scoring-guide": (
+    <>
+      <H1>Trust Scoring Guide</H1>
+      <P>Configure and compute trust scores with custom weights, time decay, and cross-org scaling.</P>
+      <Code>{`from trusthub import TrustScorer, TrustScoringConfig
+
+# Custom configuration
+config = TrustScoringConfig(
+    weights={
+        "verification": 0.5,
+        "credential": 0.2,
+        "delegation": 0.2,
+        "revocation_penalty": 0.1,
+    },
+    time_decay_enabled=True,
+    decay_half_life_days=14,      # Aggressive decay
+    saturation_proofs=10,          # Need 10 proofs for max score
+    saturation_credentials=5,
+)
+
+scorer = TrustScorer(store, config=config)
+score = scorer.compute_score(agent.did)
+
+# Record to ledger for history tracking
+scorer.record_score(agent.did)
+
+# Get score history
+history = scorer.get_score_history(agent.did, limit=10)`}</Code>
+    </>
+  ),
+  "gateway-deployment": (
+    <>
+      <H1>Gateway Deployment Guide</H1>
+      <Code>{`from trusthub.gateway.server import create_gateway, run_gateway
+from trusthub.gateway.config import GatewayConfig, ServiceRegistration
+
+config = GatewayConfig(
+    host="0.0.0.0",
+    port=8700,
+    security_level=3,
+    rate_limit_rpm=120,
+    upstream_services={
+        "payment_api": ServiceRegistration(
+            name="payment_api",
+            url="http://internal:8080",
+        ),
+    },
+)
+
+# Run
+run_gateway(config)`}</Code>
+      <H2>CORS for Frontend</H2>
+      <Code>{`# Use start-gateway.py wrapper:
+# uvicorn start-gateway:app --port 8700 --reload`}</Code>
+    </>
+  ),
+  "langchain-integration": (
+    <>
+      <H1>LangChain Integration</H1>
+      <Code>{`from trusthub import TrustAgent
+from trusthub.integrations.langchain import TrustHubCallbackHandler
+
+agent = TrustAgent.create(org="acme", entity_type="agent", framework="langchain")
+handler = TrustHubCallbackHandler(agent)
+
+# Attach to any LangChain chain
+chain.invoke({"input": "query"}, config={"callbacks": [handler]})
+# All tool calls are signed and audit-logged`}</Code>
+    </>
+  ),
+  "claude-integration": (
+    <>
+      <H1>Claude SDK Integration</H1>
+      <Code>{`from trusthub import TrustAgent
+from trusthub.integrations.claude_sdk import TrustHubToolWrapper
+
+agent = TrustAgent.create(org="acme", entity_type="agent", framework="claude_sdk")
+wrapper = TrustHubToolWrapper(agent)
+
+@wrapper.wrap_tool("payment_api")
+def process_payment(amount: float) -> dict:
+    return {"status": "ok", "amount": amount}
+
+# Tool call is signed with PQC key and logged to audit chain
+process_payment(1000.0)`}</Code>
+    </>
+  ),
+  "cli-overview": (
+    <>
+      <H1>CLI Reference</H1>
+      <P>The <code>trusthub</code> CLI provides command-line access to all SDK features.</P>
+      <Code>{`pip install trusthub-sdk
+trusthub --help`}</Code>
+      <H2>Command Groups</H2>
+      <Table headers={["Command", "Description"]} rows={[
+        ["trusthub did", "DID generation, listing, export"],
+        ["trusthub sign", "Message signing"],
+        ["trusthub audit", "Audit log viewing and verification"],
+        ["trusthub ledger", "Ledger entries, scores, proofs"],
+        ["trusthub credential", "W3C credential issuance and verification"],
+        ["trusthub federation", "Federation configuration and trust"],
+        ["trusthub console", "Console API management (requires gateway)"],
+        ["trusthub mcp", "Secure MCP transport testing"],
+        ["trusthub key", "Key management"],
+      ]} />
+    </>
+  ),
+  "cli-identity": (
+    <>
+      <H1>trusthub did</H1>
+      <Code>{`# Generate new DID
+trusthub did generate --org acme --type agent --level 3
+
+# List DIDs
+trusthub did list --org acme --format table
+
+# Show DID document
+trusthub did show did:trusthub:acme:abc123...
+
+# Export to file
+trusthub did export did:trusthub:acme:abc123...`}</Code>
+    </>
+  ),
+  "cli-sign": (<><H1>trusthub sign</H1><Code>{`trusthub sign message --text "hello world"\ntrusthub sign message --input message.txt`}</Code></>),
+  "cli-audit": (<><H1>trusthub audit</H1><Code>{`trusthub audit show --last 20\ntrusthub audit verify\ntrusthub audit export --format json`}</Code></>),
+  "cli-ledger": (<><H1>trusthub ledger</H1><Code>{`trusthub ledger list --type TRUST_PROOF\ntrusthub ledger verify\ntrusthub ledger score did:trusthub:acme:abc...\ntrusthub ledger proof entry-id-here`}</Code></>),
+  "cli-credentials": (<><H1>trusthub credential</H1><Code>{`trusthub credential issue --issuer-org acme --subject-org acme\ntrusthub credential verify credential.json\ntrusthub credential list`}</Code></>),
+  "cli-federation": (<><H1>trusthub federation</H1><Code>{`trusthub federation config\ntrusthub federation trust globex\ntrusthub federation resolve did:trusthub:globex:abc...`}</Code></>),
+  "cli-console": (<><H1>trusthub console</H1><Code>{`trusthub console identity list\ntrusthub console identity create --org acme\ntrusthub console policy list\ntrusthub console audit list\ntrusthub console ledger score did:trusthub:acme:abc...`}</Code></>),
+  "architecture-overview": (
+    <>
+      <H1>Architecture Overview</H1>
+      <Code>{`TrustAgent (public API)
+├── crypto/        ML-DSA signing, ML-KEM key exchange, AES-256-GCM, HKDF
+├── identity/      DID generation, documents, registry, resolver
+├── keystore/      Encrypted-at-rest key storage
+├── transport/     PQuAKE handshake protocol, secure sessions
+├── audit/         Hash-chained tamper-proof logging
+├── policy/        Rule-based RBAC policy engine
+├── ledger/        Hash-chained trust ledger with Merkle proofs
+├── credentials/   W3C Verifiable Credential exchange
+├── federation/    Cross-organization trust resolution
+├── gateway/       FastAPI sidecar with middleware pipeline
+│   └── routes/console/  Management API endpoints
+├── integrations/  LangChain, Claude SDK, AutoGen, CrewAI
+└── cli/           Typer-based command line interface`}</Code>
+      <P>The architecture is layered: crypto primitives at the bottom, identity built on crypto, ledger built on identity, and the gateway/console providing the HTTP API surface.</P>
+    </>
+  ),
+  "security-model": (
+    <>
+      <H1>Security Model</H1>
+      <H2>Cryptographic Foundations</H2>
+      <ul>
+        <li><strong>Signing:</strong> ML-DSA (FIPS 204) — lattice-based, quantum-resistant</li>
+        <li><strong>Key Exchange:</strong> ML-KEM (FIPS 203) — lattice-based encapsulation</li>
+        <li><strong>Symmetric:</strong> AES-256-GCM — authenticated encryption</li>
+        <li><strong>KDF:</strong> HKDF-SHA256 — key derivation from shared secrets</li>
+        <li><strong>Hash:</strong> SHA3-256 — hash chains and Merkle trees</li>
+      </ul>
+      <H2>Tamper Evidence</H2>
+      <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. Breaking the chain requires recomputing all subsequent hashes.</P>
+      <H2>Key Storage</H2>
+      <P>Private keys are encrypted at rest using AES-256-GCM with a key derived from the system keyring or a passphrase via HKDF.</P>
+    </>
+  ),
+  "data-model": (
+    <>
+      <H1>Data Model</H1>
+      <H2>Core Entities</H2>
+      <Table headers={["Entity", "Storage", "Description"]} rows={[
+        ["DID Document", "In-memory registry", "W3C DID Document with PQC verification methods"],
+        ["Audit Entry", "SQLite (hash-chained)", "Tamper-proof action log"],
+        ["Ledger Entry", "SQLite (hash-chained)", "Trust proof, credential, delegation, revocation, score"],
+        ["Trust Score", "Computed + recorded", "Weighted score with components"],
+        ["Merkle Tree", "Computed from ledger", "SHA3-256 inclusion proofs"],
+        ["Key Metadata", "SQLite (encrypted)", "Key info without secrets"],
+        ["Policy Set", "YAML or SQLite", "Rules, roles, bindings"],
+      ]} />
+    </>
+  ),
+};
