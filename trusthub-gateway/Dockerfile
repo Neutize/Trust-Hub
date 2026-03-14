@@ -20,9 +20,9 @@ COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
 COPY --from=builder /app/start-gateway.py ./
 
-ENV PORT=8700
+ENV PORT=8080
 
 USER gateway
-EXPOSE 8700
+EXPOSE 8080
 
-CMD ["uvicorn", "start-gateway:app", "--host", "0.0.0.0", "--port", "8700"]
+CMD ["uvicorn", "start-gateway:app", "--host", "0.0.0.0", "--port", "8080"]
