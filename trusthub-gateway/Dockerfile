@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /
 COPY start-gateway.py ./
 COPY trusthub-sdk/ ./trusthub-sdk/
 
-RUN pip install --no-cache-dir ./trusthub-sdk uvicorn[standard]
+RUN pip install --no-cache-dir "./trusthub-sdk[gateway]"
 
 # ── Stage 2: Production runner ──
 FROM python:3.12-slim AS runner
