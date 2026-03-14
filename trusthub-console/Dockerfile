@@ -31,6 +31,9 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+ENV COREPACK_ENABLE_STRICT=0
+ENV COREPACK_ENABLE_AUTO_PIN=0
+
 USER nextjs
 EXPOSE 8080
 
