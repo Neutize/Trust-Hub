@@ -4,8 +4,8 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
 
-COPY trusthub-sdk/ ./trusthub-sdk/
 COPY start-gateway.py ./
+COPY trusthub-sdk/ ./trusthub-sdk/
 
 RUN pip install --no-cache-dir ./trusthub-sdk uvicorn[standard]
 
