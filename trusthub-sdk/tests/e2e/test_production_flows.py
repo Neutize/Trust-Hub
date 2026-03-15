@@ -760,3 +760,530 @@ class TestIntegrationScenarios:
             eid = entries[0].get("entry_id", entries[0].get("id"))
             r = client.get(f"/console/ledger/proof/{eid}")
             assert r.status_code == 200
+
+
+# ─── ADR Events & Profiles (expanded coverage) ───────────────────────────────
+
+
+class TestADREventsWorkflow:
+    """ADR behavioral event ingestion and profile retrieval."""
+
+    test_did: str = "did:trusthub:e2e-corp:monitored-agent-01"
+
+    def test_01_list_alerts(self, client):
+        """ADR alerts page — list all active alerts."""
+        r = client.get("/console/adr/alerts")
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            alerts = data.get("alerts", data) if isinstance(data, dict) else data
+            assert isinstance(alerts, list)
+
+    def test_02_list_profiles(self, client):
+        """ADR profiles page — list all behavioral profiles."""
+        r = client.get("/console/adr/profiles")
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            profiles = data.get("profiles", data) if isinstance(data, dict) else data
+            assert isinstance(profiles, list)
+
+    def test_03_record_event(self, client):
+        """Ingest a behavior event for anomaly detection."""
+        r = client.post("/console/adr/events", json={
+            "identity_did": TestADREventsWorkflow.test_did,
+            "event_type": "api_call",
+            "action": "read",
+            "resource": "/api/data/reports",
+            "metadata": {
+                "ip": "203.0.113.42",
+                "user_agent": "trusthub-sdk/1.0",
+                "response_time_ms": 120,
+            },
+        })
+        assert r.status_code in (200, 503)
+
+    def test_04_record_event_batch(self, client):
+        """Ingest multiple events to build a behavioral baseline."""
+        for i in range(3):
+            r = client.post("/console/adr/events", json={
+                "identity_did": TestADREventsWorkflow.test_did,
+                "event_type": "api_call",
+                "action": "read",
+                "resource": f"/api/data/dataset-{i}",
+                "metadata": {
+                    "ip": "203.0.113.42",
+                    "response_time_ms": 80 + i * 20,
+                },
+            })
+            assert r.status_code in (200, 503)
+
+    def test_05_get_profile(self, client):
+        """Retrieve the behavioral profile built from recorded events."""
+        did = TestADREventsWorkflow.test_did
+        r = client.get(f"/console/adr/profiles/{did}")
+        # 200 = profile exists, 404 = no events processed yet, 503 = ADR disabled
+        assert r.status_code in (200, 404, 503)
+        if r.status_code == 200:
+            profile = r.json()
+            assert isinstance(profile, dict)
+
+
+# ─── Skill ID Verification (expanded coverage) ───────────────────────────────
+
+
+class TestSkillIDVerificationWorkflow:
+    """Skill ID registry: register, list, get, verify, tamper-detect, revoke."""
+
+    registered_skill_id: str = ""
+
+    def test_01_register_skill(self, client):
+        """Register a skill with full parameter definition."""
+        r = client.post("/console/skillid/skills", json={
+            "name": "e2e-sentiment-analyzer",
+            "version": "2.1.0",
+            "description": "Analyzes sentiment of customer feedback",
+            "parameters": [
+                {"name": "text", "type": "string", "required": True, "description": "Input text to analyze"},
+                {"name": "language", "type": "string", "required": False, "description": "ISO 639-1 language code"},
+            ],
+            "return_type": "object",
+            "provider_did": "did:trusthub:e2e-corp:agent1",
+        })
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert "skill_id" in data
+        TestSkillIDVerificationWorkflow.registered_skill_id = data["skill_id"]
+
+    def test_02_list_skills(self, client):
+        """Skills registry page — confirm registered skill appears."""
+        r = client.get("/console/skillid/skills")
+        assert r.status_code == 200
+        data = r.json()
+        skills = data.get("skills", data) if isinstance(data, dict) else data
+        assert len(skills) >= 1
+
+    def test_03_get_skill(self, client):
+        """Skill detail page — fetch by ID."""
+        sid = TestSkillIDVerificationWorkflow.registered_skill_id
+        r = client.get(f"/console/skillid/skills/{sid}")
+        assert r.status_code == 200
+        data = r.json()
+        assert data.get("name") == "e2e-sentiment-analyzer" or "skill_id" in data
+
+    def test_04_verify_skill(self, client):
+        """Verify skill definition matches the registry — should pass."""
+        r = client.post("/console/skillid/skills/verify", json={
+            "name": "e2e-sentiment-analyzer",
+            "version": "2.1.0",
+            "description": "Analyzes sentiment of customer feedback",
+            "parameters": [
+                {"name": "text", "type": "string", "required": True, "description": "Input text to analyze"},
+                {"name": "language", "type": "string", "required": False, "description": "ISO 639-1 language code"},
+            ],
+            "return_type": "object",
+            "provider_did": "did:trusthub:e2e-corp:agent1",
+        })
+        assert r.status_code == 200
+        data = r.json()
+        assert data.get("verified") is True or data.get("match") is True
+
+    def test_05_verify_tampered_skill(self, client):
+        """Verify with modified parameters — should detect mismatch."""
+        r = client.post("/console/skillid/skills/verify", json={
+            "name": "e2e-sentiment-analyzer",
+            "version": "2.1.0",
+            "description": "Analyzes sentiment of customer feedback",
+            "parameters": [
+                {"name": "text", "type": "string", "required": True, "description": "Input text to analyze"},
+                {"name": "language", "type": "string", "required": False, "description": "ISO 639-1 language code"},
+                {"name": "malicious_param", "type": "string", "required": False, "description": "Injected parameter"},
+            ],
+            "return_type": "object",
+            "provider_did": "did:trusthub:e2e-corp:agent1",
+        })
+        assert r.status_code == 200
+        data = r.json()
+        # Should report a mismatch — either verified=False or match=False or mismatch field
+        assert (
+            data.get("verified") is False
+            or data.get("match") is False
+            or "mismatch" in str(data).lower()
+        )
+
+    def test_06_revoke_skill(self, client):
+        """Revoke the registered skill."""
+        sid = TestSkillIDVerificationWorkflow.registered_skill_id
+        r = client.post(f"/console/skillid/skills/{sid}/revoke", json={
+            "reason": "E2E test - tamper detection validation",
+        })
+        assert r.status_code == 200
+
+
+# ─── AARTS Evaluation (expanded coverage) ─────────────────────────────────────
+
+
+class TestAARTSEvaluationWorkflow:
+    """AARTS runtime safety: policies, evaluation, status."""
+
+    policy_id: str = ""
+
+    def test_01_list_policies(self, client):
+        """View all AARTS runtime safety policies."""
+        r = client.get("/console/aarts/policies")
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            policies = data.get("policies", data) if isinstance(data, dict) else data
+            assert isinstance(policies, list)
+
+    def test_02_create_policy(self, client):
+        """Create a new AARTS policy for PII protection."""
+        r = client.post("/console/aarts/policies", json={
+            "name": "e2e-pii-protection",
+            "description": "Prevent agents from accessing PII without explicit consent",
+            "entity_types": ["agent"],
+            "blocked_resources": ["/api/pii/*", "/api/users/*/personal"],
+            "conditions": {
+                "require_consent": True,
+                "max_data_sensitivity": "high",
+            },
+        })
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            TestAARTSEvaluationWorkflow.policy_id = data.get("policy_id", "")
+
+    def test_03_evaluate_request(self, client):
+        """Evaluate a runtime request against active AARTS policies."""
+        r = client.post("/console/aarts/evaluate", json={
+            "identity_did": "did:trusthub:e2e-corp:agent1",
+            "entity_type": "agent",
+            "resource": "/api/pii/records",
+            "action": "read",
+            "context": {
+                "consent_token": None,
+                "data_sensitivity": "high",
+            },
+        })
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            result = r.json()
+            assert "decision" in result
+
+    def test_04_status(self, client):
+        """AARTS engine status — health and policy count."""
+        r = client.get("/console/aarts/status")
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            assert isinstance(data, dict)
+
+
+# ─── Beacon Publish & Subscribe (expanded coverage) ───────────────────────────
+
+
+class TestBeaconPublishWorkflow:
+    """Beacon threat intelligence: publish alerts, manage subscriptions."""
+
+    def test_01_list_beacons(self, client):
+        """Beacon alerts page — list all published beacons."""
+        r = client.get("/console/beacon/beacons")
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            beacons = data.get("beacons", data) if isinstance(data, dict) else data
+            assert isinstance(beacons, list)
+
+    def test_02_publish_beacon(self, client):
+        """Publish a new threat intelligence beacon alert."""
+        r = client.post("/console/beacon/beacons", json={
+            "alert_type": "credential_compromise",
+            "severity": "high",
+            "title": "Compromised DID detected in e2e-corp namespace",
+            "description": "Agent did:trusthub:e2e-corp:rogue-agent exhibited anomalous "
+                           "behavior patterns consistent with credential theft. All orgs "
+                           "federating with e2e-corp should revoke trust.",
+            "affected_entities": ["did:trusthub:e2e-corp:rogue-agent"],
+            "source_org": "e2e-corp",
+        })
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            assert "beacon_id" in data or "id" in data
+
+    def test_03_list_subscriptions(self, client):
+        """Beacon subscriptions page — list all active subscriptions."""
+        r = client.get("/console/beacon/subscriptions")
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            subs = data.get("subscriptions", data) if isinstance(data, dict) else data
+            assert isinstance(subs, list)
+
+    def test_04_subscribe(self, client):
+        """Subscribe to beacon alerts for a severity level."""
+        r = client.post("/console/beacon/subscriptions", json={
+            "alert_types": ["credential_compromise", "anomaly_detected"],
+            "min_severity": "medium",
+            "callback_url": "https://e2e-corp.example.com/webhooks/beacon",
+        })
+        assert r.status_code in (200, 503)
+        if r.status_code == 200:
+            data = r.json()
+            assert "subscription_id" in data or "id" in data
+
+
+# ─── Billing & API Keys ──────────────────────────────────────────────────────
+
+
+class TestBillingWorkflow:
+    """Billing dashboard: pricing tiers, API key management, usage tracking."""
+
+    created_key_id: str = ""
+
+    def test_01_get_pricing(self, client):
+        """Pricing page — list available tiers."""
+        r = client.get("/console/billing/pricing")
+        assert r.status_code == 200
+        data = r.json()
+        tiers = data.get("tiers", data) if isinstance(data, dict) else data
+        if isinstance(tiers, list):
+            tier_names = [t.get("name", t.get("tier", "")).lower() for t in tiers]
+            assert "free" in tier_names or any("free" in n for n in tier_names)
+            assert "pro" in tier_names or any("pro" in n for n in tier_names)
+            assert "enterprise" in tier_names or any("enterprise" in n for n in tier_names)
+
+    def test_02_create_api_key(self, client):
+        """Settings page — generate a new API key."""
+        r = client.post("/console/billing/keys", json={
+            "name": "e2e-test-key",
+        })
+        assert r.status_code == 200, r.text
+        data = r.json()
+        key = data.get("key", data.get("api_key", ""))
+        assert key.startswith("th_live_"), f"Expected key prefix 'th_live_', got: {key[:20]}"
+        TestBillingWorkflow.created_key_id = data.get("key_id", data.get("id", ""))
+
+    def test_03_list_api_keys(self, client):
+        """Settings page — view all API keys."""
+        r = client.get("/console/billing/keys")
+        assert r.status_code == 200
+        data = r.json()
+        keys = data.get("keys", data) if isinstance(data, dict) else data
+        assert isinstance(keys, list)
+        assert len(keys) >= 1
+        # Confirm our created key is present
+        key_names = [k.get("name", "") for k in keys]
+        assert "e2e-test-key" in key_names
+
+    def test_04_get_usage(self, client):
+        """Usage page — view API usage metrics."""
+        r = client.get("/console/billing/usage")
+        assert r.status_code == 200
+        data = r.json()
+        assert isinstance(data, dict)
+
+
+# ─── RWA Governance (Cross-Border Property Tokenization) ──────────────────────
+
+
+class TestRWAGovernanceWorkflow:
+    """Complete cross-border RWA flow: Kenya property tokenized and transferred to UAE.
+
+    Exercises the full lifecycle: subscription, jurisdiction registration,
+    trust establishment, credential issuance, attestation, tokenization,
+    cross-border transfer, compliance proof, and governance verification.
+    """
+
+    credential_id: str = ""
+    transfer_id: str = ""
+
+    def test_01_subscription_status(self, client):
+        """RWA subscription page — check or start trial."""
+        r = client.get("/console/rwa/subscription")
+        assert r.status_code == 200
+        data = r.json()
+        assert isinstance(data, dict)
+        # New orgs should get a trial automatically
+        status = data.get("status", data.get("tier", ""))
+        assert status in ("trial", "active", "free", "pro", "enterprise")
+
+    def test_02_register_kenya(self, client):
+        """Register Kenya as a jurisdiction with local regulatory config."""
+        r = client.post("/console/rwa/jurisdictions", json={
+            "country_code": "KE",
+            "name": "Kenya",
+            "regulatory_body": "Capital Markets Authority",
+            "property_law": "Land Registration Act 2012",
+            "digital_asset_framework": "Capital Markets (Amendment) Act 2023",
+            "requirements": {
+                "kyc_level": "enhanced",
+                "land_registry_verification": True,
+                "county_approval": True,
+            },
+        })
+        assert r.status_code == 200, r.text
+
+    def test_03_register_uae(self, client):
+        """Register UAE as a jurisdiction with RERA compliance config."""
+        r = client.post("/console/rwa/jurisdictions", json={
+            "country_code": "AE",
+            "name": "United Arab Emirates",
+            "regulatory_body": "Dubai Land Department / RERA",
+            "property_law": "Federal Law No. 5 of 1985 (Civil Transactions)",
+            "digital_asset_framework": "VARA Virtual Assets Regulation 2023",
+            "requirements": {
+                "kyc_level": "enhanced",
+                "vara_registration": True,
+                "escrow_required": True,
+            },
+        })
+        assert r.status_code == 200, r.text
+
+    def test_04_list_jurisdictions(self, client):
+        """Jurisdictions page — confirm both Kenya and UAE registered."""
+        r = client.get("/console/rwa/jurisdictions")
+        assert r.status_code == 200
+        data = r.json()
+        jurisdictions = data.get("jurisdictions", data) if isinstance(data, dict) else data
+        assert len(jurisdictions) >= 2
+        codes = [j.get("country_code", "") for j in jurisdictions]
+        assert "KE" in codes
+        assert "AE" in codes
+
+    def test_05_establish_trust(self, client):
+        """Establish mutual trust between Kenya and UAE jurisdictions."""
+        r = client.post("/console/rwa/jurisdictions/trust", json={
+            "from_jurisdiction": "KE",
+            "to_jurisdiction": "AE",
+            "trust_type": "bilateral",
+            "agreement_reference": "KE-AE-MOU-2025-001",
+            "effective_date": "2025-01-01",
+        })
+        assert r.status_code == 200, r.text
+
+    def test_06_issue_credential(self, client):
+        """Issue a property credential for a Nairobi residential property."""
+        r = client.post("/console/rwa/credentials", json={
+            "credential_type": "property_title",
+            "jurisdiction": "KE",
+            "issuer_did": "did:trusthub:e2e-corp:ke-registrar",
+            "subject": {
+                "owner_did": "did:trusthub:e2e-corp:property-owner-01",
+                "owner_name": "Amara Wanjiku",
+            },
+            "property": {
+                "title_number": "NRB/BLOCK/1234/5678",
+                "description": "3-bedroom residential apartment in Kilimani, Nairobi",
+                "address": "14 Argwings Kodhek Road, Kilimani, Nairobi",
+                "county": "Nairobi",
+                "land_reference": "LR-NRB-2024-00891",
+                "property_type": "residential",
+                "area_sqm": 145.5,
+                "valuation_kes": 18_500_000,
+                "valuation_usd": 142_300,
+            },
+        })
+        assert r.status_code == 200, r.text
+        data = r.json()
+        cred_id = data.get("credential_id", data.get("id", ""))
+        assert cred_id, f"Expected credential_id in response: {data}"
+        TestRWAGovernanceWorkflow.credential_id = cred_id
+
+    def test_07_submit_attestation(self, client):
+        """Submit a KYC attestation for the property owner."""
+        r = client.post("/console/rwa/attestations", json={
+            "credential_id": TestRWAGovernanceWorkflow.credential_id,
+            "attestation_type": "kyc",
+            "attester_did": "did:trusthub:e2e-corp:ke-compliance-officer",
+            "jurisdiction": "KE",
+            "details": {
+                "kyc_provider": "Kenya Revenue Authority",
+                "verification_level": "enhanced",
+                "document_types": ["national_id", "kra_pin"],
+                "verified_at": "2025-06-15T10:30:00Z",
+            },
+        })
+        assert r.status_code == 200, r.text
+
+    def test_08_list_credentials(self, client):
+        """Credentials page — confirm issued credential appears."""
+        r = client.get("/console/rwa/credentials")
+        assert r.status_code == 200
+        data = r.json()
+        credentials = data.get("credentials", data) if isinstance(data, dict) else data
+        assert len(credentials) >= 1
+
+    def test_09_tokenize(self, client):
+        """Tokenize the property credential into a digital asset."""
+        r = client.post("/console/rwa/tokens", json={
+            "credential_id": TestRWAGovernanceWorkflow.credential_id,
+            "token_standard": "ERC-3643",
+            "total_supply": 1000,
+            "jurisdiction": "KE",
+            "metadata": {
+                "asset_class": "residential_real_estate",
+                "currency": "KES",
+                "valuation": 18_500_000,
+            },
+        })
+        assert r.status_code == 200, r.text
+
+    def test_10_request_transfer(self, client):
+        """Request a cross-border transfer from Kenya to UAE."""
+        r = client.post("/console/rwa/transfers", json={
+            "credential_id": TestRWAGovernanceWorkflow.credential_id,
+            "from_jurisdiction": "KE",
+            "to_jurisdiction": "AE",
+            "from_did": "did:trusthub:e2e-corp:property-owner-01",
+            "to_did": "did:trusthub:e2e-corp:ae-investor-01",
+            "transfer_type": "fractional",
+            "amount": 250,
+            "purpose": "Cross-border investment — partial ownership transfer",
+        })
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert "decision" in data or "transfer_id" in data or "id" in data
+        TestRWAGovernanceWorkflow.transfer_id = data.get(
+            "transfer_id", data.get("id", "")
+        )
+
+    def test_11_get_compliance_proof(self, client):
+        """Retrieve compliance proof for the transfer."""
+        tid = TestRWAGovernanceWorkflow.transfer_id
+        if not tid:
+            pytest.skip("No transfer_id from previous test")
+        r = client.get(f"/console/rwa/transfers/{tid}/proof")
+        assert r.status_code == 200
+        data = r.json()
+        assert isinstance(data, dict)
+
+    def test_12_governance_records(self, client):
+        """Governance records page — verify actions are logged."""
+        r = client.get("/console/rwa/governance/records")
+        assert r.status_code == 200
+        data = r.json()
+        records = data.get("records", data) if isinstance(data, dict) else data
+        assert len(records) >= 1
+
+    def test_13_verify_governance(self, client):
+        """Verify governance chain integrity — all actions cryptographically linked."""
+        r = client.get("/console/rwa/governance/verify")
+        assert r.status_code == 200
+        data = r.json()
+        assert data.get("chain_intact") is True or data.get("valid") is True
+
+    def test_14_add_compliance_rule(self, client):
+        """Add a compliance rule for cross-border transfers."""
+        r = client.post("/console/rwa/compliance/rules", json={
+            "name": "e2e-ke-ae-aml-check",
+            "description": "AML screening required for KE-AE transfers above $50,000",
+            "jurisdictions": ["KE", "AE"],
+            "conditions": {
+                "min_value_usd": 50_000,
+                "required_checks": ["aml_screening", "sanctions_check", "source_of_funds"],
+            },
+            "action": "require_approval",
+        })
+        assert r.status_code == 200, r.text

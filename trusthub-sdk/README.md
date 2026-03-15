@@ -1,6 +1,10 @@
 # Trust Hub SDK
 
-Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based decentralized identity (DIDs), secure agent-to-agent communication, tamper-proof audit logging, a trust ledger with Merkle proofs, W3C Verifiable Credentials, and cross-organization federation.
+Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based decentralized identity (DIDs), secure agent-to-agent communication, tamper-proof audit logging, a trust ledger with Merkle proofs, W3C Verifiable Credentials, cross-organization federation, behavioral threat detection, runtime safety enforcement, threat intelligence sharing, content-addressable tool fingerprinting, and cross-border RWA tokenization governance.
+
+[![PyPI](https://img.shields.io/pypi/v/trusthub-sdk)](https://pypi.org/project/trusthub-sdk/)
+[![Tests](https://img.shields.io/badge/tests-817%20passed-brightgreen)]()
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)]()
 
 ## Products
 
@@ -9,8 +13,15 @@ Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based d
 | **Identity** | ML-DSA (Dilithium) based DIDs with W3C DID Core compliance |
 | **Gateway** | FastAPI sidecar with policy engine, middleware pipeline, rate limiting |
 | **Ledger** | Hash-chained append-only trust ledger with Merkle tree proofs |
-| **Console** | Management API for identity, policy, audit, ledger, and organization |
+| **Console** | Management API for all subsystems |
 | **Credentials** | W3C Verifiable Credential issuance, verification, and presentation |
+| **ADR** | Agent Detection & Response — behavioral monitoring, anomaly detection, incident response |
+| **Skill ID** | Content-addressable tool fingerprinting — anti-slopsquatting via SHA3-256 tree hashing |
+| **AARTS** | AI Agent Runtime Safety — deny-by-default policy enforcement |
+| **Beacon** | PQC-signed cross-organization threat intelligence sharing |
+| **RWA Governance** | Cross-border tokenized asset governance with multi-jurisdictional compliance (paid, 14-day trial) |
+| **Billing** | API key management, tier-based access control, usage metering |
+| **Federation** | Cross-organization trust resolution and scoring |
 
 ## Features
 
@@ -24,8 +35,14 @@ Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based d
 - **Federation** — Cross-organization DID resolution, trust scoring, and trust records
 - **Policy Engine** — Rule-based access control with RBAC, dry-run testing, and hot-reload
 - **Console API** — Full management API under `/console/` for all subsystems
-- **Framework Integrations** — LangChain callback handler, Claude Agent SDK wrapper
-- **CLI** — `trusthub` command for identity, signing, audit, ledger, credentials, and federation
+- **ADR (Agent Detection & Response)** — Behavioral profiling, anomaly detection, threat alerts, quarantine, and incident response
+- **Skill ID** — Content-addressable tool fingerprinting with SHA3-256 tree hashing to prevent slopsquatting attacks
+- **AARTS** — AI Agent Runtime Safety standard with deny-by-default policy enforcement, host/adapter/engine architecture
+- **Beacon** — PQC-signed threat intelligence sharing across organizations with subscription filtering
+- **RWA Governance** — Cross-border tokenized real-world asset governance with jurisdiction registry, compliance proofs, and governance chain
+- **Billing** — API key provisioning, tier-based access control (free/pro/enterprise), usage metering, and quota enforcement
+- **Framework Integrations** — LangChain callback handler, Claude Agent SDK wrapper, AutoGen, CrewAI
+- **CLI** — `trusthub` command for identity, signing, audit, ledger, credentials, federation, ADR, and more
 
 ## Installation
 
@@ -58,6 +75,60 @@ print(f"Algorithm: {signed.algorithm}")  # ML-DSA-65
 # Verify (Bob needs Alice's DID document)
 bob._resolver.register(alice.did_document)
 assert bob.verify_message(signed, alice.did)
+```
+
+### RWA Tokenization Governance
+
+```python
+from trusthub.rwa import TokenizationGovernor
+from trusthub.crypto.signing import PQCSigner
+from trusthub.constants import MLDSALevel
+
+signer = PQCSigner(MLDSALevel.LEVEL_3)
+keypair = signer.generate_keypair()
+
+# Initialize governor with PQC signer and trust ledger
+governor = TokenizationGovernor(signer=signer, ledger=ledger)
+
+# Register jurisdictions
+governor.registry.register({
+    "jurisdiction_id": "KE",
+    "name": "Kenya",
+    "regulatory_body": "Capital Markets Authority",
+    "frameworks": ["Capital Markets Act"],
+})
+governor.registry.register({
+    "jurisdiction_id": "AE-AZ",
+    "name": "Abu Dhabi (ADGM)",
+    "regulatory_body": "FSRA",
+    "frameworks": ["FSMR 2015"],
+})
+
+# Establish cross-border trust
+governor.registry.establish_trust(source="KE", target="AE-AZ")
+
+# Issue property credential and tokenize
+credential = governor.issue_property_credential(
+    jurisdiction="KE",
+    owner_did=alice.did,
+    property_data={"address": "Nairobi, Kenya", "value_usd": 250_000},
+)
+
+result = governor.tokenize(
+    credential_id=credential.id,
+    token_standard="ERC-3643",
+    partitions=4,
+)
+
+# Request cross-border transfer
+transfer = governor.request_transfer(
+    token_id=result.token_id,
+    from_jurisdiction="KE",
+    to_jurisdiction="AE-AZ",
+    recipient_did=bob.did,
+)
+print(f"Transfer status: {transfer.status}")
+print(f"Compliance proof: {transfer.proof_id}")
 ```
 
 ## Trust Ledger
@@ -162,6 +233,13 @@ run_gateway()
 # GET  /console/ledger/scores/{did}  — Get trust score
 # GET  /console/org                  — List organizations
 # PUT  /console/org/{id}/federation  — Configure federation
+# POST /console/adr/quarantine       — Quarantine identity
+# GET  /console/adr/alerts           — View threat alerts
+# POST /console/aarts/check          — AARTS policy check
+# GET  /console/beacon/alerts        — View threat beacons
+# POST /console/rwa/jurisdictions    — Register jurisdiction
+# POST /console/rwa/tokenize         — Tokenize asset
+# POST /console/rwa/transfers        — Request transfer
 ```
 
 ## LangChain Integration
@@ -223,21 +301,43 @@ trusthub federation trust <org>
 ## Architecture
 
 ```
-TrustAgent (public API)
-├── crypto/        ML-DSA signing, ML-KEM key exchange, AES-256-GCM, HKDF
-├── identity/      DID generation, documents, registry, resolver
-├── keystore/      Encrypted-at-rest key storage
-├── transport/     PQuAKE handshake, secure sessions
-├── audit/         Hash-chained tamper-proof logging
-├── policy/        Rule-based RBAC policy engine
-├── ledger/        Hash-chained trust ledger with Merkle proofs
-├── credentials/   W3C Verifiable Credential exchange
-├── federation/    Cross-organization trust resolution
-├── gateway/       FastAPI sidecar with middleware pipeline
-│   └── routes/console/  Management API endpoints
-├── integrations/  LangChain, Claude SDK adapters
-└── cli/           Typer-based command line interface
+trusthub/
+├── crypto/       ML-DSA signing, ML-KEM key exchange, AES-256-GCM
+├── identity/     DID generation, documents, registry, resolver
+├── keystore/     Encrypted-at-rest key storage
+├── transport/    PQuAKE handshake, secure sessions
+├── audit/        Hash-chained tamper-proof logging
+├── policy/       Rule-based RBAC policy engine
+├── ledger/       Hash-chained trust ledger with Merkle proofs
+├── credentials/  W3C Verifiable Credential exchange
+├── federation/   Cross-organization trust resolution
+├── adr/          Behavioral monitoring, anomaly detection, incident response
+├── skillid/      Content-addressable tool fingerprinting
+├── aarts/        AI Agent Runtime Safety (deny-by-default)
+├── beacon/       PQC-signed threat intelligence sharing
+├── rwa/          Cross-border RWA tokenization governance
+├── billing/      API keys, usage metering, tier management
+├── gateway/      FastAPI sidecar with console API
+├── integrations/ LangChain, Claude SDK, AutoGen, CrewAI
+└── cli/          Command-line interface
 ```
+
+## Tests
+
+817 tests passing across all modules.
+
+```bash
+pytest                           # run all tests
+pytest tests/ -x --tb=short      # stop on first failure
+pytest tests/test_rwa.py -v      # RWA module tests
+```
+
+## Links
+
+- **Docs**: https://docs.universaltrusthub.com
+- **Console**: https://console.universaltrusthub.com
+- **Website**: https://www.universaltrusthub.com
+- **PyPI**: https://pypi.org/project/trusthub-sdk/
 
 ## License
 

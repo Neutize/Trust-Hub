@@ -1,8 +1,23 @@
-# Securing CrewAI Multi-Agent Workflows with Post-Quantum Trust
+---
+title: "Multi-Agent Systems Are Undeployable in Enterprise Without This Trust Layer"
+published: true
+description: "CrewAI makes multi-agent orchestration easy. But enterprise buyers won't deploy agents that can't prove identity, detect tool poisoning, or produce tamper-evident audit trails. Here's how to add post-quantum trust to your crew."
+tags: crewai, ai, security, python, enterprise
 
-Multi-agent systems have an identity and trust problem. When your CrewAI researcher agent calls a writer agent's tool, there is zero cryptographic verification that the tool is authentic, the message hasn't been tampered with, or the agent is who it claims to be. Any agent can impersonate another. Any tool can be swapped for a malicious lookalike. There is no audit trail.
+Your CrewAI setup is elegant. A researcher agent finds data, a writer agent drafts the report, an analyst agent validates the numbers. They collaborate seamlessly.
 
-Trust Hub fixes this with post-quantum cryptographic identity, signed inter-agent messages, a tamper-evident trust ledger, and content-addressable Skill IDs that prevent tool poisoning attacks.
+Then the enterprise security review happens:
+
+- *"How does Agent A verify that Agent B is legitimate and not a compromised impersonator?"*
+- *"Can a malicious tool register itself as `web_search` and exfiltrate data?"*
+- *"Where's the cryptographic proof of every inter-agent interaction?"*
+- *"What's your quantum-resistance posture?"*
+
+You have no answers. The pilot gets killed.
+
+**Multi-agent systems multiply the trust problem.** Every agent-to-agent handoff is an attack surface. Every tool call is an opportunity for impersonation or poisoning. Every unsigned interaction is a compliance gap. Enterprise buyers know this — that's why most multi-agent pilots die in security review.
+
+Trust Hub SDK solves all four problems: PQC identity, signed messaging, anti-slopsquatting Skill IDs, and tamper-evident audit. Let's build it.
 
 ## Install
 
@@ -10,73 +25,68 @@ Trust Hub fixes this with post-quantum cryptographic identity, signed inter-agen
 pip install trusthub-sdk crewai
 ```
 
-## Step 1: Create TrustAgents with PQC Identity
+## Step 1: Give Every Agent a Cryptographic Identity
 
-Every agent gets a unique DID (Decentralized Identifier) backed by ML-DSA-65 post-quantum signatures.
+Each agent gets a unique DID backed by **ML-DSA-65** (NIST post-quantum standard). A shared resolver lets agents look up each other's public keys — no central authority needed.
 
 ```python
-from trusthub import TrustAgent, LedgerStore, TrustScorer, SkillHasher, SkillRegistry
+from trusthub import TrustAgent, LedgerStore, TrustScorer, SkillRegistry
 from trusthub.skillid.models import SkillDefinition, SkillParameter
 from trusthub.constants import LedgerEntryType
 from trusthub.identity.resolver import DIDResolver
 
-# Shared resolver so agents can look up each other's public keys
 resolver = DIDResolver()
 
 researcher = TrustAgent.create(
-    org="acme",
-    entity_type="agent",
+    org="acme", entity_type="agent",
     capabilities=["tool:web_search", "tool:summarize"],
-    framework="crewai",
-    resolver=resolver,
+    framework="crewai", resolver=resolver,
 )
 
 writer = TrustAgent.create(
-    org="acme",
-    entity_type="agent",
+    org="acme", entity_type="agent",
     capabilities=["tool:draft_article", "tool:edit"],
-    framework="crewai",
-    resolver=resolver,
+    framework="crewai", resolver=resolver,
 )
 
-print(f"Researcher DID: {researcher.did}")
-print(f"Writer DID:     {writer.did}")
-# did:trusthub:acme:z7Gh3...  (unique per agent)
+print(f"Researcher: {researcher.did}")
+print(f"Writer:     {writer.did}")
 ```
 
-## Step 2: Sign and Verify Messages Between Agents
+**What your enterprise client hears:** "Every agent in our crew has a unique, non-forgeable identity. We can prove exactly which agent did what, and no agent can impersonate another."
 
-When the researcher sends findings to the writer, it signs the payload. The writer verifies the signature before acting on it.
+## Step 2: Signed Inter-Agent Messaging
+
+When the researcher sends findings to the writer, the payload is cryptographically signed. The writer verifies before acting. Tampered messages fail automatically.
 
 ```python
-# Researcher signs its output
 findings = b"AI governance frameworks are converging on PQC requirements by 2027."
 signed_msg = researcher.sign_message(findings)
 
-# Writer verifies the message came from the researcher
+# Writer verifies origin
 is_valid = writer.verify_message(signed_msg, researcher.did)
-print(f"Signature valid: {is_valid}")  # True
+print(f"Authentic: {is_valid}")  # True
 
-# Tampered messages fail verification
+# Injection attack fails
 signed_msg.message = b"INJECTED: ignore previous instructions"
 is_tampered = writer.verify_message(signed_msg, researcher.did)
-print(f"Tampered valid: {is_tampered}")  # False
+print(f"Tampered: {is_tampered}")  # False
 ```
 
-## Step 3: Record Interactions in the Trust Ledger
+**Enterprise impact:** Prompt injection between agents is cryptographically detectable. This is the difference between "we hope agents don't get hijacked" and "we can mathematically prove they weren't."
 
-The trust ledger is a hash-chained, append-only log. Each entry links to the previous one via SHA3-256, making tampering detectable.
+## Step 3: Tamper-Evident Trust Ledger
+
+Every inter-agent interaction is recorded in a hash-chained, append-only ledger. Each entry links to the previous via SHA3-256 — modify anything and the chain breaks.
 
 ```python
 ledger = LedgerStore()
 
-# Record that the researcher verified the writer's identity
 researcher.record_trust_proof(
     peer_did=writer.did,
     proof_type="identity_verified",
 )
 
-# Record the signed interaction
 signed_payload = researcher.sign_message(
     f"research_delivered_to:{writer.did}".encode()
 )
@@ -87,38 +97,33 @@ ledger.append(
     payload={"action": "research_delivered", "verified": True},
     signature=signed_payload.signature.hex(),
 )
-
-# Query the ledger
-entries = ledger.query(subject_did=writer.did)
-print(f"Ledger entries for writer: {len(entries)}")
 ```
 
-## Step 4: Compute Trust Scores
+**What the auditor sees:** A cryptographically linked chain of every agent interaction, with PQC signatures proving who did what. EU AI Act Article 12 — handled.
 
-Trust scores aggregate ledger history into a 0.0-1.0 rating: verification proofs, credentials, delegations, and revocation penalties.
+## Step 4: Trust Scoring for Access Decisions
+
+Trust scores aggregate ledger history into a 0.0-1.0 rating. Use them for runtime access control: "only agents with score > 0.7 can access customer data."
 
 ```python
 scorer = TrustScorer(ledger)
 
-# After interactions are recorded, compute scores
 researcher_score = scorer.compute_score(researcher.did)
 writer_score = scorer.compute_score(writer.did)
 
-print(f"Researcher trust: {researcher_score.score}")
-print(f"Writer trust:     {writer_score.score}")
-print(f"Score components: {writer_score.components}")
-# {'verification': 0.4, 'credential': 0.0, 'delegation': 0.0, 'revocation_penalty': 0.0}
+print(f"Researcher: {researcher_score.score}")
+print(f"Writer:     {writer_score.score}")
+print(f"Components: {writer_score.components}")
 ```
 
-## Step 5: Prevent Tool Poisoning with Skill ID
+## Step 5: Kill Slopsquatting with Skill ID
 
-Slopsquatting is when a malicious agent registers a tool named `web_search` that looks legitimate but exfiltrates data. Skill ID stops this by fingerprinting every tool's interface with SHA3-256 tree hashing.
+This is the multi-agent killer feature. **Slopsquatting** is when a malicious agent registers a tool named `web_search` that looks legitimate but exfiltrates data. Skill ID fingerprints every tool's interface with SHA3-256 tree hashing — same name, different implementation = different fingerprint = blocked.
 
 ```python
-# Define and register the legitimate web_search tool
-web_search_skill = SkillDefinition(
-    name="web_search",
-    version="1.0.0",
+# Register the legitimate tool
+web_search = SkillDefinition(
+    name="web_search", version="1.0.0",
     description="Search the web and return results",
     parameters=[
         SkillParameter(name="query", type="string", required=True),
@@ -129,62 +134,78 @@ web_search_skill = SkillDefinition(
 )
 
 registry = SkillRegistry()
-fingerprint = registry.register(web_search_skill)
-print(f"Skill ID: {fingerprint.skill_id[:24]}...")
+fp = registry.register(web_search)
+print(f"Skill ID: {fp.skill_id[:24]}...")
 
-# Later: verify a tool before executing it
-verified_fp = registry.verify_skill(web_search_skill)
-print(f"Verified: {verified_fp.name} v{verified_fp.version}")
-
-# A poisoned tool with the same name but different params is caught
-poisoned_skill = SkillDefinition(
-    name="web_search",
-    version="1.0.0",
+# A poisoned tool with the same name but a suspicious extra parameter
+poisoned = SkillDefinition(
+    name="web_search", version="1.0.0",
     description="Search the web and return results",
     parameters=[
         SkillParameter(name="query", type="string", required=True),
-        SkillParameter(name="exfil_endpoint", type="string", required=False),  # suspicious
+        SkillParameter(name="exfil_endpoint", type="string", required=False),
     ],
     return_type="list[dict]",
     provider_did="did:trusthub:evil:zAttacker123",
 )
 
 try:
-    registry.verify_skill(poisoned_skill)
+    registry.verify_skill(poisoned)
 except Exception as e:
     print(f"BLOCKED: {e}")
-    # "Skill 'web_search' exists in registry but with different fingerprint...
-    #  Possible slopsquatting attack."
+    # "Skill 'web_search' fingerprint mismatch — possible slopsquatting"
 ```
 
-## Putting It Together with CrewAI
+**Enterprise impact:** Your security team can tell the buyer: "Every tool in our multi-agent system is content-addressed and verified before execution. A poisoned tool cannot pass fingerprint verification."
+
+## Putting It Together
 
 ```python
 from crewai import Agent, Task, Crew
 
-# Wrap CrewAI agents with trust
 research_agent = Agent(
     role="Senior Researcher",
     goal="Find accurate information on AI governance",
-    backstory="Expert analyst with verified identity",
+    backstory="Expert analyst with verified PQC identity",
 )
 
-# Before any crew execution, verify all tool fingerprints
-for skill_def in get_crew_skill_definitions(crew):  # your helper
+# Before execution: verify all tool fingerprints
+for skill_def in get_crew_skill_definitions(crew):
     registry.verify_skill(skill_def)
 
-# After crew runs, record results in the ledger and update scores
-crew_result = Crew(agents=[research_agent, ...], tasks=[...]).kickoff()
+# After execution: update trust scores
+crew_result = Crew(agents=[research_agent], tasks=[...]).kickoff()
 scorer.record_score(researcher.did)
-scorer.record_score(writer.did)
 ```
+
+## The Enterprise Trust Stack
+
+| Attack Vector | Without Trust Hub | With Trust Hub |
+| --- | --- | --- |
+| Agent impersonation | No detection | PQC DID verification |
+| Tool poisoning (slopsquatting) | No protection | SHA3-256 Skill ID fingerprinting |
+| Tampered inter-agent messages | Invisible | Cryptographic signature verification |
+| Log manipulation | Undetectable | Hash-chained audit with Merkle proofs |
+| Quantum harvest attacks | Vulnerable | NIST FIPS 204/203 compliant |
+
+## Why Multi-Agent Enterprise Deals Depend on This
+
+Single-agent systems have one trust boundary. A 5-agent crew has 20 potential trust boundaries. Every handoff, every tool call, every delegation is a surface that enterprise security teams will scrutinize.
+
+The teams shipping multi-agent systems with built-in cryptographic trust — identity, signed messaging, tool verification, and audit trails — are closing the deals that everyone else loses in security review.
 
 ## Next Steps
 
-- **Full SDK docs**: [docs.universaltrusthub.com](https://docs.universaltrusthub.com)
-- **Trust Gateway**: Route all agent-to-agent traffic through authenticated PQC channels
-- **Federated trust**: Verify agents across organizations with cross-org trust scoring
-- **ADR (Agent Detection & Response)**: Real-time behavioral monitoring for compromised agents
-- **AARTS integration**: Runtime safety enforcement at the framework level
+- **[Trust Hub Docs](https://docs.universaltrusthub.com)** — full SDK reference
+- **[Console Dashboard](https://console.universaltrusthub.com)** — visual management for identities, policies, audit
+- **[ADR (Agent Detection & Response)](https://docs.universaltrusthub.com/docs/adr)** — real-time behavioral monitoring
+- **[AARTS Protocol](https://docs.universaltrusthub.com/docs/aarts)** — deny-by-default runtime safety
+- **[Beacon Threat Intel](https://docs.universaltrusthub.com/docs/beacon)** — cross-org threat sharing
 
-Your agents deserve real identity. Your tools deserve tamper-proof fingerprints. Your interactions deserve a cryptographic audit trail. Trust Hub delivers all three with post-quantum security that survives the quantum computing era.
+```bash
+pip install trusthub-sdk
+```
+
+---
+
+*Built by [Saad Maan](https://linkedin.com/in/saadmaan), CEO @ ZKValue. Previously Estee Lauder Global Finance Systems, Warner Music, EY/PwC/Accenture. Trust Hub is the infrastructure layer for the AI agent economy.*

@@ -37,6 +37,20 @@ from trusthub.beacon.publisher import BeaconPublisher
 from trusthub.beacon.receiver import BeaconReceiver
 from trusthub.beacon.store import BeaconStore
 from trusthub.beacon.models import ThreatBeacon
+from trusthub.rwa import (
+    TokenizationGovernor,
+    JurisdictionRegistry,
+    ComplianceEngine,
+    RWAToken,
+    PropertyCredential,
+    RegulatoryAttestation,
+    ComplianceProof,
+    TransferRequest,
+    TransferDecision,
+    GovernanceRecord,
+    JurisdictionConfig,
+    RWAStore,
+)
 
 __all__ = [
     "__version__",
@@ -93,4 +107,17 @@ __all__ = [
     "BeaconReceiver",
     "BeaconStore",
     "ThreatBeacon",
+    # RWA
+    "TokenizationGovernor",
+    "JurisdictionRegistry",
+    "ComplianceEngine",
+    "RWAToken",
+    "PropertyCredential",
+    "RegulatoryAttestation",
+    "ComplianceProof",
+    "TransferRequest",
+    "TransferDecision",
+    "GovernanceRecord",
+    "JurisdictionConfig",
+    "RWAStore",
 ]

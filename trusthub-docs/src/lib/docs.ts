@@ -34,6 +34,7 @@ export const docSections: DocSection[] = [
       { slug: "skill-ids", title: "Skill IDs", section: "concepts" },
       { slug: "aarts", title: "AARTS Protocol", section: "concepts" },
       { slug: "beacon", title: "Threat Intelligence (Beacon)", section: "concepts" },
+      { slug: "rwa-governance", title: "RWA Tokenization Governance", section: "concepts" },
     ],
   },
   {
@@ -52,6 +53,7 @@ export const docSections: DocSection[] = [
       { slug: "skill-registry-api", title: "SkillRegistry", section: "api" },
       { slug: "security-engine-api", title: "SecurityEngine", section: "api" },
       { slug: "beacon-api", title: "BeaconPublisher / Receiver", section: "api" },
+      { slug: "tokenization-governor-api", title: "TokenizationGovernor", section: "api" },
     ],
   },
   {
@@ -67,6 +69,7 @@ export const docSections: DocSection[] = [
       { slug: "skillid-endpoints", title: "Skill ID Endpoints", section: "console-api" },
       { slug: "aarts-endpoints", title: "AARTS Endpoints", section: "console-api" },
       { slug: "beacon-endpoints", title: "Beacon Endpoints", section: "console-api" },
+      { slug: "rwa-endpoints", title: "RWA Endpoints", section: "console-api" },
     ],
   },
   {

@@ -12,8 +12,20 @@ const navItems = [
   { label: "Policy", href: "/dashboard/policy", icon: "shield" },
   { label: "Audit", href: "/dashboard/audit", icon: "scroll" },
   { label: "Federation", href: "/dashboard/federation", icon: "globe" },
+  { label: "ADR", href: "/dashboard/adr", icon: "radar" },
+  { label: "Skill ID", href: "/dashboard/skillid", icon: "cpu" },
+  { label: "AARTS", href: "/dashboard/aarts", icon: "lock" },
+  { label: "Beacon", href: "/dashboard/beacon", icon: "radio" },
   { label: "Billing", href: "/dashboard/billing", icon: "creditcard" },
   { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+];
+
+const tokenizationItems = [
+  { label: "Overview", href: "/dashboard/rwa", icon: "coins" },
+  { label: "Jurisdictions", href: "/dashboard/rwa/jurisdictions", icon: "globe" },
+  { label: "Credentials", href: "/dashboard/rwa/credentials", icon: "award" },
+  { label: "Tokens", href: "/dashboard/rwa/tokens", icon: "coins" },
+  { label: "Transfers", href: "/dashboard/rwa/transfers", icon: "transfer" },
 ];
 
 const iconMap: Record<string, string> = {
@@ -26,6 +38,12 @@ const iconMap: Record<string, string> = {
   globe: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93h4c0 2.03.94 3.84 2.41 5.03",
   creditcard: "M1 4h22v16H1V4zm0 4h22M5 12h4",
   settings: "M12 8a4 4 0 100 8 4 4 0 000-8zm-9.46 2a9.96 9.96 0 010-2l2.04-1.59a7.96 7.96 0 011-1.73L4.56 3.64a10 10 0 011.73-1L8.5 4.2A8 8 0 0110 3.54V1.5",
+  radar: "M12 12m-1 0a1 1 0 102 0 1 1 0 10-2 0M12 7a5 5 0 015 5M12 2a10 10 0 0110 10",
+  cpu: "M6 4h12v16H6V4zm-2 4h2m-2 4h2m-2 4h2m14-8h-2m2 4h-2m2 4h-2M10 4V2m4 2V2m-4 18v-2m4 2v-2",
+  lock: "M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2zM7 11V7a5 5 0 0110 0v4",
+  radio: "M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M16.24 7.76a6 6 0 010 8.49m-8.48-8.49a6 6 0 000 8.49M20.48 3.51a11 11 0 010 16.97m-16.96 0a11 11 0 010-16.97",
+  coins: "M12 2a8 8 0 100 16 8 8 0 000-16zm0 4v4l3 3",
+  transfer: "M17 1l4 4-4 4M3 5h18M7 23l-4-4 4-4M21 19H3",
 };
 
 export function Sidebar() {
@@ -44,12 +62,37 @@ export function Sidebar() {
           </div>
         </Link>
       </div>
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
           const isActive =
             item.href === "/dashboard"
               ? pathname === "/dashboard"
               : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                isActive
+                  ? "bg-sidebar-accent text-sidebar-foreground"
+                  : "text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent"
+              )}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={iconMap[item.icon] || iconMap.grid} />
+              </svg>
+              {item.label}
+            </Link>
+          );
+        })}
+        <div className="pt-4 pb-1">
+          <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tokenization</p>
+        </div>
+        {tokenizationItems.map((item) => {
+          const isActive = item.href === "/dashboard/rwa"
+            ? pathname === "/dashboard/rwa"
+            : pathname.startsWith(item.href);
           return (
             <Link
               key={item.href}

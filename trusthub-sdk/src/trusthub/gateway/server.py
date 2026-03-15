@@ -29,6 +29,7 @@ from trusthub.gateway.routes.console import (
     ledger as console_ledger,
     organization as console_org,
     policy as console_policy,
+    rwa as console_rwa,
     skillid as console_skillid,
 )
 from trusthub.gateway.session_manager import SessionManager
@@ -47,6 +48,7 @@ from trusthub.skillid.registry import SkillRegistry
 from trusthub.beacon.store import BeaconStore
 from trusthub.billing.keys import APIKeyManager
 from trusthub.billing.usage import UsageMeter
+from trusthub.rwa.governor import TokenizationGovernor
 
 
 def create_gateway(
@@ -163,6 +165,14 @@ def create_gateway(
     app.state.key_manager = APIKeyManager(path=config.billing_path)
     app.state.usage_meter = UsageMeter(path=config.usage_path)
 
+    # RWA tokenization governance
+    rwa_signer = getattr(gateway_agent, "signer", None)
+    app.state.rwa_governor = TokenizationGovernor(
+        signer=rwa_signer,
+        ledger=app.state.ledger_store,
+    )
+    app.state.rwa_trial = {}  # dict tracking trial start times per org
+
     # Register routes
     app.include_router(health.router)
     app.include_router(handshake.router)
@@ -180,6 +190,7 @@ def create_gateway(
     app.include_router(console_aarts.router)
     app.include_router(console_beacon.router)
     app.include_router(console_billing.router)
+    app.include_router(console_rwa.router)
 
     return app
 

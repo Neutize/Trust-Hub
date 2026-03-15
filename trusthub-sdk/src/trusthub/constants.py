@@ -257,3 +257,27 @@ class BeaconAlertType(str, Enum):
 
 DEFAULT_BEACON_DB = "beacon.db"
 DEFAULT_BEACON_TTL_SECONDS = 86400  # 24 hours
+
+# ── RWA (Real-World Asset Tokenization) ──
+
+
+class RWAAssetType(str, Enum):
+    """Classification of real-world asset types for tokenization."""
+
+    REAL_ESTATE = "real_estate"
+    SECURITIES = "securities"
+    COMMODITIES = "commodities"
+    INFRASTRUCTURE = "infrastructure"
+    INTELLECTUAL_PROPERTY = "intellectual_property"
+    PRIVATE_EQUITY = "private_equity"
+    DEBT_INSTRUMENTS = "debt_instruments"
+
+
+class GovernanceStatus(str, Enum):
+    """Status of a governance evaluation or credential."""
+
+    PENDING = "pending"
+    CLEARED = "cleared"
+    REJECTED = "rejected"
+    SUSPENDED = "suspended"
+    EXPIRED = "expired"
