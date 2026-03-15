@@ -1,7 +1,7 @@
 # Trust Hub — Strategic Product Document
 
-**Version:** 1.0
-**Date:** 2026-03-13
+**Version:** 1.1
+**Date:** 2026-03-14
 **Status:** Foundation Document — Do Not Deviate Without Team Alignment
 
 ---
@@ -325,6 +325,9 @@ A web application for managing identities, policies, interactions, and complianc
 - **Audit Explorer** — search the ledger for any historical interaction or decision
 - **Compliance Center** — pre-built reports for EU AI Act, HIPAA, SOC2, financial regulations
 - **Threat Dashboard** — anomalous behavior, unauthorized access attempts, policy violations
+- **ADR Dashboard** — behavioral monitoring, quarantine management, incident response for humans and agents
+- **Skill Registry** — register, verify, and revoke agent tool fingerprints
+- **Beacon Feed** — cross-organization threat intelligence alerts
 
 **Who uses it:**
 
@@ -334,6 +337,152 @@ A web application for managing identities, policies, interactions, and complianc
 | Compliance officer | Generates audit-ready reports |
 | IT admin | Manages agent lifecycle (create, rotate, revoke) |
 | Executive | Views delegation chains and agent activity |
+| SOC analyst | Monitors ADR alerts, manages quarantines, responds to incidents |
+
+---
+
+### Product 6: Agent Detection & Response (ADR)
+
+**The fraud detection and runtime defense layer — for humans AND agents.**
+
+ADR provides behavioral monitoring, anomaly detection, and automated incident response for all identity types. Unlike traditional endpoint detection that focuses only on machines, ADR monitors behavioral patterns of every participant in the trust network.
+
+**How it works:**
+- Every API call, data access, credential use, and tool invocation is recorded as a behavioral event
+- Each identity builds a behavioral baseline over time
+- Events are analyzed in real-time against the baseline using anomaly scoring
+- Direct threat patterns (context injection, data exfiltration, privilege escalation, shadow escape) trigger immediate alerts
+- Automated responses range from logging to quarantine based on severity
+
+**Threat detection covers:**
+
+| Threat Type | Applies To | Description |
+|------------|-----------|-------------|
+| Context injection | Agents | Malicious prompt injection to override agent behavior |
+| Data exfiltration | Both | Unauthorized data extraction patterns |
+| Privilege escalation | Both | Attempts to gain unauthorized access levels |
+| Shadow escape | Agents | Agent attempts to operate outside its defined scope |
+| Credential stuffing | Humans | Automated credential testing attacks |
+| Brute force | Both | Repeated failed authentication attempts |
+| Session hijack | Both | Unauthorized session takeover attempts |
+| Identity spoofing | Both | Attempting to impersonate another identity |
+| Social engineering | Humans | Manipulation attempts targeting human operators |
+| Skill tampering | Agents | Modified or substituted tool implementations |
+
+**Response actions (automated):**
+
+| Severity | Default Action |
+|---------|---------------|
+| Low | Log only |
+| Medium | Alert + throttle |
+| High | Block request |
+| Critical | Quarantine identity |
+
+**Who uses it:**
+
+| User | What they do |
+|------|-------------|
+| SOC analyst | Reviews alerts, manages quarantines, resolves incidents |
+| CISO | Sets anomaly thresholds and response policies |
+| DevOps team | Monitors agent behavioral health in production |
+| Compliance officer | Documents incident response for audit trails |
+
+---
+
+### Product 7: Skill IDs
+
+**The supply chain security layer for agent tools.**
+
+Content-addressable fingerprinting for every tool, function, and skill an agent can invoke. Prevents slopsquatting (malicious tool substitution) by cryptographically verifying tool implementations match their registered fingerprints.
+
+**How it works:**
+- Every agent tool/skill has its interface hashed using SHA3-256 tree hashing
+- The hash covers: name, version, parameter types, return type, and optional source hash
+- Tools are registered in a persistent Skill Registry
+- At runtime, tools are verified against their registered fingerprints before invocation
+- If a tool's fingerprint doesn't match, the request is blocked (slopsquatting detection)
+
+**Core capabilities:**
+- Content-addressable Skill ID generation (deterministic, reproducible)
+- Skill Registry (register, lookup, verify, revoke)
+- Slopsquatting detection (name matches but fingerprint doesn't)
+- Skill provenance tracking (who published, when, trust score)
+- Integration with AARTS for runtime skill verification
+
+**Who uses it:**
+
+| User | What they do |
+|------|-------------|
+| AI engineer | Registers tools and monitors their integrity |
+| Platform team | Maintains organization-wide skill registry |
+| Security team | Revokes compromised tools, investigates tampering |
+| Auditor | Verifies tool provenance and integrity |
+
+---
+
+### Product 8: AARTS (AI Agent Runtime Safety Standard)
+
+**The runtime safety protocol.**
+
+Implements the Host/Adapter/Security Engine pattern for evaluating every request at runtime against safety policies. Deny-by-default on engine failure ensures that any security system malfunction blocks rather than permits.
+
+**How it works:**
+- **Host** (gateway/application) receives a request
+- **Adapter** translates the request into AARTS protocol format with runtime context
+- **Security Engine** evaluates against all active policies, checking:
+  - Identity quarantine status (via ADR)
+  - Behavioral anomaly scores (via ADR)
+  - Skill verification (via Skill IDs)
+  - Resource access controls
+  - Entity-type-specific restrictions
+- Engine returns ALLOW, DENY, MODIFY, or QUARANTINE
+- On any engine failure → **DENY by default**
+
+**Key principle:** If the safety system breaks, everything stops. This is the opposite of traditional systems that fail-open.
+
+**Who uses it:**
+
+| User | What they do |
+|------|-------------|
+| Security architect | Defines runtime safety policies |
+| Platform team | Deploys AARTS as a gateway middleware |
+| Compliance officer | Proves runtime safety enforcement to auditors |
+| DevOps team | Monitors AARTS decisions in production |
+
+---
+
+### Product 9: Beacon (Threat Intelligence Sharing)
+
+**The cross-organization early warning system.**
+
+Real-time PQC-signed threat intelligence beacons shared between federated organizations. When one org detects a compromised identity or malicious tool, all federation members are alerted immediately.
+
+**How it works:**
+- When ADR detects a critical threat, a beacon is automatically generated
+- The beacon is signed with the publisher's ML-DSA key for authenticity
+- Federated organizations receive the beacon and verify the PQC signature
+- Receiving organizations can auto-quarantine the compromised identity or block the malicious tool
+- All beacons are stored for forensic analysis
+
+**Beacon alert types:**
+
+| Alert Type | Description |
+|-----------|-------------|
+| Compromised identity | A DID has been compromised or taken over |
+| Malicious skill | A tool/skill has been identified as malicious |
+| Active threat | An ongoing attack is detected |
+| Vulnerability disclosure | A vulnerability affecting the trust network |
+| Policy violation | A cross-org policy has been violated |
+| Federation breach | A federated trust relationship has been compromised |
+
+**Who uses it:**
+
+| User | What they do |
+|------|-------------|
+| SOC analyst | Reviews incoming beacons, takes defensive action |
+| CISO | Configures beacon subscriptions and auto-response rules |
+| Federation admin | Manages which orgs share intelligence |
+| Threat researcher | Analyzes beacon patterns for emerging threats |
 
 ---
 
@@ -406,7 +555,11 @@ A web application for managing identities, policies, interactions, and complianc
 | Secure agent communication | Gopher (partial) | Full Secure MCP with PQuAKE |
 | Tamper-proof audit | Nobody for agents | Quantum-resistant distributed ledger |
 | Cross-org agent trust | Nobody (gap) | Ledger-backed trustless verification |
-| Unified platform | Nobody | All five products, one infrastructure |
+| Runtime fraud detection (human + agent) | TRM Labs (crypto only), Operant (partial) | ADR — behavioral monitoring for all identity types |
+| Agent tool supply chain security | Nobody (gap) | Skill IDs — content-addressable tool fingerprinting |
+| Runtime safety standard | Nobody (gap) | AARTS — deny-by-default safety protocol |
+| Cross-org threat intelligence | FS-ISAC (manual, legacy) | Beacon — PQC-signed real-time threat sharing |
+| Unified platform | Nobody | Nine products, one infrastructure |
 
 ---
 
@@ -497,6 +650,10 @@ A web application for managing identities, policies, interactions, and complianc
 | Cross-org verifications/day | Network effect strength — this is the moat metric |
 | SDK downloads / monthly active developers | Adoption funnel health |
 | Enterprise conversion rate (free SDK to paid gateway) | Business model validation |
+| ADR threats detected/day | Security value — proves runtime protection |
+| Skills registered | Tool ecosystem health — supply chain coverage |
+| Beacons shared/month | Federation intelligence value — cross-org trust metric |
+| Mean time to quarantine (MTTQ) | Response speed — how fast threats are neutralized |
 
 ---
 
@@ -664,6 +821,16 @@ Nobody needs to understand lattice-based cryptography.
 | Admin workflows | Agent lifecycle management |
 | SSO integration | Enterprise identity provider support |
 
+### Phase 4b: Runtime Security (Months 9–15)
+
+| Deliverable | Description |
+|------------|-------------|
+| ADR (Agent Detection & Response) | Behavioral monitoring, anomaly detection, automated incident response for humans + agents |
+| Skill IDs | Content-addressable tool fingerprinting, slopsquatting detection, skill registry |
+| AARTS protocol | Runtime safety standard with deny-by-default, Host/Adapter/Security Engine pattern |
+| Beacon (Threat Intelligence) | PQC-signed cross-org threat beacons, federated early warning system |
+| Console integration | ADR dashboard, skill registry UI, AARTS policy manager, beacon feed |
+
 ### Phase 5: Scale (Months 12–24)
 
 | Deliverable | Description |
@@ -673,6 +840,8 @@ Nobody needs to understand lattice-based cryptography.
 | Certification program | "Trust Hub Verified" for frameworks |
 | Advanced analytics | Trust metrics, threat intelligence |
 | Hardware acceleration | PQC performance optimization |
+| ADR ML models | Machine learning-based anomaly detection beyond statistical baselines |
+| Beacon automation | Auto-quarantine and auto-block based on incoming threat intelligence |
 
 ---
 
@@ -688,6 +857,9 @@ Nobody needs to understand lattice-based cryptography.
 | Regulatory landscape shifts | Low | Medium | Compliance-first design, modular architecture adapts to new requirements |
 | BrainBlend-AI or competitor adds PQC | Medium | Low | Trust Hub is a platform, not a feature. Adding PQC to an orchestration tool doesn't create a trust network |
 | Blockchain/ledger backlash from enterprises | Medium | Medium | Position as "tamper-evident audit infrastructure" — consortium model, not public chain |
+| ADR false positives disrupt legitimate workflows | Medium | Medium | Tiered response actions, tunable thresholds, quarantine-with-appeal process |
+| Beacon spam or poisoning by compromised federation member | Medium | Low | PQC signature verification, reputation scoring, rate limits on beacon publishing |
+| Sophisticated adversaries evade behavioral baselines | High | Medium | Continuous baseline recomputation, ML-based anomaly detection in Phase 5, human-in-the-loop for critical decisions |
 
 ---
 
@@ -754,6 +926,12 @@ Use these when explaining Trust Hub to different audiences:
 | XMSS | The ledger signature scheme — how we ensure the audit trail can't be tampered with |
 | Secure MCP | The encrypted version of Model Context Protocol for agent-tool communication |
 | Harvest now, decrypt later | Attackers record encrypted data today to break it with future quantum computers |
+| ADR | Agent Detection & Response — behavioral monitoring and automated threat response for humans and agents |
+| Skill ID | Content-addressable fingerprint of a tool/skill using SHA3-256 tree hashing |
+| Slopsquatting | Malicious tool substitution — providing a fake tool with the same name but different implementation |
+| AARTS | AI Agent Runtime Safety Standard — Host/Adapter/Security Engine protocol, deny-by-default on failure |
+| Beacon | PQC-signed threat intelligence alert shared across federated organizations |
+| Quarantine | Blocking all requests from a compromised identity until the incident is resolved |
 
 ---
 

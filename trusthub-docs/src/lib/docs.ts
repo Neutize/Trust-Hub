@@ -30,6 +30,10 @@ export const docSections: DocSection[] = [
       { slug: "federation", title: "Federation", section: "concepts" },
       { slug: "policy-engine", title: "Policy Engine", section: "concepts" },
       { slug: "audit-chain", title: "Audit Chain", section: "concepts" },
+      { slug: "adr", title: "Agent Detection & Response", section: "concepts" },
+      { slug: "skill-ids", title: "Skill IDs", section: "concepts" },
+      { slug: "aarts", title: "AARTS Protocol", section: "concepts" },
+      { slug: "beacon", title: "Threat Intelligence (Beacon)", section: "concepts" },
     ],
   },
   {
@@ -44,6 +48,10 @@ export const docSections: DocSection[] = [
       { slug: "credential-verifier", title: "CredentialVerifier", section: "api" },
       { slug: "policy-engine-api", title: "PolicyEngine", section: "api" },
       { slug: "audit-logger", title: "AuditLogger", section: "api" },
+      { slug: "behavior-monitor-api", title: "BehaviorMonitor", section: "api" },
+      { slug: "skill-registry-api", title: "SkillRegistry", section: "api" },
+      { slug: "security-engine-api", title: "SecurityEngine", section: "api" },
+      { slug: "beacon-api", title: "BeaconPublisher / Receiver", section: "api" },
     ],
   },
   {
@@ -55,6 +63,10 @@ export const docSections: DocSection[] = [
       { slug: "audit-endpoints", title: "Audit Endpoints", section: "console-api" },
       { slug: "ledger-endpoints", title: "Ledger Endpoints", section: "console-api" },
       { slug: "organization-endpoints", title: "Organization Endpoints", section: "console-api" },
+      { slug: "adr-endpoints", title: "ADR Endpoints", section: "console-api" },
+      { slug: "skillid-endpoints", title: "Skill ID Endpoints", section: "console-api" },
+      { slug: "aarts-endpoints", title: "AARTS Endpoints", section: "console-api" },
+      { slug: "beacon-endpoints", title: "Beacon Endpoints", section: "console-api" },
     ],
   },
   {

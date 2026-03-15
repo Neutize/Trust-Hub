@@ -12,6 +12,7 @@ const navItems = [
   { label: "Policy", href: "/dashboard/policy", icon: "shield" },
   { label: "Audit", href: "/dashboard/audit", icon: "scroll" },
   { label: "Federation", href: "/dashboard/federation", icon: "globe" },
+  { label: "Billing", href: "/dashboard/billing", icon: "creditcard" },
   { label: "Settings", href: "/dashboard/settings", icon: "settings" },
 ];
 
@@ -23,6 +24,7 @@ const iconMap: Record<string, string> = {
   shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
   scroll: "M8 21h12a2 2 0 002-2v-2H10v2a2 2 0 01-2 2zm0 0a2 2 0 01-2-2V5a2 2 0 012-2h8l4 4v12",
   globe: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93h4c0 2.03.94 3.84 2.41 5.03",
+  creditcard: "M1 4h22v16H1V4zm0 4h22M5 12h4",
   settings: "M12 8a4 4 0 100 8 4 4 0 000-8zm-9.46 2a9.96 9.96 0 010-2l2.04-1.59a7.96 7.96 0 011-1.73L4.56 3.64a10 10 0 011.73-1L8.5 4.2A8 8 0 0110 3.54V1.5",
 };
 

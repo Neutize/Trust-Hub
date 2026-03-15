@@ -24,6 +24,19 @@ from trusthub.credentials.holder import CredentialHolder
 from trusthub.credentials.models import W3CVerifiableCredential, VerifiablePresentation
 from trusthub.federation.resolver import FederatedResolver
 from trusthub.federation.models import FederationConfig, CrossOrgTrustRecord
+from trusthub.adr.detector import BehaviorMonitor
+from trusthub.adr.responder import IncidentResponder
+from trusthub.adr.models import BehaviorEvent, BehaviorProfile, ThreatAlert
+from trusthub.skillid.hasher import SkillHasher
+from trusthub.skillid.registry import SkillRegistry
+from trusthub.skillid.models import SkillDefinition, SkillFingerprint
+from trusthub.aarts.engine import SecurityEngine
+from trusthub.aarts.adapter import AARTSAdapter
+from trusthub.aarts.models import AARTSRequest, AARTSResponse, AARTSPolicy
+from trusthub.beacon.publisher import BeaconPublisher
+from trusthub.beacon.receiver import BeaconReceiver
+from trusthub.beacon.store import BeaconStore
+from trusthub.beacon.models import ThreatBeacon
 
 __all__ = [
     "__version__",
@@ -58,4 +71,26 @@ __all__ = [
     "FederatedResolver",
     "FederationConfig",
     "CrossOrgTrustRecord",
+    # ADR
+    "BehaviorMonitor",
+    "IncidentResponder",
+    "BehaviorEvent",
+    "BehaviorProfile",
+    "ThreatAlert",
+    # Skill IDs
+    "SkillHasher",
+    "SkillRegistry",
+    "SkillDefinition",
+    "SkillFingerprint",
+    # AARTS
+    "SecurityEngine",
+    "AARTSAdapter",
+    "AARTSRequest",
+    "AARTSResponse",
+    "AARTSPolicy",
+    # Beacon
+    "BeaconPublisher",
+    "BeaconReceiver",
+    "BeaconStore",
+    "ThreatBeacon",
 ]

@@ -139,3 +139,121 @@ class RevocationType(str, Enum):
     CREDENTIAL = "credential"
     DELEGATION = "delegation"
     TRUST_PROOF = "trust_proof"
+
+
+# ── ADR (Agent Detection & Response) ──
+
+
+class BehaviorEventType(str, Enum):
+    """Types of behavioral events monitored by ADR."""
+
+    API_CALL = "api_call"
+    DATA_ACCESS = "data_access"
+    CREDENTIAL_USE = "credential_use"
+    DELEGATION_REQUEST = "delegation_request"
+    POLICY_OVERRIDE_ATTEMPT = "policy_override_attempt"
+    SESSION_CREATION = "session_creation"
+    IDENTITY_VERIFICATION = "identity_verification"
+    TOOL_INVOCATION = "tool_invocation"
+    CONTEXT_INJECTION_ATTEMPT = "context_injection_attempt"
+    DATA_EXFILTRATION_ATTEMPT = "data_exfiltration_attempt"
+    PRIVILEGE_ESCALATION_ATTEMPT = "privilege_escalation_attempt"
+    SHADOW_ESCAPE_ATTEMPT = "shadow_escape_attempt"
+    ANOMALOUS_PATTERN = "anomalous_pattern"
+    LOGIN_ATTEMPT = "login_attempt"
+    LOGOUT = "logout"
+    CREDENTIAL_RESET = "credential_reset"
+
+
+class ThreatType(str, Enum):
+    """Classification of detected threats — applies to humans and agents."""
+
+    CONTEXT_INJECTION = "context_injection"
+    DATA_EXFILTRATION = "data_exfiltration"
+    PRIVILEGE_ESCALATION = "privilege_escalation"
+    SHADOW_ESCAPE = "shadow_escape"
+    IDENTITY_SPOOFING = "identity_spoofing"
+    CREDENTIAL_STUFFING = "credential_stuffing"
+    BRUTE_FORCE = "brute_force"
+    SESSION_HIJACK = "session_hijack"
+    ANOMALOUS_BEHAVIOR = "anomalous_behavior"
+    SKILL_TAMPERING = "skill_tampering"
+    UNAUTHORIZED_DELEGATION = "unauthorized_delegation"
+    REPLAY_ATTACK = "replay_attack"
+    RATE_ABUSE = "rate_abuse"
+    SOCIAL_ENGINEERING = "social_engineering"
+
+
+class ThreatSeverity(str, Enum):
+    """Severity levels for detected threats."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class ResponseAction(str, Enum):
+    """Automated response actions for detected threats."""
+
+    LOG_ONLY = "log_only"
+    ALERT = "alert"
+    THROTTLE = "throttle"
+    BLOCK_REQUEST = "block_request"
+    QUARANTINE = "quarantine"
+    REVOKE_SESSION = "revoke_session"
+    REVOKE_CREDENTIALS = "revoke_credentials"
+    DISABLE_IDENTITY = "disable_identity"
+    ESCALATE = "escalate"
+
+
+# ADR defaults
+DEFAULT_ADR_DB = "adr.db"
+DEFAULT_BEHAVIOR_WINDOW_SECONDS = 300  # 5 minutes
+DEFAULT_ANOMALY_THRESHOLD = 0.7
+DEFAULT_MAX_EVENTS_PER_WINDOW = 100
+
+# ── Skill IDs ──
+
+DEFAULT_SKILL_REGISTRY_DB = "skillid.db"
+SKILL_ID_HASH_ALGORITHM = "SHA3-256"
+
+# ── AARTS (AI Agent Runtime Safety Standard) ──
+
+
+class AARTSRole(str, Enum):
+    """Roles in the AARTS protocol."""
+
+    HOST = "host"
+    ADAPTER = "adapter"
+    SECURITY_ENGINE = "security_engine"
+
+
+class AARTSDecision(str, Enum):
+    """AARTS security engine decisions."""
+
+    ALLOW = "allow"
+    DENY = "deny"
+    MODIFY = "modify"
+    QUARANTINE = "quarantine"
+
+
+# AARTS defaults — deny-by-default on engine failure
+AARTS_DEFAULT_ON_ENGINE_FAILURE = AARTSDecision.DENY
+
+# ── Beacon (Threat Intelligence Sharing) ──
+
+
+class BeaconAlertType(str, Enum):
+    """Types of threat intelligence beacon alerts."""
+
+    COMPROMISED_IDENTITY = "compromised_identity"
+    MALICIOUS_SKILL = "malicious_skill"
+    ACTIVE_THREAT = "active_threat"
+    VULNERABILITY_DISCLOSURE = "vulnerability_disclosure"
+    POLICY_VIOLATION = "policy_violation"
+    FEDERATION_BREACH = "federation_breach"
+
+
+DEFAULT_BEACON_DB = "beacon.db"
+DEFAULT_BEACON_TTL_SECONDS = 86400  # 24 hours

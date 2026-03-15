@@ -20,11 +20,16 @@ from trusthub.gateway.middleware import (
 from trusthub.gateway.proxy import ProxyClient
 from trusthub.gateway.routes import admin, handshake, health, proxy
 from trusthub.gateway.routes.console import (
+    adr as console_adr,
+    aarts as console_aarts,
     audit as console_audit,
+    beacon as console_beacon,
+    billing as console_billing,
     identity as console_identity,
     ledger as console_ledger,
     organization as console_org,
     policy as console_policy,
+    skillid as console_skillid,
 )
 from trusthub.gateway.session_manager import SessionManager
 from trusthub.identity.resolver import DIDResolver
@@ -34,6 +39,14 @@ from trusthub.policy.engine import PolicyEngine
 from trusthub.policy.loader import load_policy_file
 from trusthub.policy.models import PolicyRule, PolicySet
 from trusthub.policy.store import PolicyStore
+from trusthub.adr.detector import BehaviorMonitor
+from trusthub.adr.responder import IncidentResponder
+from trusthub.aarts.engine import SecurityEngine
+from trusthub.aarts.adapter import AARTSAdapter
+from trusthub.skillid.registry import SkillRegistry
+from trusthub.beacon.store import BeaconStore
+from trusthub.billing.keys import APIKeyManager
+from trusthub.billing.usage import UsageMeter
 
 
 def create_gateway(
@@ -115,6 +128,41 @@ def create_gateway(
     app.state.ledger_store = LedgerStore(path=config.ledger_path)
     app.state.policy_store = PolicyStore(path=config.policy_db_path)
 
+    # ADR, Skill IDs, AARTS, Beacon subsystems
+    if config.adr_enabled:
+        behavior_monitor = BehaviorMonitor(path=config.adr_path)
+        incident_responder = IncidentResponder(monitor=behavior_monitor)
+        app.state.behavior_monitor = behavior_monitor
+        app.state.incident_responder = incident_responder
+    else:
+        app.state.behavior_monitor = None
+        app.state.incident_responder = None
+
+    skill_registry = SkillRegistry(path=config.skill_registry_path)
+    app.state.skill_registry = skill_registry
+
+    if config.aarts_enabled:
+        security_engine = SecurityEngine(
+            behavior_monitor=app.state.behavior_monitor,
+            skill_registry=skill_registry,
+        )
+        aarts_adapter = AARTSAdapter(engine=security_engine)
+        app.state.security_engine = security_engine
+        app.state.aarts_adapter = aarts_adapter
+    else:
+        app.state.security_engine = None
+        app.state.aarts_adapter = None
+
+    if config.beacon_enabled:
+        beacon_store = BeaconStore(path=config.beacon_path)
+        app.state.beacon_store = beacon_store
+    else:
+        app.state.beacon_store = None
+
+    # Billing subsystems
+    app.state.key_manager = APIKeyManager(path=config.billing_path)
+    app.state.usage_meter = UsageMeter(path=config.usage_path)
+
     # Register routes
     app.include_router(health.router)
     app.include_router(handshake.router)
@@ -127,6 +175,11 @@ def create_gateway(
     app.include_router(console_audit.router)
     app.include_router(console_ledger.router)
     app.include_router(console_org.router)
+    app.include_router(console_adr.router)
+    app.include_router(console_skillid.router)
+    app.include_router(console_aarts.router)
+    app.include_router(console_beacon.router)
+    app.include_router(console_billing.router)
 
     return app
 

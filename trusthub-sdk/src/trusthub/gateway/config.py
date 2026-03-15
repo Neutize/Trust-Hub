@@ -40,3 +40,11 @@ class GatewayConfig(BaseModel):
     registry_path: Path | None = None
     ledger_path: Path | None = None
     policy_db_path: Path | None = None
+    adr_path: Path | None = None
+    skill_registry_path: Path | None = None
+    beacon_path: Path | None = None
+    adr_enabled: bool = True
+    aarts_enabled: bool = True
+    beacon_enabled: bool = True
+    billing_path: Path | None = None
+    usage_path: Path | None = None

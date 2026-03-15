@@ -368,6 +368,174 @@ is_valid, errors = verify_audit_chain(logger)
 print(f"Chain integrity: {is_valid}")`}</Code>
     </>
   ),
+  adr: (
+    <>
+      <H1>Agent Detection &amp; Response (ADR)</H1>
+      <P>ADR provides runtime behavioral monitoring and automated threat response for <strong>both human and AI agent identities</strong>. It detects anomalous behavior, direct attacks, and fraud patterns.</P>
+      <H2>How It Works</H2>
+      <P>Every API call, data access, credential use, and tool invocation is recorded as a behavioral event. Each identity builds a statistical baseline. Events are analyzed in real-time using anomaly scoring and pattern matching.</P>
+      <H2>Threat Types</H2>
+      <Table headers={["Threat", "Applies To", "Description"]} rows={[
+        ["Context injection", "Agents", "Malicious prompt injection to override agent behavior"],
+        ["Data exfiltration", "Both", "Unauthorized data extraction patterns"],
+        ["Privilege escalation", "Both", "Attempts to gain unauthorized access"],
+        ["Shadow escape", "Agents", "Agent operating outside its defined scope"],
+        ["Credential stuffing", "Humans", "Automated credential testing attacks"],
+        ["Brute force", "Both", "Repeated failed authentication"],
+        ["Identity spoofing", "Both", "Attempting to impersonate another identity"],
+        ["Skill tampering", "Agents", "Modified or substituted tool implementations"],
+      ]} />
+      <H2>Response Actions</H2>
+      <Table headers={["Severity", "Default Action"]} rows={[
+        ["Low", "Log only"],
+        ["Medium", "Alert + throttle"],
+        ["High", "Block request"],
+        ["Critical", "Quarantine identity"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`from trusthub import BehaviorMonitor, BehaviorEvent
+from trusthub.constants import BehaviorEventType, EntityType
+
+monitor = BehaviorMonitor()
+
+# Record an event
+event = BehaviorEvent(
+    identity_did="did:trusthub:acme:abc123",
+    entity_type=EntityType.AGENT,
+    event_type=BehaviorEventType.API_CALL,
+    resource="/api/payments",
+)
+alert = monitor.record_event(event)
+
+if alert:
+    print(f"Threat: {alert.threat_type}")
+    print(f"Severity: {alert.severity}")
+    print(f"Action: {alert.recommended_action}")`}</Code>
+    </>
+  ),
+  "skill-ids": (
+    <>
+      <H1>Skill IDs</H1>
+      <P>Skill IDs provide content-addressable fingerprinting for agent tools using SHA3-256 tree hashing. This prevents slopsquatting — where a malicious tool impersonates a legitimate one by using the same name but a different implementation.</P>
+      <H2>How It Works</H2>
+      <P>A skill&apos;s interface (name, version, parameter types, return type) is hashed into a deterministic tree structure. Two skills with the same interface always produce the same Skill ID.</P>
+      <H2>Tree Structure</H2>
+      <Code>{`root
+├── H("name:<name>")
+├── H("version:<version>")
+├── H("return_type:<type>")
+├── params_node
+│   ├── H("param:<name>:<type>:<required>")
+│   └── ...
+└── H("source_hash:<hash>")  (optional)`}</Code>
+      <H2>Usage</H2>
+      <Code>{`from trusthub import SkillHasher, SkillRegistry, SkillDefinition
+from trusthub.skillid.models import SkillParameter
+
+# Define a skill
+skill = SkillDefinition(
+    name="web_search",
+    version="1.0.0",
+    parameters=[
+        SkillParameter(name="query", type="string"),
+        SkillParameter(name="limit", type="int", required=False),
+    ],
+    return_type="list[dict]",
+)
+
+# Generate fingerprint
+fp = SkillHasher.fingerprint(skill)
+print(f"Skill ID: {fp.skill_id}")
+
+# Register in registry
+registry = SkillRegistry()
+registry.register(skill)
+
+# Verify at runtime
+registry.verify_skill(skill)  # raises SkillTamperingError if mismatched`}</Code>
+    </>
+  ),
+  aarts: (
+    <>
+      <H1>AARTS Protocol</H1>
+      <P>AARTS (AI Agent Runtime Safety Standard) implements a Host/Adapter/Security Engine pattern for evaluating every request at runtime against safety policies.</P>
+      <H2>Key Principle: Deny-by-Default</H2>
+      <P>If the Security Engine fails for any reason — crash, timeout, exception — the request is <strong>denied</strong>. This is the opposite of traditional systems that fail-open.</P>
+      <H2>Protocol Flow</H2>
+      <Code>{`Host (Gateway)
+  → Adapter (translates to AARTS format)
+    → Security Engine (evaluates policies)
+      → Decision: ALLOW | DENY | MODIFY | QUARANTINE`}</Code>
+      <H2>Policies</H2>
+      <P>AARTS policies can restrict by entity type, required/blocked skills, anomaly score thresholds, and resource patterns. They apply equally to humans and agents.</P>
+      <H2>Usage</H2>
+      <Code>{`from trusthub import SecurityEngine, AARTSAdapter, AARTSPolicy
+from trusthub.constants import EntityType
+
+# Create engine with policies
+engine = SecurityEngine(
+    behavior_monitor=monitor,
+    skill_registry=registry,
+)
+engine.add_policy(AARTSPolicy(
+    name="block-unverified-skills",
+    require_verified_skills=True,
+    blocked_resources=["/admin/*"],
+))
+
+# Check a request
+adapter = AARTSAdapter(engine)
+response = adapter.check_request(
+    identity_did="did:trusthub:acme:abc123",
+    entity_type=EntityType.AGENT,
+    resource="/api/payments",
+    action="transfer",
+    skill_ids=["abc123..."],
+)
+print(f"Decision: {response.decision}")  # ALLOW or DENY`}</Code>
+    </>
+  ),
+  beacon: (
+    <>
+      <H1>Threat Intelligence Sharing (Beacon)</H1>
+      <P>Beacon enables cross-organization real-time threat intelligence sharing via PQC-signed alerts. When one organization detects a compromised identity or malicious tool, all federation members are notified immediately.</P>
+      <H2>Alert Types</H2>
+      <Table headers={["Type", "Description"]} rows={[
+        ["Compromised identity", "A DID has been compromised or taken over"],
+        ["Malicious skill", "A tool has been identified as malicious"],
+        ["Active threat", "An ongoing attack is detected"],
+        ["Vulnerability disclosure", "A vulnerability affecting the trust network"],
+        ["Policy violation", "A cross-org policy has been violated"],
+        ["Federation breach", "A federated trust relationship has been compromised"],
+      ]} />
+      <H2>PQC Signatures</H2>
+      <P>Every beacon is signed with the publisher&apos;s ML-DSA key. Receiving organizations verify the signature against the publisher&apos;s DID document before acting on the alert.</P>
+      <H2>Usage</H2>
+      <Code>{`from trusthub import BeaconPublisher, BeaconReceiver, BeaconStore
+from trusthub.constants import ThreatSeverity
+
+# Publish
+publisher = BeaconPublisher(
+    org_id="acme", publisher_did=admin.did,
+    signer=signer, keypair=keypair,
+    store=BeaconStore(),
+)
+beacon = publisher.publish_compromised_identity(
+    subject_did="did:trusthub:acme:compromised123",
+    title="Compromised agent identity",
+    description="Agent DID key material leaked",
+    severity=ThreatSeverity.CRITICAL,
+)
+
+# Receive
+receiver = BeaconReceiver(
+    org_id="globex", subscriber_did=agent.did,
+    resolver=resolver, store=BeaconStore(),
+)
+accepted = receiver.receive(beacon)
+print(f"Beacon accepted: {accepted}")`}</Code>
+    </>
+  ),
   "trust-agent": (
     <>
       <H1>TrustAgent API</H1>
@@ -527,6 +695,159 @@ from trusthub.audit.integrity import verify_audit_chain
 is_valid, errors = verify_audit_chain(logger)`}</Code>
     </>
   ),
+  "behavior-monitor-api": (
+    <>
+      <H1>BehaviorMonitor API</H1>
+      <P>Runtime behavioral analysis for humans and agents.</P>
+      <Code>{`from trusthub import BehaviorMonitor, BehaviorEvent
+from trusthub.constants import BehaviorEventType, EntityType
+
+monitor = BehaviorMonitor(
+    window_seconds=300,        # 5-minute sliding window
+    anomaly_threshold=0.7,     # anomaly score threshold
+    max_events_per_window=100, # rate limit
+)
+
+# Record event (returns ThreatAlert or None)
+alert = monitor.record_event(event)
+
+# Get profile
+profile = monitor.get_profile("did:trusthub:acme:abc123")
+
+# Get alerts
+alerts = monitor.get_alerts(identity_did="did:...", limit=50)
+
+# Quarantine / unquarantine
+monitor.quarantine("did:...", reason="Compromised")
+monitor.unquarantine("did:...")
+
+# Update baseline from historical data
+baseline = monitor.update_baseline("did:...")
+
+# Stats
+stats = monitor.get_stats()`}</Code>
+      <H2>IncidentResponder</H2>
+      <Code>{`from trusthub import IncidentResponder
+
+responder = IncidentResponder(monitor=monitor)
+
+# Auto-respond with escalation logic
+incident = responder.auto_respond(alert)
+
+# Resolve an incident
+responder.resolve_incident(
+    incident.incident_id,
+    notes="False positive",
+    unquarantine=True,
+)`}</Code>
+    </>
+  ),
+  "skill-registry-api": (
+    <>
+      <H1>SkillRegistry API</H1>
+      <Code>{`from trusthub import SkillRegistry, SkillDefinition, SkillHasher
+
+registry = SkillRegistry()
+
+# Register
+fp = registry.register(definition)
+
+# Lookup by ID
+entry = registry.lookup(skill_id)
+
+# Lookup by name (slopsquatting detection)
+entries = registry.lookup_by_name("web_search")
+
+# Verify (raises SkillTamperingError if mismatch)
+fp = registry.verify_skill(definition)
+
+# Revoke
+registry.revoke(skill_id, reason="Malicious implementation")
+
+# List all
+entries = registry.list_all(include_revoked=False)`}</Code>
+      <H2>SkillHasher</H2>
+      <Code>{`# Compute Skill ID without registry
+skill_id = SkillHasher.compute_skill_id(definition)
+
+# Generate full fingerprint
+fp = SkillHasher.fingerprint(definition)
+
+# Verify against expected ID
+is_match = SkillHasher.verify(definition, expected_id)`}</Code>
+    </>
+  ),
+  "security-engine-api": (
+    <>
+      <H1>SecurityEngine API (AARTS)</H1>
+      <Code>{`from trusthub import SecurityEngine, AARTSAdapter, AARTSPolicy
+
+engine = SecurityEngine(
+    behavior_monitor=monitor,
+    skill_registry=registry,
+)
+
+# Add / remove policies
+engine.add_policy(policy)
+engine.remove_policy(policy_id)
+
+# Evaluate (returns AARTSResponse)
+response = engine.evaluate(request)
+# response.decision: ALLOW | DENY | MODIFY | QUARANTINE
+
+# List policies
+policies = engine.get_policies()`}</Code>
+      <H2>AARTSAdapter</H2>
+      <Code>{`adapter = AARTSAdapter(engine)
+
+# Check (returns response, doesn't raise)
+response = adapter.check_request(
+    identity_did, entity_type, resource, action,
+    skill_ids=[], session_id=None,
+)
+
+# Enforce (raises AARTSPolicyViolationError on deny)
+response = adapter.enforce(
+    identity_did, entity_type, resource, action,
+)`}</Code>
+    </>
+  ),
+  "beacon-api": (
+    <>
+      <H1>BeaconPublisher / BeaconReceiver API</H1>
+      <H2>Publisher</H2>
+      <Code>{`publisher = BeaconPublisher(
+    org_id, publisher_did, signer, keypair,
+    store=BeaconStore(), ttl_seconds=86400,
+)
+
+# Publish specific alert types
+beacon = publisher.publish_compromised_identity(subject_did, title, description)
+beacon = publisher.publish_malicious_skill(skill_id, title, description)
+beacon = publisher.publish_active_threat(title, description)`}</Code>
+      <H2>Receiver</H2>
+      <Code>{`receiver = BeaconReceiver(
+    org_id, subscriber_did, resolver,
+    store=BeaconStore(),
+)
+
+# Add subscription filter
+receiver.add_subscription(subscription)
+
+# Register callback
+receiver.on_beacon(lambda b: print(f"Alert: {b.title}"))
+
+# Process incoming beacon (verifies PQC signature)
+accepted = receiver.receive(beacon)`}</Code>
+      <H2>BeaconStore</H2>
+      <Code>{`store = BeaconStore()
+store.store_beacon(beacon)
+beacon = store.get_beacon(beacon_id)
+beacons = store.get_beacons(alert_type=..., severity=..., limit=50)
+beacons = store.get_by_subject(subject_did)
+stats = store.get_stats()`}</Code>
+    </>
+  ),
   "console-overview": (
     <>
       <H1>Console API Overview</H1>
@@ -540,6 +861,10 @@ is_valid, errors = verify_audit_chain(logger)`}</Code>
         ["Audit", "/console/audit/", "Audit log viewer and verification"],
         ["Ledger", "/console/ledger/", "Ledger entries, scores, proofs"],
         ["Organization", "/console/org/", "Org management and federation"],
+        ["ADR", "/console/adr/", "Behavioral monitoring, alerts, quarantine"],
+        ["Skill IDs", "/console/skillid/", "Skill registration and verification"],
+        ["AARTS", "/console/aarts/", "Runtime safety policy management"],
+        ["Beacon", "/console/beacon/", "Threat intelligence alerts"],
       ]} />
     </>
   ),
@@ -615,6 +940,81 @@ is_valid, errors = verify_audit_chain(logger)`}</Code>
         ["GET", "/console/org/{id}/stats", "Org statistics"],
         ["GET", "/console/org/{id}/federation", "Get federation config"],
         ["PUT", "/console/org/{id}/federation", "Set federation config"],
+      ]} />
+    </>
+  ),
+  "adr-endpoints": (
+    <>
+      <H1>ADR Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/adr/stats", "ADR statistics (events, alerts, quarantined)"],
+        ["GET", "/console/adr/alerts", "List threat alerts (filter by identity_did)"],
+        ["GET", "/console/adr/profile/{did}", "Get behavioral profile for an identity"],
+        ["GET", "/console/adr/quarantine", "List quarantined identities"],
+        ["POST", "/console/adr/quarantine", "Manually quarantine an identity"],
+        ["DELETE", "/console/adr/quarantine/{did}", "Remove from quarantine"],
+        ["GET", "/console/adr/incidents", "List incident records"],
+        ["POST", "/console/adr/incidents/{id}/resolve", "Resolve an incident"],
+      ]} />
+      <H2>Quarantine Identity</H2>
+      <Code>{`POST /console/adr/quarantine
+{
+  "identity_did": "did:trusthub:acme:abc123",
+  "reason": "Suspicious data exfiltration pattern"
+}`}</Code>
+    </>
+  ),
+  "skillid-endpoints": (
+    <>
+      <H1>Skill ID Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/skillid/skills", "List registered skills"],
+        ["POST", "/console/skillid/skills", "Register a new skill"],
+        ["GET", "/console/skillid/skills/{id}", "Get skill by ID"],
+        ["GET", "/console/skillid/skills/by-name/{name}", "Lookup by name (slopsquatting check)"],
+        ["POST", "/console/skillid/skills/{id}/revoke", "Revoke a skill"],
+        ["POST", "/console/skillid/skills/verify", "Verify a skill against registry"],
+      ]} />
+      <H2>Register Skill</H2>
+      <Code>{`POST /console/skillid/skills
+{
+  "name": "web_search",
+  "version": "1.0.0",
+  "parameters": [
+    {"name": "query", "type": "string", "required": true}
+  ],
+  "return_type": "list[dict]"
+}`}</Code>
+    </>
+  ),
+  "aarts-endpoints": (
+    <>
+      <H1>AARTS Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["POST", "/console/aarts/check", "Check a request through AARTS engine"],
+        ["GET", "/console/aarts/policies", "List runtime safety policies"],
+        ["POST", "/console/aarts/policies", "Add a new AARTS policy"],
+        ["DELETE", "/console/aarts/policies/{id}", "Remove a policy"],
+      ]} />
+      <H2>AARTS Check</H2>
+      <Code>{`POST /console/aarts/check
+{
+  "identity_did": "did:trusthub:acme:abc123",
+  "entity_type": "agent",
+  "resource": "/api/payments",
+  "action": "transfer",
+  "skill_ids": ["abc123..."]
+}`}</Code>
+    </>
+  ),
+  "beacon-endpoints": (
+    <>
+      <H1>Beacon Endpoints</H1>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["GET", "/console/beacon/stats", "Beacon statistics"],
+        ["GET", "/console/beacon/alerts", "List beacons (filter by type, severity, org)"],
+        ["GET", "/console/beacon/alerts/{id}", "Get beacon detail"],
+        ["GET", "/console/beacon/subject/{did}", "Beacons by subject identity"],
       ]} />
     </>
   ),
@@ -856,6 +1256,10 @@ trusthub did export did:trusthub:acme:abc123...`}</Code>
 ├── federation/    Cross-organization trust resolution
 ├── gateway/       FastAPI sidecar with middleware pipeline
 │   └── routes/console/  Management API endpoints
+├── adr/           Behavioral monitoring, anomaly detection, incident response
+├── skillid/       Content-addressable tool fingerprinting, registry
+├── aarts/         Runtime safety standard (Host/Adapter/Security Engine)
+├── beacon/        PQC-signed cross-org threat intelligence sharing
 ├── integrations/  LangChain, Claude SDK, AutoGen, CrewAI
 └── cli/           Typer-based command line interface`}</Code>
       <P>The architecture is layered: crypto primitives at the bottom, identity built on crypto, ledger built on identity, and the gateway/console providing the HTTP API surface.</P>
@@ -890,6 +1294,12 @@ trusthub did export did:trusthub:acme:abc123...`}</Code>
         ["Merkle Tree", "Computed from ledger", "SHA3-256 inclusion proofs"],
         ["Key Metadata", "SQLite (encrypted)", "Key info without secrets"],
         ["Policy Set", "YAML or SQLite", "Rules, roles, bindings"],
+        ["Behavior Event", "SQLite (ADR)", "Behavioral event for anomaly detection"],
+        ["Threat Alert", "SQLite (ADR)", "Detected threat with severity and action"],
+        ["Behavior Profile", "In-memory + SQLite", "Behavioral baseline and anomaly score"],
+        ["Skill Fingerprint", "SQLite", "Content-addressable tool/skill hash"],
+        ["AARTS Policy", "In-memory", "Runtime safety policy (deny-by-default)"],
+        ["Threat Beacon", "SQLite", "PQC-signed cross-org threat intelligence alert"],
       ]} />
     </>
   ),

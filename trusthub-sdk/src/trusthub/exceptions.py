@@ -160,3 +160,63 @@ class FederationExpiredError(FederationError):
 
 class FederationNotFoundError(FederationError):
     """The requested federation was not found."""
+
+
+# ADR errors
+class ADRError(TrustHubError):
+    """Base exception for Agent Detection & Response operations."""
+
+
+class ThreatDetectedError(ADRError):
+    """A threat was detected by the behavior monitor."""
+
+
+class AgentQuarantinedError(ADRError):
+    """The identity has been quarantined due to threat detection."""
+
+
+class BehaviorProfileError(ADRError):
+    """Failed to build or update a behavior profile."""
+
+
+# Skill ID errors
+class SkillIDError(TrustHubError):
+    """Base exception for Skill ID operations."""
+
+
+class SkillNotFoundError(SkillIDError):
+    """The requested skill was not found in the registry."""
+
+
+class SkillTamperingError(SkillIDError):
+    """The skill hash does not match the registered fingerprint."""
+
+
+class SkillRegistrationError(SkillIDError):
+    """Failed to register a skill in the registry."""
+
+
+# AARTS errors
+class AARTSError(TrustHubError):
+    """Base exception for AARTS protocol operations."""
+
+
+class AARTSEngineFailureError(AARTSError):
+    """The AARTS security engine failed — deny-by-default applies."""
+
+
+class AARTSPolicyViolationError(AARTSError):
+    """The request violates AARTS runtime safety policy."""
+
+
+# Beacon errors
+class BeaconError(TrustHubError):
+    """Base exception for threat intelligence beacon operations."""
+
+
+class BeaconVerificationError(BeaconError):
+    """Failed to verify a beacon's PQC signature."""
+
+
+class BeaconExpiredError(BeaconError):
+    """The beacon alert has expired."""

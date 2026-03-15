@@ -2,36 +2,69 @@
 
 import { motion } from "framer-motion";
 
+const CONSOLE_URL = process.env.NEXT_PUBLIC_CONSOLE_URL || "http://localhost:3000";
+
 const tiers = [
   {
     name: "Community",
     price: "Free",
+    period: "",
     desc: "Open-source SDK for individual developers",
-    features: ["Full Python SDK", "CLI tools", "Unlimited DIDs", "Trust Ledger", "Apache 2.0 License"],
+    features: [
+      "Full Python SDK & CLI",
+      "25 DIDs",
+      "1,000 API requests/day",
+      "Trust Ledger",
+      "Audit Chain",
+      "Apache 2.0 License",
+    ],
     cta: "Get Started",
+    href: `${CONSOLE_URL}/dashboard/billing`,
     highlighted: false,
   },
   {
     name: "Pro",
-    price: "Coming Soon",
-    desc: "Managed gateway and console for teams",
-    features: ["Everything in Community", "Managed Gateway", "Console Dashboard", "Federation Support", "Priority Support", "SLA Guarantees"],
-    cta: "Join Waitlist",
+    price: "$99",
+    period: "/mo",
+    desc: "For teams building production AI agent systems",
+    features: [
+      "Everything in Community",
+      "500 DIDs, 50K requests/day",
+      "Federation Support",
+      "ADR (Threat Detection)",
+      "AARTS (Runtime Safety)",
+      "Beacon (Threat Intel)",
+      "Audit Export",
+      "14-day free trial",
+    ],
+    cta: "Start Free Trial",
+    href: `${CONSOLE_URL}/dashboard/billing`,
     highlighted: true,
   },
   {
     name: "Enterprise",
-    price: "Contact Us",
-    desc: "Custom deployment with dedicated support",
-    features: ["Everything in Pro", "On-Premise Deployment", "Custom Integrations", "Compliance Reports", "Dedicated Support", "Volume Licensing"],
+    price: "Custom",
+    period: "",
+    desc: "For organizations with advanced security needs",
+    features: [
+      "Everything in Pro",
+      "10,000 DIDs, 500K req/day",
+      "50 Organizations",
+      "Priority Support",
+      "On-Premise Deployment",
+      "Custom Integrations",
+      "Compliance Reports",
+      "Volume Licensing",
+    ],
     cta: "Contact Sales",
+    href: "#cta",
     highlighted: false,
   },
 ];
 
 export function Pricing() {
   return (
-    <section className="py-24 px-6">
+    <section className="py-24 px-6" id="pricing">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -39,8 +72,8 @@ export function Pricing() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple Pricing</h2>
-          <p className="text-muted-foreground text-lg">Start free. Scale as you grow.</p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
+          <p className="text-muted-foreground text-lg">Start free. Scale as you grow. 14-day Pro trial included.</p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -58,7 +91,10 @@ export function Pricing() {
               }`}
             >
               <h3 className="text-xl font-bold">{tier.name}</h3>
-              <p className="text-3xl font-bold mt-2 mb-2">{tier.price}</p>
+              <div className="mt-2 mb-2">
+                <span className="text-3xl font-bold">{tier.price}</span>
+                {tier.period && <span className="text-muted-foreground">{tier.period}</span>}
+              </div>
               <p className="text-sm text-muted-foreground mb-6">{tier.desc}</p>
               <ul className="space-y-3 mb-8">
                 {tier.features.map((f) => (
@@ -71,7 +107,7 @@ export function Pricing() {
                 ))}
               </ul>
               <a
-                href="#cta"
+                href={tier.href}
                 className={`block w-full text-center py-3 rounded-lg font-medium transition-colors ${
                   tier.highlighted
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
