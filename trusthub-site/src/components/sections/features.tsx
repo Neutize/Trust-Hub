@@ -3,15 +3,21 @@
 import { motion } from "framer-motion";
 
 const features = [
-  { name: "Post-Quantum Crypto", desc: "ML-DSA-44/65/87 signing, ML-KEM key exchange. NIST-standardized." },
-  { name: "Merkle Proofs", desc: "SHA3-256 inclusion proofs for any ledger entry. Tamper-evident." },
+  { name: "Post-Quantum Crypto", desc: "ML-DSA-44/65/87 signing, ML-KEM key exchange. NIST-standardized algorithms." },
+  { name: "Merkle Proofs", desc: "SHA3-256 inclusion proofs for any ledger entry. Tamper-evident and verifiable." },
   { name: "W3C Verifiable Credentials", desc: "Issue, hold, present, and verify credentials per W3C standard." },
   { name: "Cross-Org Federation", desc: "Resolve DIDs and compute trust across organizational boundaries." },
-  { name: "Policy Engine", desc: "RBAC with pattern matching, dry-run testing, and hot-reload." },
-  { name: "Audit Chain", desc: "SHA3-256 hash-chained tamper-proof logging of every action." },
-  { name: "Trust Scoring", desc: "Weighted scores with time decay, configurable saturation, and history." },
-  { name: "Framework Integrations", desc: "LangChain, Claude SDK, AutoGen, and CrewAI adapters." },
+  { name: "Behavioral Monitoring", desc: "Real-time anomaly detection, risk scoring, and automated quarantine for rogue agents." },
+  { name: "Runtime Safety (AARTS)", desc: "Deny-by-default agent access control with skill verification gates." },
+  { name: "Skill Fingerprinting", desc: "Content-addressable tool IDs prevent slopsquatting and verify skill integrity." },
+  { name: "Threat Intelligence", desc: "PQC-signed beacon alerts shared across federated organizations in real time." },
+  { name: "RWA Governance", desc: "Cross-border tokenized asset compliance with multi-jurisdictional rule evaluation." },
+  { name: "Policy Engine", desc: "RBAC with pattern matching, dry-run testing, role bindings, and hot-reload." },
+  { name: "Audit Chain", desc: "SHA3-256 hash-chained tamper-proof logging with Merkle proof verification." },
+  { name: "Trust Scoring", desc: "Weighted scores with time decay, configurable saturation, and history tracking." },
+  { name: "Framework Integrations", desc: "LangChain, Claude SDK, AutoGen, and CrewAI adapters out of the box." },
   { name: "CLI & SDK", desc: "Full Python SDK, Typer CLI, and FastAPI gateway. pip install ready." },
+  { name: "Tier-Based Billing", desc: "API key management, usage metering, and 14-day free trial built in." },
 ];
 
 export function Features() {

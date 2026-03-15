@@ -1,16 +1,16 @@
 import { apiClient } from "../api-client";
-import type { AARTSPolicy, AARTSRequest, AARTSResponse, SecurityEngineStatus } from "../types/aarts";
+import type { AARTSPolicy, AARTSCheckRequest, AARTSCheckResponse, CreatePolicyPayload } from "../types/aarts";
 
 export const aartsApi = {
-  listPolicies: (params?: { policy_type?: string; limit?: number }) =>
-    apiClient.get<{ policies: AARTSPolicy[]; total: number }>("/console/aarts/policies", params as Record<string, string | number>),
+  listPolicies: () =>
+    apiClient.get<{ policies: AARTSPolicy[]; total: number }>("/console/aarts/policies"),
 
-  createPolicy: (payload: { name: string; description: string; policy_type: string; rules: Record<string, unknown>; priority?: number }) =>
-    apiClient.post<AARTSPolicy>("/console/aarts/policies", payload),
+  createPolicy: (payload: CreatePolicyPayload) =>
+    apiClient.post<{ status: string; policy_id: string; name: string }>("/console/aarts/policies", payload),
 
-  evaluateRequest: (payload: AARTSRequest) =>
-    apiClient.post<AARTSResponse>("/console/aarts/evaluate", payload),
+  deletePolicy: (policyId: string) =>
+    apiClient.delete<{ status: string; policy_id: string }>(`/console/aarts/policies/${policyId}`),
 
-  getSecurityStatus: () =>
-    apiClient.get<SecurityEngineStatus>("/console/aarts/status"),
+  checkRequest: (payload: AARTSCheckRequest) =>
+    apiClient.post<AARTSCheckResponse>("/console/aarts/check", payload),
 };

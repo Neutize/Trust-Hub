@@ -1,6 +1,15 @@
+export interface AdrStats {
+  total_alerts: number;
+  open_alerts: number;
+  total_incidents: number;
+  unresolved_incidents: number;
+  quarantined_count: number;
+  monitored_identities: number;
+}
+
 export interface BehaviorEvent {
   event_id: string;
-  agent_did: string;
+  identity_did: string;
   event_type: string;
   action: string;
   resource: string;
@@ -10,8 +19,7 @@ export interface BehaviorEvent {
 }
 
 export interface BehaviorProfile {
-  profile_id: string;
-  agent_did: string;
+  identity_did: string;
   anomaly_score: number;
   baseline_deviation: number;
   total_events: number;
@@ -23,7 +31,7 @@ export interface BehaviorProfile {
 
 export interface ThreatAlert {
   alert_id: string;
-  agent_did: string;
+  identity_did: string;
   severity: "low" | "medium" | "high" | "critical";
   alert_type: string;
   description: string;
@@ -32,13 +40,20 @@ export interface ThreatAlert {
   resolved_at?: string;
 }
 
-export interface IncidentResponse {
-  incident_id: string;
-  alert_id: string;
-  agent_did: string;
-  action: "quarantine" | "restrict" | "monitor" | "resolve";
-  status: "pending" | "applied" | "reverted";
+export interface QuarantinedIdentity {
+  identity_did: string;
   reason: string;
-  applied_by: string;
-  applied_at: string;
+  quarantined_at: string;
+}
+
+export interface Incident {
+  incident_id: string;
+  identity_did: string;
+  alert_id?: string;
+  action: string;
+  status: "open" | "resolved";
+  reason: string;
+  notes?: string;
+  created_at: string;
+  resolved_at?: string;
 }

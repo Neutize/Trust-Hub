@@ -6,6 +6,7 @@ const links = [
   { label: "Products", href: "#products" },
   { label: "Features", href: "#features" },
   { label: "Security", href: "#security" },
+  { label: "Pricing", href: "#pricing" },
   { label: "Docs", href: "https://docs.universaltrusthub.com" },
   { label: "Console", href: "https://console.universaltrusthub.com" },
 ];

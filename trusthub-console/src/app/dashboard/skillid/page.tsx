@@ -2,50 +2,68 @@
 
 import { useState } from "react";
 import { useSkills, useRegisterSkill, useVerifySkill, useRevokeSkill } from "@/lib/hooks/use-skillid";
+import type { RegisterSkillPayload, SkillListEntry } from "@/lib/types/skillid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { formatDid, formatDate, formatHash } from "@/lib/utils/format";
+import { formatDid, formatDate } from "@/lib/utils/format";
 
-const statusVariant = (status: string) => {
-  switch (status) {
-    case "active": return "success" as const;
-    case "deprecated": return "warning" as const;
-    case "revoked": return "destructive" as const;
-    default: return "outline" as const;
-  }
-};
+const revokedVariant = (revoked: boolean) =>
+  revoked ? ("destructive" as const) : ("success" as const);
 
 export default function SkillIdPage() {
   const [showForm, setShowForm] = useState(false);
+  const [includeRevoked, setIncludeRevoked] = useState(false);
   const [name, setName] = useState("");
   const [version, setVersion] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
-  const [capabilities, setCapabilities] = useState("");
-  const [ownerDid, setOwnerDid] = useState("");
+  const [returnType, setReturnType] = useState("any");
+  const [providerDid, setProviderDid] = useState("");
+  const [sourceHash, setSourceHash] = useState("");
+  const [revokeReason, setRevokeReason] = useState("");
+  const [revokeTarget, setRevokeTarget] = useState<string | null>(null);
 
-  const { data, isLoading, error } = useSkills({ limit: 50 });
+  const { data, isLoading, error } = useSkills({ include_revoked: includeRevoked });
   const register = useRegisterSkill();
   const verify = useVerifySkill();
   const revoke = useRevokeSkill();
 
   const handleRegister = async () => {
-    if (!name || !version || !description || !category || !ownerDid) return;
-    await register.mutateAsync({
-      name, version, description, category, owner_did: ownerDid,
-      capabilities: capabilities.split(",").map((c) => c.trim()).filter(Boolean),
-    });
+    if (!name || !version) return;
+    const payload: RegisterSkillPayload = {
+      name,
+      version,
+      description: description || undefined,
+      return_type: returnType || "any",
+      provider_did: providerDid || null,
+      source_hash: sourceHash || null,
+    };
+    await register.mutateAsync(payload);
     setName("");
     setVersion("");
     setDescription("");
-    setCategory("");
-    setCapabilities("");
-    setOwnerDid("");
+    setReturnType("any");
+    setProviderDid("");
+    setSourceHash("");
     setShowForm(false);
+  };
+
+  /** Verify re-sends the full skill definition so the registry can compare fingerprints. */
+  const handleVerify = (skill: SkillListEntry) => {
+    verify.mutate({
+      name: skill.name,
+      version: skill.version,
+    });
+  };
+
+  const handleRevoke = (skillId: string) => {
+    if (!revokeReason.trim()) return;
+    revoke.mutate({ skillId, reason: revokeReason });
+    setRevokeReason("");
+    setRevokeTarget(null);
   };
 
   return (
@@ -55,9 +73,19 @@ export default function SkillIdPage() {
           <h1 className="text-3xl font-bold">Skill ID</h1>
           <p className="text-muted-foreground mt-1">Register, verify, and manage agent skill fingerprints</p>
         </div>
-        <Button onClick={() => setShowForm(!showForm)}>
-          {showForm ? "Cancel" : "Register Skill"}
-        </Button>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={includeRevoked}
+              onChange={(e) => setIncludeRevoked(e.target.checked)}
+            />
+            Show revoked
+          </label>
+          <Button onClick={() => setShowForm(!showForm)}>
+            {showForm ? "Cancel" : "Register Skill"}
+          </Button>
+        </div>
       </div>
 
       {showForm && (
@@ -67,12 +95,12 @@ export default function SkillIdPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input placeholder="Skill name" value={name} onChange={(e) => setName(e.target.value)} />
-              <Input placeholder="Version (e.g. 1.0.0)" value={version} onChange={(e) => setVersion(e.target.value)} />
+              <Input placeholder="Skill name *" value={name} onChange={(e) => setName(e.target.value)} />
+              <Input placeholder="Version (e.g. 1.0.0) *" value={version} onChange={(e) => setVersion(e.target.value)} />
               <Input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-              <Input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} />
-              <Input placeholder="Capabilities (comma-separated)" value={capabilities} onChange={(e) => setCapabilities(e.target.value)} />
-              <Input placeholder="Owner DID" value={ownerDid} onChange={(e) => setOwnerDid(e.target.value)} />
+              <Input placeholder="Return type (default: any)" value={returnType} onChange={(e) => setReturnType(e.target.value)} />
+              <Input placeholder="Provider DID" value={providerDid} onChange={(e) => setProviderDid(e.target.value)} />
+              <Input placeholder="Source hash" value={sourceHash} onChange={(e) => setSourceHash(e.target.value)} />
             </div>
             <Button className="mt-4" onClick={handleRegister} disabled={register.isPending}>
               {register.isPending ? "Registering..." : "Register"}
@@ -103,9 +131,9 @@ export default function SkillIdPage() {
                   <tr className="border-b border-border">
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Name</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Version</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Category</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Owner</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Fingerprint</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Provider</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Trust Score</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Registered</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Verified</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Actions</th>
@@ -113,29 +141,54 @@ export default function SkillIdPage() {
                 </thead>
                 <tbody>
                   {data.skills.map((skill) => (
-                    <tr key={skill.registry_id} className="border-b border-border hover:bg-muted/50">
+                    <tr key={skill.skill_id} className="border-b border-border hover:bg-muted/50">
                       <td className="py-3 px-2 font-medium">{skill.name}</td>
                       <td className="py-3 px-2"><Badge variant="outline">{skill.version}</Badge></td>
-                      <td className="py-3 px-2"><Badge variant="secondary">{skill.category}</Badge></td>
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(skill.owner_did, 24)}</td>
-                      <td className="py-3 px-2 font-mono text-xs">{formatHash(skill.fingerprint.hash)}</td>
-                      <td className="py-3 px-2"><Badge variant={statusVariant(skill.status)}>{skill.status}</Badge></td>
+                      <td className="py-3 px-2 font-mono text-xs">
+                        {skill.provider_did ? formatDid(skill.provider_did, 24) : "-"}
+                      </td>
+                      <td className="py-3 px-2">{skill.trust_score}</td>
+                      <td className="py-3 px-2 text-xs">{formatDate(skill.registered_at)}</td>
+                      <td className="py-3 px-2">
+                        <Badge variant={revokedVariant(skill.revoked)}>
+                          {skill.revoked ? "Revoked" : "Active"}
+                        </Badge>
+                      </td>
                       <td className="py-3 px-2">
                         <Badge variant={skill.verified ? "success" : "warning"}>
                           {skill.verified ? "Verified" : "Unverified"}
                         </Badge>
                       </td>
                       <td className="py-3 px-2">
-                        <div className="flex gap-1">
-                          {!skill.verified && skill.status === "active" && (
-                            <Button variant="ghost" size="sm" onClick={() => verify.mutate(skill.skill_id)} disabled={verify.isPending}>
+                        <div className="flex gap-1 items-center">
+                          {!skill.verified && !skill.revoked && (
+                            <Button variant="ghost" size="sm" onClick={() => handleVerify(skill)} disabled={verify.isPending}>
                               Verify
                             </Button>
                           )}
-                          {skill.status === "active" && (
-                            <Button variant="ghost" size="sm" onClick={() => revoke.mutate(skill.skill_id)} disabled={revoke.isPending}>
-                              Revoke
-                            </Button>
+                          {!skill.revoked && (
+                            <>
+                              {revokeTarget === skill.skill_id ? (
+                                <div className="flex gap-1 items-center">
+                                  <Input
+                                    className="h-8 w-40 text-xs"
+                                    placeholder="Reason *"
+                                    value={revokeReason}
+                                    onChange={(e) => setRevokeReason(e.target.value)}
+                                  />
+                                  <Button variant="destructive" size="sm" onClick={() => handleRevoke(skill.skill_id)} disabled={revoke.isPending}>
+                                    Confirm
+                                  </Button>
+                                  <Button variant="ghost" size="sm" onClick={() => { setRevokeTarget(null); setRevokeReason(""); }}>
+                                    Cancel
+                                  </Button>
+                                </div>
+                              ) : (
+                                <Button variant="ghost" size="sm" onClick={() => setRevokeTarget(skill.skill_id)}>
+                                  Revoke
+                                </Button>
+                              )}
+                            </>
                           )}
                         </div>
                       </td>

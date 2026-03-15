@@ -172,6 +172,7 @@ def create_gateway(
         ledger=app.state.ledger_store,
     )
     app.state.rwa_trial = {}  # dict tracking trial start times per org
+    app.state.federation_configs = {}  # org_id -> federation config
 
     # Register routes
     app.include_router(health.router)

@@ -1,107 +1,127 @@
 export interface JurisdictionConfig {
-  jurisdiction_id: string;
+  jurisdiction_code: string;
   name: string;
-  country_code: string;
-  regulatory_framework: string;
-  trust_status: "pending" | "established" | "suspended" | "revoked";
-  compliance_requirements: string[];
-  created_at: string;
-  updated_at: string;
+  regulatory_body: string;
+  regulatory_body_did: string;
+  recognized_asset_types: string[];
+  required_credentials: string[];
+  aml_framework: string;
+}
+
+export interface TrustRecord {
+  source_jurisdiction: string;
+  target_jurisdiction: string;
+  trust_level: "mutual" | "one-way" | "provisional";
+  recognized_credentials: string[];
+  established_at: string;
 }
 
 export interface PropertyCredential {
   credential_id: string;
-  property_id: string;
-  jurisdiction_id: string;
-  owner_did: string;
-  property_type: string;
-  status: "active" | "suspended" | "revoked" | "expired";
+  issuer_did: string;
+  subject_did: string;
+  asset_type: string;
+  jurisdiction: string;
+  asset_identifier: string;
+  asset_description: string;
   valuation?: number;
-  currency?: string;
+  valuation_currency: string;
   issued_at: string;
-  expires_at?: string;
+  status: string;
 }
 
 export interface RegulatoryAttestation {
   attestation_id: string;
-  jurisdiction_id: string;
-  attester_did: string;
+  regulator_did: string;
   subject_did: string;
+  credential_id: string;
+  jurisdiction: string;
   attestation_type: string;
-  status: "valid" | "expired" | "revoked";
-  evidence_hash?: string;
+  requirements_met: string[];
   issued_at: string;
-  expires_at?: string;
+  status: string;
 }
 
 export interface RWAToken {
   token_id: string;
-  credential_id: string;
-  jurisdiction_id: string;
   owner_did: string;
-  asset_type: string;
+  credential_id: string;
   token_standard: string;
-  valuation: number;
-  currency: string;
-  status: "active" | "frozen" | "redeemed";
+  chain_id: string;
+  contract_address: string;
+  jurisdiction: string;
+  status: string;
   created_at: string;
 }
 
 export interface TransferDecision {
   transfer_id: string;
-  token_id: string;
-  from_did: string;
-  to_did: string;
-  from_jurisdiction: string;
-  to_jurisdiction: string;
-  status: "pending" | "approved" | "denied" | "completed";
-  compliance_result?: string;
+  asset_credential_id: string;
+  sender_did: string;
+  receiver_did: string;
+  source_jurisdiction: string;
+  target_jurisdiction: string;
+  status: string;
+  compliance_proof_id?: string;
+  reasons: string[];
   created_at: string;
-  completed_at?: string;
 }
 
 export interface ComplianceProof {
   proof_id: string;
   transfer_id: string;
-  rules_evaluated: number;
-  rules_passed: number;
+  credential_id: string;
+  source_jurisdiction: string;
+  target_jurisdiction: string;
+  source_checks: Record<string, unknown>;
+  target_checks: Record<string, unknown>;
+  federation_verified: boolean;
   proof_hash: string;
-  valid: boolean;
-  details: Record<string, unknown>;
   generated_at: string;
 }
 
 export interface ComplianceRule {
-  rule_id: string;
-  jurisdiction_id: string;
-  name: string;
-  description: string;
+  id: string;
+  jurisdiction: string;
   rule_type: string;
-  severity: "mandatory" | "advisory";
-  active: boolean;
-  created_at: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
+export interface ComplianceCheckResult {
+  credential_id: string;
+  source_jurisdiction: string;
+  target_jurisdiction: string;
+  source_checks: Record<string, unknown>;
+  target_checks: Record<string, unknown>;
+  federation_verified: boolean;
+  all_checks_passed: boolean;
+  reasons: string[];
+  dry_run: boolean;
 }
 
 export interface GovernanceRecord {
   record_id: string;
-  jurisdiction_id: string;
-  action: string;
+  record_type: string;
   actor_did: string;
   subject_id: string;
-  details: Record<string, unknown>;
+  jurisdiction: string;
+  payload: Record<string, unknown>;
   hash: string;
   prev_hash?: string;
   created_at: string;
 }
 
+export interface GovernanceChainVerification {
+  valid: boolean;
+  records_checked: number;
+  errors: string[];
+}
+
 export interface RWASubscription {
-  subscription_id: string;
   org_id: string;
-  tier: "trial" | "starter" | "professional" | "enterprise";
-  status: "active" | "expired" | "cancelled";
-  trial_days_remaining?: number;
-  jurisdictions_limit: number;
-  tokens_limit: number;
-  started_at: string;
-  expires_at?: string;
+  access: "paid" | "trial";
+  tier: string;
+  trial_days_remaining: number | null;
+  trial_started_at: string | null;
 }

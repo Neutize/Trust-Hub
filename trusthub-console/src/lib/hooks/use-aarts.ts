@@ -2,33 +2,33 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { aartsApi } from "../api/aarts";
-import type { AARTSRequest } from "../types/aarts";
+import type { AARTSCheckRequest, CreatePolicyPayload } from "../types/aarts";
 
-export function usePolicies(params?: { policy_type?: string; limit?: number }) {
+export function usePolicies() {
   return useQuery({
-    queryKey: ["aarts", "policies", params],
-    queryFn: () => aartsApi.listPolicies(params),
+    queryKey: ["aarts", "policies"],
+    queryFn: () => aartsApi.listPolicies(),
   });
 }
 
 export function useCreatePolicy() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: { name: string; description: string; policy_type: string; rules: Record<string, unknown>; priority?: number }) =>
-      aartsApi.createPolicy(payload),
+    mutationFn: (payload: CreatePolicyPayload) => aartsApi.createPolicy(payload),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["aarts", "policies"] }); },
   });
 }
 
-export function useEvaluateRequest() {
+export function useDeletePolicy() {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: AARTSRequest) => aartsApi.evaluateRequest(payload),
+    mutationFn: (policyId: string) => aartsApi.deletePolicy(policyId),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["aarts", "policies"] }); },
   });
 }
 
-export function useSecurityStatus() {
-  return useQuery({
-    queryKey: ["aarts", "status"],
-    queryFn: () => aartsApi.getSecurityStatus(),
+export function useCheckRequest() {
+  return useMutation({
+    mutationFn: (payload: AARTSCheckRequest) => aartsApi.checkRequest(payload),
   });
 }

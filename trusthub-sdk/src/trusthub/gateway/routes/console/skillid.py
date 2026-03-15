@@ -70,6 +70,25 @@ async def register_skill(request: Request, body: RegisterSkillRequest):
     }
 
 
+@router.get("/skills/by-name/{name}")
+async def lookup_by_name(request: Request, name: str):
+    """Look up skills by name (for slopsquatting detection)."""
+    registry = request.app.state.skill_registry
+    entries = registry.lookup_by_name(name)
+    return {
+        "skills": [
+            {
+                "skill_id": e.fingerprint.skill_id,
+                "name": e.fingerprint.name,
+                "version": e.fingerprint.version,
+                "revoked": e.revoked,
+            }
+            for e in entries
+        ],
+        "total": len(entries),
+    }
+
+
 @router.get("/skills/{skill_id}")
 async def get_skill(request: Request, skill_id: str):
     """Get a skill by ID."""
@@ -90,25 +109,6 @@ async def get_skill(request: Request, skill_id: str):
         },
         "definition": entry.definition.model_dump(mode="json"),
         "revoked": entry.revoked,
-    }
-
-
-@router.get("/skills/by-name/{name}")
-async def lookup_by_name(request: Request, name: str):
-    """Look up skills by name (for slopsquatting detection)."""
-    registry = request.app.state.skill_registry
-    entries = registry.lookup_by_name(name)
-    return {
-        "skills": [
-            {
-                "skill_id": e.fingerprint.skill_id,
-                "name": e.fingerprint.name,
-                "version": e.fingerprint.version,
-                "revoked": e.revoked,
-            }
-            for e in entries
-        ],
-        "total": len(entries),
     }
 
 

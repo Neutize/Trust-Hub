@@ -33,18 +33,15 @@ export default function RWAOverviewPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Badge variant={subscription.data.tier === "trial" ? "warning" : "success"}>
+                <Badge variant={subscription.data.access === "trial" ? "warning" : "success"}>
                   {subscription.data.tier.toUpperCase()}
                 </Badge>
                 <span className="text-sm text-muted-foreground">
-                  {subscription.data.tier === "trial" && subscription.data.trial_days_remaining !== undefined
+                  {subscription.data.access === "trial" && subscription.data.trial_days_remaining !== null
                     ? `${subscription.data.trial_days_remaining} trial days remaining`
-                    : `${subscription.data.status} subscription`}
+                    : `${subscription.data.access} subscription`}
                 </span>
               </div>
-              <span className="text-xs text-muted-foreground">
-                {subscription.data.jurisdictions_limit} jurisdictions / {subscription.data.tokens_limit} tokens
-              </span>
             </div>
           </CardContent>
         </Card>
@@ -85,8 +82,8 @@ export default function RWAOverviewPage() {
                 {governance.data.records.map((record) => (
                   <div key={record.record_id} className="flex items-center justify-between text-sm">
                     <div>
-                      <Badge variant="outline" className="mr-2">{record.action}</Badge>
-                      <span className="text-muted-foreground">{record.jurisdiction_id}</span>
+                      <Badge variant="outline" className="mr-2">{record.record_type}</Badge>
+                      <span className="text-muted-foreground">{record.jurisdiction}</span>
                     </div>
                     <span className="text-xs text-muted-foreground">{formatDate(record.created_at)}</span>
                   </div>

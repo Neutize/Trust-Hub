@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useAlerts, useProfiles, useQuarantineAgent, useResolveIncident } from "@/lib/hooks/use-adr";
+import {
+  useAlerts,
+  useQuarantined,
+  useIncidents,
+  useQuarantineIdentity,
+  useUnquarantineIdentity,
+  useResolveIncident,
+  useAdrStats,
+} from "@/lib/hooks/use-adr";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -21,38 +29,24 @@ const severityVariant = (severity: string) => {
   }
 };
 
-const riskVariant = (level: string) => {
-  switch (level) {
-    case "critical": return "destructive" as const;
-    case "high": return "destructive" as const;
-    case "medium": return "warning" as const;
-    case "low": return "success" as const;
-    default: return "outline" as const;
-  }
-};
-
-const profileStatusVariant = (status: string) => {
-  switch (status) {
-    case "normal": return "success" as const;
-    case "monitoring": return "warning" as const;
-    case "quarantined": return "destructive" as const;
-    default: return "outline" as const;
-  }
-};
-
 export default function ADRPage() {
-  const [severityFilter, setSeverityFilter] = useState("");
+  const [identityFilter, setIdentityFilter] = useState("");
   const [quarantineDid, setQuarantineDid] = useState("");
   const [quarantineReason, setQuarantineReason] = useState("");
+  const [resolveNotes, setResolveNotes] = useState("");
+  const [resolveUnquarantine, setResolveUnquarantine] = useState(false);
 
-  const alerts = useAlerts({ severity: severityFilter || undefined, limit: 50 });
-  const profiles = useProfiles({ limit: 50 });
-  const quarantine = useQuarantineAgent();
+  const stats = useAdrStats();
+  const alerts = useAlerts({ identity_did: identityFilter || undefined, limit: 50 });
+  const quarantined = useQuarantined();
+  const incidents = useIncidents({ limit: 50 });
+  const quarantine = useQuarantineIdentity();
+  const unquarantineMutation = useUnquarantineIdentity();
   const resolve = useResolveIncident();
 
   const handleQuarantine = async () => {
     if (!quarantineDid || !quarantineReason) return;
-    await quarantine.mutateAsync({ agentDid: quarantineDid, reason: quarantineReason });
+    await quarantine.mutateAsync({ identityDid: quarantineDid, reason: quarantineReason });
     setQuarantineDid("");
     setQuarantineReason("");
   };
@@ -61,19 +55,50 @@ export default function ADRPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Anomaly Detection & Response</h1>
-        <p className="text-muted-foreground mt-1">Monitor agent behavior and respond to threats</p>
+        <p className="text-muted-foreground mt-1">Monitor identity behavior and respond to threats</p>
       </div>
 
+      {/* Stats */}
+      {stats.data && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="pt-4">
+              <p className="text-sm text-muted-foreground">Open Alerts</p>
+              <p className="text-2xl font-bold">{stats.data.open_alerts}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-4">
+              <p className="text-sm text-muted-foreground">Unresolved Incidents</p>
+              <p className="text-2xl font-bold">{stats.data.unresolved_incidents}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-4">
+              <p className="text-sm text-muted-foreground">Quarantined</p>
+              <p className="text-2xl font-bold">{stats.data.quarantined_count}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-4">
+              <p className="text-sm text-muted-foreground">Monitored Identities</p>
+              <p className="text-2xl font-bold">{stats.data.monitored_identities}</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Filter */}
       <div className="flex gap-4">
-        <Select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="max-w-xs">
-          <option value="">All severities</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </Select>
+        <Input
+          placeholder="Filter by identity DID..."
+          value={identityFilter}
+          onChange={(e) => setIdentityFilter(e.target.value)}
+          className="max-w-md"
+        />
       </div>
 
+      {/* Alerts */}
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Active Alerts ({alerts.data?.total ?? 0})</CardTitle>
@@ -92,11 +117,10 @@ export default function ADRPage() {
                   <tr className="border-b border-border">
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Severity</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Type</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Agent</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Identity</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Description</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Time</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -106,16 +130,64 @@ export default function ADRPage() {
                         <Badge variant={severityVariant(alert.severity)}>{alert.severity}</Badge>
                       </td>
                       <td className="py-3 px-2"><Badge variant="outline">{alert.alert_type}</Badge></td>
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(alert.agent_did, 24)}</td>
+                      <td className="py-3 px-2 font-mono text-xs">{formatDid(alert.identity_did, 24)}</td>
                       <td className="py-3 px-2 text-xs max-w-xs truncate">{alert.description}</td>
                       <td className="py-3 px-2"><Badge variant="secondary">{alert.status}</Badge></td>
                       <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(alert.triggered_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Incidents */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Incidents ({incidents.data?.total ?? 0})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {incidents.isLoading ? (
+            <TableSkeleton cols={5} />
+          ) : incidents.error ? (
+            <p className="text-destructive text-sm">Failed to load incidents: {incidents.error.message}</p>
+          ) : !incidents.data?.incidents?.length ? (
+            <EmptyState title="No incidents" description="No incidents recorded yet." />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Incident</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Identity</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Action</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Reason</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Created</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {incidents.data.incidents.map((incident) => (
+                    <tr key={incident.incident_id} className="border-b border-border hover:bg-muted/50">
+                      <td className="py-3 px-2 font-mono text-xs">{incident.incident_id.slice(0, 12)}</td>
+                      <td className="py-3 px-2 font-mono text-xs">{formatDid(incident.identity_did, 24)}</td>
+                      <td className="py-3 px-2"><Badge variant="outline">{incident.action}</Badge></td>
+                      <td className="py-3 px-2"><Badge variant={incident.status === "resolved" ? "secondary" : "warning"}>{incident.status}</Badge></td>
+                      <td className="py-3 px-2 text-xs max-w-xs truncate">{incident.reason}</td>
+                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(incident.created_at)}</td>
                       <td className="py-3 px-2">
-                        {alert.status === "open" && (
+                        {incident.status !== "resolved" && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => resolve.mutate(alert.alert_id)}
+                            onClick={() => resolve.mutate({
+                              incidentId: incident.incident_id,
+                              notes: resolveNotes,
+                              unquarantine: resolveUnquarantine,
+                            })}
                             disabled={resolve.isPending}
                           >
                             Resolve
@@ -131,59 +203,44 @@ export default function ADRPage() {
         </CardContent>
       </Card>
 
+      {/* Quarantined Identities */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Agent Profiles ({profiles.data?.total ?? 0})</CardTitle>
+          <CardTitle className="text-lg">Quarantined Identities ({quarantined.data?.total ?? 0})</CardTitle>
         </CardHeader>
         <CardContent>
-          {profiles.isLoading ? (
-            <TableSkeleton cols={5} />
-          ) : profiles.error ? (
-            <p className="text-destructive text-sm">Failed to load profiles: {profiles.error.message}</p>
-          ) : !profiles.data?.profiles?.length ? (
-            <EmptyState title="No profiles" description="No agent behavior profiles recorded yet." />
+          {quarantined.isLoading ? (
+            <TableSkeleton cols={3} />
+          ) : quarantined.error ? (
+            <p className="text-destructive text-sm">Failed to load quarantine list: {quarantined.error.message}</p>
+          ) : !quarantined.data?.quarantined?.length ? (
+            <EmptyState title="No quarantined identities" description="No identities are currently quarantined." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Agent</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Anomaly Score</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Risk Level</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Events</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Last Activity</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Identity</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Reason</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Quarantined At</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {profiles.data.profiles.map((profile) => (
-                    <tr key={profile.profile_id} className="border-b border-border hover:bg-muted/50">
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(profile.agent_did, 24)}</td>
-                      <td className="py-3 px-2 font-bold">{(profile.anomaly_score * 100).toFixed(1)}%</td>
+                  {quarantined.data.quarantined.map((q) => (
+                    <tr key={q.identity_did} className="border-b border-border hover:bg-muted/50">
+                      <td className="py-3 px-2 font-mono text-xs">{formatDid(q.identity_did, 24)}</td>
+                      <td className="py-3 px-2 text-xs">{q.reason}</td>
+                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(q.quarantined_at)}</td>
                       <td className="py-3 px-2">
-                        <Badge variant={riskVariant(profile.risk_level)}>{profile.risk_level}</Badge>
-                      </td>
-                      <td className="py-3 px-2">
-                        <Badge variant={profileStatusVariant(profile.status)}>{profile.status}</Badge>
-                      </td>
-                      <td className="py-3 px-2">{profile.total_events}</td>
-                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(profile.last_activity)}</td>
-                      <td className="py-3 px-2">
-                        {profile.status !== "quarantined" && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setQuarantineDid(profile.agent_did);
-                              setQuarantineReason("Manual quarantine from ADR console");
-                              quarantine.mutate({ agentDid: profile.agent_did, reason: "Manual quarantine from ADR console" });
-                            }}
-                            disabled={quarantine.isPending}
-                          >
-                            Quarantine
-                          </Button>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => unquarantineMutation.mutate(q.identity_did)}
+                          disabled={unquarantineMutation.isPending}
+                        >
+                          Unquarantine
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -191,6 +248,36 @@ export default function ADRPage() {
               </table>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Manual Quarantine Form */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Manual Quarantine</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-4 items-end">
+            <div className="flex-1">
+              <label className="text-sm font-medium text-muted-foreground">Identity DID</label>
+              <Input
+                placeholder="did:trusthub:..."
+                value={quarantineDid}
+                onChange={(e) => setQuarantineDid(e.target.value)}
+              />
+            </div>
+            <div className="flex-1">
+              <label className="text-sm font-medium text-muted-foreground">Reason</label>
+              <Input
+                placeholder="Reason for quarantine"
+                value={quarantineReason}
+                onChange={(e) => setQuarantineReason(e.target.value)}
+              />
+            </div>
+            <Button onClick={handleQuarantine} disabled={quarantine.isPending || !quarantineDid || !quarantineReason}>
+              Quarantine
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

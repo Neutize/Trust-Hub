@@ -3,51 +3,71 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adrApi } from "../api/adr";
 
-export function useAlerts(params?: { severity?: string; status?: string; limit?: number }) {
+export function useAdrStats() {
+  return useQuery({
+    queryKey: ["adr", "stats"],
+    queryFn: () => adrApi.getStats(),
+  });
+}
+
+export function useAlerts(params?: { identity_did?: string; limit?: number }) {
   return useQuery({
     queryKey: ["adr", "alerts", params],
     queryFn: () => adrApi.listAlerts(params),
   });
 }
 
-export function useAlert(alertId: string) {
+export function useProfile(identityDid: string) {
   return useQuery({
-    queryKey: ["adr", "alert", alertId],
-    queryFn: () => adrApi.getAlert(alertId),
-    enabled: !!alertId,
+    queryKey: ["adr", "profile", identityDid],
+    queryFn: () => adrApi.getProfile(identityDid),
+    enabled: !!identityDid,
   });
 }
 
-export function useProfiles(params?: { risk_level?: string; status?: string; limit?: number }) {
+export function useQuarantined() {
   return useQuery({
-    queryKey: ["adr", "profiles", params],
-    queryFn: () => adrApi.listProfiles(params),
+    queryKey: ["adr", "quarantine"],
+    queryFn: () => adrApi.listQuarantined(),
   });
 }
 
-export function useProfile(profileId: string) {
-  return useQuery({
-    queryKey: ["adr", "profile", profileId],
-    queryFn: () => adrApi.getProfile(profileId),
-    enabled: !!profileId,
-  });
-}
-
-export function useQuarantineAgent() {
+export function useQuarantineIdentity() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ agentDid, reason }: { agentDid: string; reason: string }) =>
-      adrApi.quarantineAgent(agentDid, reason),
+    mutationFn: ({ identityDid, reason }: { identityDid: string; reason: string }) =>
+      adrApi.quarantineIdentity(identityDid, reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["adr"] });
     },
   });
 }
 
+export function useUnquarantineIdentity() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (identityDid: string) => adrApi.unquarantineIdentity(identityDid),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["adr"] });
+    },
+  });
+}
+
+export function useIncidents(params?: { identity_did?: string; limit?: number }) {
+  return useQuery({
+    queryKey: ["adr", "incidents", params],
+    queryFn: () => adrApi.listIncidents(params),
+  });
+}
+
 export function useResolveIncident() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (incidentId: string) => adrApi.resolveIncident(incidentId),
+    mutationFn: ({ incidentId, notes, unquarantine }: {
+      incidentId: string;
+      notes?: string;
+      unquarantine?: boolean;
+    }) => adrApi.resolveIncident(incidentId, { notes, unquarantine }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["adr"] });
     },

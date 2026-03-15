@@ -1,19 +1,44 @@
 import { apiClient } from "../api-client";
-import type { SkillRegistryEntry } from "../types/skillid";
+import type {
+  SkillListEntry,
+  SkillDetailEntry,
+  SkillByNameEntry,
+  RegisterSkillPayload,
+  RegisterSkillResponse,
+  VerifySkillResponse,
+  RevokeSkillResponse,
+} from "../types/skillid";
 
 export const skillIdApi = {
-  listSkills: (params?: { category?: string; status?: string; limit?: number }) =>
-    apiClient.get<{ skills: SkillRegistryEntry[]; total: number }>("/console/skillid/skills", params as Record<string, string | number>),
+  /** GET /console/skillid/skills?include_revoked= */
+  listSkills: (params?: { include_revoked?: boolean }) =>
+    apiClient.get<{ skills: SkillListEntry[]; total: number }>(
+      "/console/skillid/skills",
+      params as Record<string, string | number>,
+    ),
 
-  registerSkill: (payload: { name: string; version: string; description: string; category: string; capabilities: string[]; owner_did: string }) =>
-    apiClient.post<SkillRegistryEntry>("/console/skillid/skills", payload),
+  /** POST /console/skillid/skills */
+  registerSkill: (payload: RegisterSkillPayload) =>
+    apiClient.post<RegisterSkillResponse>("/console/skillid/skills", payload),
 
+  /** GET /console/skillid/skills/{skillId} */
   getSkill: (skillId: string) =>
-    apiClient.get<SkillRegistryEntry>(`/console/skillid/skills/${skillId}`),
+    apiClient.get<SkillDetailEntry>(`/console/skillid/skills/${skillId}`),
 
-  verifySkill: (skillId: string) =>
-    apiClient.post<{ verified: boolean; skill_id: string; fingerprint_hash: string }>(`/console/skillid/skills/${skillId}/verify`),
+  /** GET /console/skillid/skills/by-name/{name} */
+  lookupByName: (name: string) =>
+    apiClient.get<{ skills: SkillByNameEntry[]; total: number }>(
+      `/console/skillid/skills/by-name/${encodeURIComponent(name)}`,
+    ),
 
-  revokeSkill: (skillId: string) =>
-    apiClient.post<{ status: string; skill_id: string }>(`/console/skillid/skills/${skillId}/revoke`),
+  /** POST /console/skillid/skills/verify  (body = full skill definition) */
+  verifySkill: (payload: RegisterSkillPayload) =>
+    apiClient.post<VerifySkillResponse>("/console/skillid/skills/verify", payload),
+
+  /** POST /console/skillid/skills/{skillId}/revoke  (body = { reason }) */
+  revokeSkill: (skillId: string, reason: string) =>
+    apiClient.post<RevokeSkillResponse>(
+      `/console/skillid/skills/${skillId}/revoke`,
+      { reason },
+    ),
 };

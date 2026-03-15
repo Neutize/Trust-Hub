@@ -22,20 +22,31 @@ const statusVariant = (status: string) => {
 
 export default function CredentialsPage() {
   const [showForm, setShowForm] = useState(false);
-  const [propertyId, setPropertyId] = useState("");
-  const [jurisdictionId, setJurisdictionId] = useState("");
-  const [ownerDid, setOwnerDid] = useState("");
-  const [propertyType, setPropertyType] = useState("");
+  const [issuerDid, setIssuerDid] = useState("");
+  const [subjectDid, setSubjectDid] = useState("");
+  const [assetType, setAssetType] = useState("");
+  const [jurisdiction, setJurisdiction] = useState("");
+  const [assetIdentifier, setAssetIdentifier] = useState("");
+  const [assetDescription, setAssetDescription] = useState("");
   const { data, isLoading, error } = useRWACredentials({ limit: 50 });
   const issue = useIssueCredential();
 
   const handleIssue = async () => {
-    if (!propertyId || !jurisdictionId || !ownerDid || !propertyType) return;
-    await issue.mutateAsync({ property_id: propertyId, jurisdiction_id: jurisdictionId, owner_did: ownerDid, property_type: propertyType });
-    setPropertyId("");
-    setJurisdictionId("");
-    setOwnerDid("");
-    setPropertyType("");
+    if (!issuerDid || !subjectDid || !assetType || !jurisdiction || !assetIdentifier) return;
+    await issue.mutateAsync({
+      issuer_did: issuerDid,
+      subject_did: subjectDid,
+      asset_type: assetType,
+      jurisdiction,
+      asset_identifier: assetIdentifier,
+      asset_description: assetDescription || undefined,
+    });
+    setIssuerDid("");
+    setSubjectDid("");
+    setAssetType("");
+    setJurisdiction("");
+    setAssetIdentifier("");
+    setAssetDescription("");
     setShowForm(false);
   };
 
@@ -58,10 +69,12 @@ export default function CredentialsPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input placeholder="Property ID" value={propertyId} onChange={(e) => setPropertyId(e.target.value)} />
-              <Input placeholder="Jurisdiction ID" value={jurisdictionId} onChange={(e) => setJurisdictionId(e.target.value)} />
-              <Input placeholder="Owner DID" value={ownerDid} onChange={(e) => setOwnerDid(e.target.value)} />
-              <Input placeholder="Property type" value={propertyType} onChange={(e) => setPropertyType(e.target.value)} />
+              <Input placeholder="Issuer DID" value={issuerDid} onChange={(e) => setIssuerDid(e.target.value)} />
+              <Input placeholder="Subject DID" value={subjectDid} onChange={(e) => setSubjectDid(e.target.value)} />
+              <Input placeholder="Asset type" value={assetType} onChange={(e) => setAssetType(e.target.value)} />
+              <Input placeholder="Jurisdiction code" value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)} />
+              <Input placeholder="Asset identifier" value={assetIdentifier} onChange={(e) => setAssetIdentifier(e.target.value)} />
+              <Input placeholder="Asset description (optional)" value={assetDescription} onChange={(e) => setAssetDescription(e.target.value)} />
             </div>
             <Button className="mt-4" onClick={handleIssue} disabled={issue.isPending}>
               {issue.isPending ? "Issuing..." : "Issue Credential"}
@@ -90,9 +103,9 @@ export default function CredentialsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Property ID</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Asset ID</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Type</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Owner</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Subject</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Jurisdiction</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Issued</th>
@@ -101,10 +114,10 @@ export default function CredentialsPage() {
                 <tbody>
                   {data.credentials.map((c) => (
                     <tr key={c.credential_id} className="border-b border-border hover:bg-muted/50">
-                      <td className="py-3 px-2 font-mono text-xs">{c.property_id}</td>
-                      <td className="py-3 px-2"><Badge variant="secondary">{c.property_type}</Badge></td>
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(c.owner_did, 24)}</td>
-                      <td className="py-3 px-2">{c.jurisdiction_id}</td>
+                      <td className="py-3 px-2 font-mono text-xs">{c.asset_identifier}</td>
+                      <td className="py-3 px-2"><Badge variant="secondary">{c.asset_type}</Badge></td>
+                      <td className="py-3 px-2 font-mono text-xs">{formatDid(c.subject_did, 24)}</td>
+                      <td className="py-3 px-2">{c.jurisdiction}</td>
                       <td className="py-3 px-2"><Badge variant={statusVariant(c.status)}>{c.status}</Badge></td>
                       <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(c.issued_at)}</td>
                     </tr>

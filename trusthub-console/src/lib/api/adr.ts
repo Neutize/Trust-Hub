@@ -1,22 +1,55 @@
 import { apiClient } from "../api-client";
-import type { ThreatAlert, BehaviorProfile, IncidentResponse } from "../types/adr";
+import type {
+  AdrStats,
+  ThreatAlert,
+  BehaviorProfile,
+  QuarantinedIdentity,
+  Incident,
+} from "../types/adr";
 
 export const adrApi = {
-  listAlerts: (params?: { severity?: string; status?: string; limit?: number }) =>
-    apiClient.get<{ alerts: ThreatAlert[]; total: number }>("/console/adr/alerts", params as Record<string, string | number>),
+  getStats: () =>
+    apiClient.get<AdrStats>("/console/adr/stats"),
 
-  getAlert: (alertId: string) =>
-    apiClient.get<ThreatAlert>(`/console/adr/alerts/${alertId}`),
+  listAlerts: (params?: { identity_did?: string; limit?: number }) =>
+    apiClient.get<{ alerts: ThreatAlert[]; total: number }>(
+      "/console/adr/alerts",
+      params as Record<string, string | number>,
+    ),
 
-  listProfiles: (params?: { risk_level?: string; status?: string; limit?: number }) =>
-    apiClient.get<{ profiles: BehaviorProfile[]; total: number }>("/console/adr/profiles", params as Record<string, string | number>),
+  getProfile: (identityDid: string) =>
+    apiClient.get<BehaviorProfile>(
+      `/console/adr/profile/${encodeURIComponent(identityDid)}`,
+    ),
 
-  getProfile: (profileId: string) =>
-    apiClient.get<BehaviorProfile>(`/console/adr/profiles/${profileId}`),
+  listQuarantined: () =>
+    apiClient.get<{ quarantined: QuarantinedIdentity[]; total: number }>(
+      "/console/adr/quarantine",
+    ),
 
-  quarantineAgent: (agentDid: string, reason: string) =>
-    apiClient.post<IncidentResponse>("/console/adr/incidents", { agent_did: agentDid, action: "quarantine", reason }),
+  quarantineIdentity: (identityDid: string, reason: string) =>
+    apiClient.post<{ status: string; identity_did: string }>(
+      "/console/adr/quarantine",
+      { identity_did: identityDid, reason },
+    ),
 
-  resolveIncident: (incidentId: string) =>
-    apiClient.post<IncidentResponse>(`/console/adr/incidents/${incidentId}/resolve`),
+  unquarantineIdentity: (identityDid: string) =>
+    apiClient.delete<{ status: string; identity_did: string }>(
+      `/console/adr/quarantine/${encodeURIComponent(identityDid)}`,
+    ),
+
+  listIncidents: (params?: { identity_did?: string; limit?: number }) =>
+    apiClient.get<{ incidents: Incident[]; total: number }>(
+      "/console/adr/incidents",
+      params as Record<string, string | number>,
+    ),
+
+  resolveIncident: (
+    incidentId: string,
+    body: { notes?: string; unquarantine?: boolean } = {},
+  ) =>
+    apiClient.post<Incident>(
+      `/console/adr/incidents/${encodeURIComponent(incidentId)}/resolve`,
+      body,
+    ),
 };

@@ -34,6 +34,8 @@ const tiers = [
       "ADR (Threat Detection)",
       "AARTS (Runtime Safety)",
       "Beacon (Threat Intel)",
+      "Skill ID Verification",
+      "RWA Governance (14-day trial)",
       "Audit Export",
       "14-day free trial",
     ],
