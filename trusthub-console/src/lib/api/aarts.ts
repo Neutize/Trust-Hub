@@ -9,7 +9,7 @@ export const aartsApi = {
     apiClient.post<{ status: string; policy_id: string; name: string }>("/console/aarts/policies", payload),
 
   deletePolicy: (policyId: string) =>
-    apiClient.delete<{ status: string; policy_id: string }>(`/console/aarts/policies/${policyId}`),
+    apiClient.del<{ status: string; policy_id: string }>(`/console/aarts/policies/${policyId}`),
 
   checkRequest: (payload: AARTSCheckRequest) =>
     apiClient.post<AARTSCheckResponse>("/console/aarts/check", payload),

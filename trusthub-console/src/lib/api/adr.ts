@@ -34,7 +34,7 @@ export const adrApi = {
     ),
 
   unquarantineIdentity: (identityDid: string) =>
-    apiClient.delete<{ status: string; identity_did: string }>(
+    apiClient.del<{ status: string; identity_did: string }>(
       `/console/adr/quarantine/${encodeURIComponent(identityDid)}`,
     ),
 
