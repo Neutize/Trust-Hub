@@ -85,7 +85,14 @@ async def list_credentials(
     creds = []
     for e in entries:
         payload = json.loads(e.payload_json)
-        creds.append(payload)
+        creds.append({
+            "entry_id": e.entry_id,
+            "entry_type": e.entry_type.value,
+            "timestamp": e.timestamp.isoformat(),
+            "issuer_did": e.issuer_did,
+            "subject_did": e.subject_did,
+            "payload": payload,
+        })
     return {"credentials": creds, "count": len(creds)}
 
 
@@ -105,7 +112,14 @@ async def list_delegations(
     delegations = []
     for e in entries:
         payload = json.loads(e.payload_json)
-        delegations.append(payload)
+        delegations.append({
+            "entry_id": e.entry_id,
+            "entry_type": e.entry_type.value,
+            "timestamp": e.timestamp.isoformat(),
+            "issuer_did": e.issuer_did,
+            "subject_did": e.subject_did,
+            "payload": payload,
+        })
     return {"delegations": delegations, "count": len(delegations)}
 
 
