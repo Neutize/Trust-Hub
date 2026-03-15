@@ -54,6 +54,30 @@ async def get_beacon(request: Request, beacon_id: str):
     return beacon.model_dump(mode="json")
 
 
+@router.post("/alerts")
+async def publish_beacon(request: Request):
+    """Publish a new threat intelligence beacon."""
+    store = request.app.state.beacon_store
+    if not store:
+        raise HTTPException(status_code=503, detail="Beacon is not enabled")
+
+    body = await request.json()
+    from trusthub.beacon.models import ThreatBeacon
+    from trusthub.constants import BeaconAlertType, ThreatSeverity
+
+    beacon = ThreatBeacon(
+        alert_type=BeaconAlertType(body.get("alert_type", "active_threat")),
+        severity=ThreatSeverity(body.get("severity", "medium")),
+        title=body.get("title", ""),
+        description=body.get("description", ""),
+        source_org=body.get("source_org", "default"),
+        indicators=body.get("indicators", []),
+        affected_dids=body.get("affected_dids", []),
+    )
+    store.store_beacon(beacon)
+    return beacon.model_dump(mode="json")
+
+
 @router.get("/subject/{subject_did:path}")
 async def beacons_by_subject(request: Request, subject_did: str):
     """Get all beacons related to a specific identity."""

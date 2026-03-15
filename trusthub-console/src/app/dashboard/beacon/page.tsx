@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useBeacons, usePublishBeacon, useBeaconSubscriptions, useSubscribeBeacon } from "@/lib/hooks/use-beacon";
+import { useBeacons, usePublishBeacon } from "@/lib/hooks/use-beacon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -32,20 +32,15 @@ const beaconStatusVariant = (status: string) => {
 
 export default function BeaconPage() {
   const [showPublish, setShowPublish] = useState(false);
-  const [showSubscribe, setShowSubscribe] = useState(false);
   const [severity, setSeverity] = useState("medium");
   const [alertType, setAlertType] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [indicators, setIndicators] = useState("");
-  const [affectedSystems, setAffectedSystems] = useState("");
-  const [subAlertTypes, setSubAlertTypes] = useState("");
-  const [subMinSeverity, setSubMinSeverity] = useState("medium");
+  const [affectedDids, setAffectedDids] = useState("");
 
   const beacons = useBeacons({ limit: 50 });
-  const subscriptions = useBeaconSubscriptions({ limit: 50 });
   const publish = usePublishBeacon();
-  const subscribe = useSubscribeBeacon();
 
   const handlePublish = async () => {
     if (!alertType || !title || !description) return;
@@ -55,24 +50,14 @@ export default function BeaconPage() {
       title,
       description,
       indicators: indicators.split(",").map((i) => i.trim()).filter(Boolean),
-      affected_systems: affectedSystems.split(",").map((s) => s.trim()).filter(Boolean),
+      affected_dids: affectedDids.split(",").map((s) => s.trim()).filter(Boolean),
     });
     setAlertType("");
     setTitle("");
     setDescription("");
     setIndicators("");
-    setAffectedSystems("");
+    setAffectedDids("");
     setShowPublish(false);
-  };
-
-  const handleSubscribe = async () => {
-    if (!subAlertTypes) return;
-    await subscribe.mutateAsync({
-      alert_types: subAlertTypes.split(",").map((t) => t.trim()).filter(Boolean),
-      min_severity: subMinSeverity,
-    });
-    setSubAlertTypes("");
-    setShowSubscribe(false);
   };
 
   return (
@@ -80,16 +65,11 @@ export default function BeaconPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Threat Beacons</h1>
-          <p className="text-muted-foreground mt-1">Publish and subscribe to threat intelligence beacons</p>
+          <p className="text-muted-foreground mt-1">Publish and monitor threat intelligence beacons</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => { setShowSubscribe(!showSubscribe); setShowPublish(false); }}>
-            {showSubscribe ? "Cancel" : "Subscribe"}
-          </Button>
-          <Button onClick={() => { setShowPublish(!showPublish); setShowSubscribe(false); }}>
-            {showPublish ? "Cancel" : "Publish Beacon"}
-          </Button>
-        </div>
+        <Button onClick={() => setShowPublish(!showPublish)}>
+          {showPublish ? "Cancel" : "Publish Beacon"}
+        </Button>
       </div>
 
       {showPublish && (
@@ -100,7 +80,7 @@ export default function BeaconPage() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-              <Input placeholder="Alert type" value={alertType} onChange={(e) => setAlertType(e.target.value)} />
+              <Input placeholder="Alert type (e.g. active_threat)" value={alertType} onChange={(e) => setAlertType(e.target.value)} />
               <Select value={severity} onChange={(e) => setSeverity(e.target.value)}>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -109,32 +89,10 @@ export default function BeaconPage() {
               </Select>
               <Input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
               <Input placeholder="Indicators (comma-separated)" value={indicators} onChange={(e) => setIndicators(e.target.value)} />
-              <Input placeholder="Affected systems (comma-separated)" value={affectedSystems} onChange={(e) => setAffectedSystems(e.target.value)} />
+              <Input placeholder="Affected DIDs (comma-separated)" value={affectedDids} onChange={(e) => setAffectedDids(e.target.value)} />
             </div>
             <Button className="mt-4" onClick={handlePublish} disabled={publish.isPending}>
               {publish.isPending ? "Publishing..." : "Publish"}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {showSubscribe && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Subscribe to Beacons</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input placeholder="Alert types (comma-separated)" value={subAlertTypes} onChange={(e) => setSubAlertTypes(e.target.value)} />
-              <Select value={subMinSeverity} onChange={(e) => setSubMinSeverity(e.target.value)}>
-                <option value="low">Low (all alerts)</option>
-                <option value="medium">Medium+</option>
-                <option value="high">High+</option>
-                <option value="critical">Critical only</option>
-              </Select>
-            </div>
-            <Button className="mt-4" onClick={handleSubscribe} disabled={subscribe.isPending}>
-              {subscribe.isPending ? "Subscribing..." : "Subscribe"}
             </Button>
           </CardContent>
         </Card>
@@ -163,7 +121,7 @@ export default function BeaconPage() {
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Severity</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Type</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Title</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Publisher</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Source</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Published</th>
                   </tr>
@@ -176,65 +134,11 @@ export default function BeaconPage() {
                       </td>
                       <td className="py-3 px-2"><Badge variant="outline">{beacon.alert_type}</Badge></td>
                       <td className="py-3 px-2 font-medium">{beacon.title}</td>
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(beacon.publisher_did, 24)}</td>
+                      <td className="py-3 px-2 text-xs text-muted-foreground">{beacon.source_org}</td>
                       <td className="py-3 px-2">
                         <Badge variant={beaconStatusVariant(beacon.status)}>{beacon.status}</Badge>
                       </td>
                       <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(beacon.published_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Subscriptions ({subscriptions.data?.total ?? 0})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {subscriptions.isLoading ? (
-            <TableSkeleton cols={4} />
-          ) : !subscriptions.data?.subscriptions?.length ? (
-            <EmptyState
-              title="No subscriptions"
-              description="Subscribe to threat beacons to receive alerts."
-              action={{ label: "Subscribe", onClick: () => setShowSubscribe(true) }}
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Subscriber</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Alert Types</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Min Severity</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Active</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {subscriptions.data.subscriptions.map((sub) => (
-                    <tr key={sub.subscription_id} className="border-b border-border hover:bg-muted/50">
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(sub.subscriber_did, 24)}</td>
-                      <td className="py-3 px-2">
-                        <div className="flex gap-1 flex-wrap">
-                          {sub.alert_types.map((t) => (
-                            <Badge key={t} variant="outline">{t}</Badge>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="py-3 px-2">
-                        <Badge variant={severityVariant(sub.min_severity)}>{sub.min_severity}</Badge>
-                      </td>
-                      <td className="py-3 px-2">
-                        <Badge variant={sub.active ? "success" : "secondary"}>
-                          {sub.active ? "Active" : "Inactive"}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(sub.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

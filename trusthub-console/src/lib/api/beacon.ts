@@ -1,16 +1,19 @@
 import { apiClient } from "../api-client";
-import type { ThreatBeacon, BeaconSubscription } from "../types/beacon";
+import type { ThreatBeacon } from "../types/beacon";
 
 export const beaconApi = {
-  listBeacons: (params?: { severity?: string; status?: string; limit?: number }) =>
-    apiClient.get<{ beacons: ThreatBeacon[]; total: number }>("/console/beacon/beacons", params as Record<string, string | number>),
+  listBeacons: (params?: { severity?: string; alert_type?: string; limit?: number }) =>
+    apiClient.get<{ beacons: ThreatBeacon[]; total: number }>("/console/beacon/alerts", params as Record<string, string | number>),
 
-  publishBeacon: (payload: { severity: string; alert_type: string; title: string; description: string; indicators: string[]; affected_systems: string[] }) =>
-    apiClient.post<ThreatBeacon>("/console/beacon/beacons", payload),
+  getBeacon: (id: string) =>
+    apiClient.get<ThreatBeacon>(`/console/beacon/alerts/${id}`),
 
-  listSubscriptions: (params?: { limit?: number }) =>
-    apiClient.get<{ subscriptions: BeaconSubscription[]; total: number }>("/console/beacon/subscriptions", params as Record<string, string | number>),
+  publishBeacon: (payload: { severity: string; alert_type: string; title: string; description: string; source_org?: string; indicators?: string[]; affected_dids?: string[] }) =>
+    apiClient.post<ThreatBeacon>("/console/beacon/alerts", payload),
 
-  subscribe: (payload: { alert_types: string[]; min_severity: string }) =>
-    apiClient.post<BeaconSubscription>("/console/beacon/subscriptions", payload),
+  getStats: () =>
+    apiClient.get<{ total: number; by_severity: Record<string, number>; by_type: Record<string, number> }>("/console/beacon/stats"),
+
+  getBySubject: (did: string) =>
+    apiClient.get<{ beacons: ThreatBeacon[]; total: number }>(`/console/beacon/subject/${did}`),
 };
