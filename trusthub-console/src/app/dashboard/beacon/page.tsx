@@ -21,13 +21,9 @@ const severityVariant = (severity: string) => {
   }
 };
 
-const beaconStatusVariant = (status: string) => {
-  switch (status) {
-    case "active": return "success" as const;
-    case "resolved": return "secondary" as const;
-    case "expired": return "outline" as const;
-    default: return "outline" as const;
-  }
+const isExpired = (expiresAt?: string | null) => {
+  if (!expiresAt) return false;
+  return new Date(expiresAt) < new Date();
 };
 
 export default function BeaconPage() {
@@ -122,7 +118,7 @@ export default function BeaconPage() {
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Type</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Title</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Source</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Expires</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Published</th>
                   </tr>
                 </thead>
@@ -136,7 +132,11 @@ export default function BeaconPage() {
                       <td className="py-3 px-2 font-medium">{beacon.title}</td>
                       <td className="py-3 px-2 text-xs text-muted-foreground">{beacon.source_org}</td>
                       <td className="py-3 px-2">
-                        <Badge variant={beaconStatusVariant(beacon.status)}>{beacon.status}</Badge>
+                        {isExpired(beacon.expires_at) ? (
+                          <Badge variant="outline">Expired</Badge>
+                        ) : (
+                          <Badge variant="success">Active</Badge>
+                        )}
                       </td>
                       <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(beacon.published_at)}</td>
                     </tr>
