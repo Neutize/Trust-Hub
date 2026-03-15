@@ -41,7 +41,7 @@ export function Hero() {
               Get Started
             </a>
             <a
-              href="http://localhost:3002"
+              href="https://docs.universaltrusthub.com"
               className="border border-border px-8 py-3 rounded-lg font-medium hover:bg-muted transition-colors text-lg"
             >
               Read Docs

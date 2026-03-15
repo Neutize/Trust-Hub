@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-const CONSOLE_URL = process.env.NEXT_PUBLIC_CONSOLE_URL || "http://localhost:3000";
+const CONSOLE_URL = process.env.NEXT_PUBLIC_CONSOLE_URL || "https://console.universaltrusthub.com";
 
 const tiers = [
   {

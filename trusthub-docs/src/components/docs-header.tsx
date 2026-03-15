@@ -12,8 +12,8 @@ export function DocsHeader() {
         </Link>
       </div>
       <div className="flex items-center gap-4 text-sm">
-        <a href="http://localhost:3000" className="text-muted-foreground hover:text-foreground">Console</a>
-        <a href="http://localhost:3001" className="text-muted-foreground hover:text-foreground">Website</a>
+        <a href="https://console.universaltrusthub.com" className="text-muted-foreground hover:text-foreground">Console</a>
+        <a href="https://www.universaltrusthub.com" className="text-muted-foreground hover:text-foreground">Website</a>
         <a href="https://pypi.org/project/trusthub-sdk/" className="text-muted-foreground hover:text-foreground">PyPI</a>
       </div>
     </header>

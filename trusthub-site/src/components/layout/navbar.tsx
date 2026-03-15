@@ -6,8 +6,8 @@ const links = [
   { label: "Products", href: "#products" },
   { label: "Features", href: "#features" },
   { label: "Security", href: "#security" },
-  { label: "Docs", href: "http://localhost:3002" },
-  { label: "Console", href: "http://localhost:3000" },
+  { label: "Docs", href: "https://docs.universaltrusthub.com" },
+  { label: "Console", href: "https://console.universaltrusthub.com" },
 ];
 
 export function Navbar() {

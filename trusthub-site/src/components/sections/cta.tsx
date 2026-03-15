@@ -60,7 +60,7 @@ export function CTA() {
         <div className="mt-8 flex items-center justify-center gap-6 text-sm text-muted-foreground">
           <span>pip install trusthub-sdk</span>
           <span>|</span>
-          <a href="http://localhost:3002" className="hover:text-foreground transition-colors">
+          <a href="https://docs.universaltrusthub.com" className="hover:text-foreground transition-colors">
             Read the Docs
           </a>
         </div>

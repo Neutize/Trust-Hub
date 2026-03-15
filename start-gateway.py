@@ -17,6 +17,9 @@ origins = [
     "http://localhost:3000",
     "http://localhost:3001",
     "http://localhost:3002",
+    "https://www.universaltrusthub.com",
+    "https://console.universaltrusthub.com",
+    "https://docs.universaltrusthub.com",
 ]
 
 # Add production origins from environment variable (comma-separated)
