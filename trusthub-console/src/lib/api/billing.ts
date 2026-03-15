@@ -25,7 +25,7 @@ export async function listAPIKeys(orgId: string): Promise<{ keys: APIKey[]; tota
 }
 
 export async function revokeAPIKey(keyId: string): Promise<{ status: string }> {
-  return apiClient.delete(`/console/billing/keys/${keyId}`);
+  return apiClient.del(`/console/billing/keys/${keyId}`);
 }
 
 export async function getSubscription(orgId: string): Promise<SubscriptionInfo> {
