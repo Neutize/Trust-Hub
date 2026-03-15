@@ -984,54 +984,49 @@ class TestAARTSEvaluationWorkflow:
 
 
 class TestBeaconPublishWorkflow:
-    """Beacon threat intelligence: publish alerts, manage subscriptions."""
+    """Beacon threat intelligence: publish and list alerts."""
 
     def test_01_list_beacons(self, client):
         """Beacon alerts page — list all published beacons."""
-        r = client.get("/console/beacon/beacons")
+        r = client.get("/console/beacon/alerts")
         assert r.status_code in (200, 503)
         if r.status_code == 200:
             data = r.json()
-            beacons = data.get("beacons", data) if isinstance(data, dict) else data
-            assert isinstance(beacons, list)
+            assert "beacons" in data
+            assert isinstance(data["beacons"], list)
 
     def test_02_publish_beacon(self, client):
         """Publish a new threat intelligence beacon alert."""
-        r = client.post("/console/beacon/beacons", json={
-            "alert_type": "credential_compromise",
+        r = client.post("/console/beacon/alerts", json={
+            "alert_type": "compromised_identity",
             "severity": "high",
             "title": "Compromised DID detected in e2e-corp namespace",
             "description": "Agent did:trusthub:e2e-corp:rogue-agent exhibited anomalous "
                            "behavior patterns consistent with credential theft. All orgs "
                            "federating with e2e-corp should revoke trust.",
-            "affected_entities": ["did:trusthub:e2e-corp:rogue-agent"],
+            "indicators": ["did:trusthub:e2e-corp:rogue-agent"],
             "source_org": "e2e-corp",
         })
         assert r.status_code in (200, 503)
         if r.status_code == 200:
             data = r.json()
-            assert "beacon_id" in data or "id" in data
+            assert "beacon_id" in data
 
-    def test_03_list_subscriptions(self, client):
-        """Beacon subscriptions page — list all active subscriptions."""
-        r = client.get("/console/beacon/subscriptions")
+    def test_03_get_stats(self, client):
+        """Beacon stats — severity and type breakdown."""
+        r = client.get("/console/beacon/stats")
         assert r.status_code in (200, 503)
         if r.status_code == 200:
             data = r.json()
-            subs = data.get("subscriptions", data) if isinstance(data, dict) else data
-            assert isinstance(subs, list)
+            assert "total_beacons" in data
 
-    def test_04_subscribe(self, client):
-        """Subscribe to beacon alerts for a severity level."""
-        r = client.post("/console/beacon/subscriptions", json={
-            "alert_types": ["credential_compromise", "anomaly_detected"],
-            "min_severity": "medium",
-            "callback_url": "https://e2e-corp.example.com/webhooks/beacon",
-        })
+    def test_04_get_by_subject(self, client):
+        """Beacons by subject DID."""
+        r = client.get("/console/beacon/subject/did:trusthub:e2e-corp:rogue-agent")
         assert r.status_code in (200, 503)
         if r.status_code == 200:
             data = r.json()
-            assert "subscription_id" in data or "id" in data
+            assert "beacons" in data
 
 
 # ─── Billing & API Keys ──────────────────────────────────────────────────────

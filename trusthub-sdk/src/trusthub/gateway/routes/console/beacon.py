@@ -71,8 +71,11 @@ async def publish_beacon(request: Request):
         title=body.get("title", ""),
         description=body.get("description", ""),
         source_org=body.get("source_org", "default"),
+        source_did=body.get("source_did", f"did:trusthub:{body.get('source_org', 'default')}:console"),
+        subject_did=body.get("subject_did"),
+        subject_skill_id=body.get("subject_skill_id"),
         indicators=body.get("indicators", []),
-        affected_dids=body.get("affected_dids", []),
+        federation_ids=body.get("federation_ids", []),
     )
     store.store_beacon(beacon)
     return beacon.model_dump(mode="json")
