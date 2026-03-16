@@ -1235,12 +1235,254 @@ trusthub did show did:trusthub:acme:abc123...
 trusthub did export did:trusthub:acme:abc123...`}</Code>
     </>
   ),
-  "cli-sign": (<><H1>trusthub sign</H1><Code>{`trusthub sign message --text "hello world"\ntrusthub sign message --input message.txt`}</Code></>),
-  "cli-audit": (<><H1>trusthub audit</H1><Code>{`trusthub audit show --last 20\ntrusthub audit verify\ntrusthub audit export --format json`}</Code></>),
-  "cli-ledger": (<><H1>trusthub ledger</H1><Code>{`trusthub ledger list --type TRUST_PROOF\ntrusthub ledger verify\ntrusthub ledger score did:trusthub:acme:abc...\ntrusthub ledger proof entry-id-here`}</Code></>),
-  "cli-credentials": (<><H1>trusthub credential</H1><Code>{`trusthub credential issue --issuer-org acme --subject-org acme\ntrusthub credential verify credential.json\ntrusthub credential list`}</Code></>),
-  "cli-federation": (<><H1>trusthub federation</H1><Code>{`trusthub federation config\ntrusthub federation trust globex\ntrusthub federation resolve did:trusthub:globex:abc...`}</Code></>),
-  "cli-console": (<><H1>trusthub console</H1><Code>{`trusthub console identity list\ntrusthub console identity create --org acme\ntrusthub console policy list\ntrusthub console audit list\ntrusthub console ledger score did:trusthub:acme:abc...`}</Code></>),
+  "cli-sign": (
+    <>
+      <H1>trusthub sign</H1>
+      <P>Sign messages and files with your TrustAgent ML-DSA identity. Produces post-quantum signatures that include the signer DID, algorithm, and key fingerprint.</P>
+      <H2>Commands</H2>
+      <Table headers={["Command", "Description"]} rows={[
+        ["trusthub sign message", "Sign a text message or file with an agent identity"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`# Sign inline text
+trusthub sign message --text "hello world"
+
+# Sign a file
+trusthub sign message --input message.txt`}</Code>
+      <H2>Options</H2>
+      <Table headers={["Option", "Description"]} rows={[
+        ["--text", "Text string to sign"],
+        ["--input", "Path to file to sign"],
+      ]} />
+      <H2>Output</H2>
+      <P>On success the CLI prints the signer DID, algorithm (ML-DSA-65), key fingerprint, and signature length in bytes.</P>
+      <Code>{`Message signed successfully!
+  DID:         did:trusthub:cli-user:abc123...
+  Algorithm:   ML-DSA-65
+  Fingerprint: 3a9f...
+  Sig length:  3309 bytes`}</Code>
+    </>
+  ),
+  "cli-audit": (
+    <>
+      <H1>trusthub audit</H1>
+      <P>View, verify, and export the tamper-evident audit log. Every SDK action is recorded with a chained hash so you can detect unauthorized modifications.</P>
+      <H2>Commands</H2>
+      <Table headers={["Command", "Description"]} rows={[
+        ["trusthub audit show", "Display recent audit entries in a table"],
+        ["trusthub audit verify", "Verify the integrity of the entire audit hash chain"],
+        ["trusthub audit export", "Export the audit log to a JSON or CSV file"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`# Show last 20 entries (default)
+trusthub audit show
+
+# Filter by agent DID and limit
+trusthub audit show --did did:trusthub:acme:abc... --last 50
+
+# Verify the full audit chain
+trusthub audit verify
+
+# Export to JSON
+trusthub audit export --format json --output audit_export.json
+
+# Export to CSV
+trusthub audit export --format csv --output audit_export.csv`}</Code>
+      <H2>Options</H2>
+      <Table headers={["Option", "Applies To", "Description"]} rows={[
+        ["--did", "show", "Filter entries by agent DID"],
+        ["--last", "show", "Number of recent entries to display (default 20)"],
+        ["--format", "export", "Output format: json or csv (default json)"],
+        ["--output", "export", "Output file path (default audit_export.json)"],
+      ]} />
+      <H2>Verify Output</H2>
+      <P>The verify command checks every hash link in the audit chain and reports whether tampering is detected.</P>
+      <Code>{`Audit chain verified!
+  Entries: 142
+  Status:  All hashes valid, no tampering detected`}</Code>
+    </>
+  ),
+  "cli-ledger": (
+    <>
+      <H1>trusthub ledger</H1>
+      <P>Query the append-only trust ledger, verify its hash chain, compute trust scores, and generate Merkle inclusion proofs for individual entries.</P>
+      <H2>Commands</H2>
+      <Table headers={["Command", "Description"]} rows={[
+        ["trusthub ledger list", "List ledger entries with optional type filter"],
+        ["trusthub ledger verify", "Verify the ledger hash chain integrity"],
+        ["trusthub ledger score", "Compute and display the trust score for a DID"],
+        ["trusthub ledger proof", "Generate a Merkle inclusion proof for an entry"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`# List all entries (default limit 20)
+trusthub ledger list
+
+# Filter by entry type
+trusthub ledger list --type TRUST_PROOF --limit 50
+
+# Verify the full chain
+trusthub ledger verify
+
+# Compute trust score for a DID
+trusthub ledger score did:trusthub:acme:abc123...
+
+# Generate Merkle inclusion proof
+trusthub ledger proof entry-id-here`}</Code>
+      <H2>Options</H2>
+      <Table headers={["Option", "Applies To", "Description"]} rows={[
+        ["--type", "list", "Filter by entry type (e.g. TRUST_PROOF, CREDENTIAL_ISSUED)"],
+        ["--limit", "list", "Maximum entries to display (default 20)"],
+      ]} />
+      <H2>Trust Score Output</H2>
+      <P>The score command shows the composite trust score and its individual components computed from ledger entries.</P>
+      <Code>{`Trust Score for did:trusthub:acme:abc123...
+  Score: 0.8542
+  identity_verification: 0.9000
+  credential_history: 0.8200
+  interaction_frequency: 0.8425
+  Based on 37 ledger entries`}</Code>
+      <H2>Merkle Proof Output</H2>
+      <P>The proof command generates a cryptographic inclusion proof that can be independently verified.</P>
+      <Code>{`Merkle Proof
+  Leaf hash:  a3f9c1...
+  Root hash:  7b2e4d...
+  Leaf index: 12
+  Tree size:  64
+  Proof path: 6 hashes`}</Code>
+    </>
+  ),
+  "cli-credentials": (
+    <>
+      <H1>trusthub credential</H1>
+      <P>Issue, verify, and list W3C Verifiable Credentials signed with post-quantum ML-DSA proofs. Credentials bind an issuer DID to claims about a subject DID.</P>
+      <H2>Commands</H2>
+      <Table headers={["Command", "Description"]} rows={[
+        ["trusthub credential issue", "Issue a new W3C Verifiable Credential"],
+        ["trusthub credential verify", "Verify a credential from a JSON file"],
+        ["trusthub credential list", "List credentials (requires running gateway)"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`# Issue a credential with default type (AgentCapability)
+trusthub credential issue --issuer-org acme --subject-org acme
+
+# Issue with custom type and claims
+trusthub credential issue \\
+  --issuer-org acme \\
+  --subject-org globex \\
+  --credential-type DataAccess \\
+  --claims '{"scope": "read", "dataset": "customer-records"}'
+
+# Verify a credential file
+trusthub credential verify credential.json
+
+# List credentials (requires gateway)
+trusthub credential list --holder-did did:trusthub:acme:abc...`}</Code>
+      <H2>Options</H2>
+      <Table headers={["Option", "Applies To", "Description"]} rows={[
+        ["--issuer-org", "issue", "Organization ID of the credential issuer (required)"],
+        ["--subject-org", "issue", "Organization ID of the credential subject (required)"],
+        ["--credential-type", "issue", "Credential type (default AgentCapability)"],
+        ["--claims", "issue", "JSON string of claims to include"],
+        ["--audit-path", "issue", "Path to audit database (default audit.db)"],
+        ["--holder-did", "list", "Filter credentials by holder DID"],
+      ]} />
+      <H2>Issue Output</H2>
+      <Code>{`Credential issued: urn:uuid:7f3a...
+  Issuer:  did:trusthub:acme:def456...
+  Subject: did:trusthub:acme:abc123...
+  Type:    VerifiableCredential, AgentCapability`}</Code>
+    </>
+  ),
+  "cli-federation": (
+    <>
+      <H1>trusthub federation</H1>
+      <P>Manage cross-organization federation trust. View configuration, check trust levels with remote organizations, and resolve DIDs through the federated gateway resolver.</P>
+      <H2>Commands</H2>
+      <Table headers={["Command", "Description"]} rows={[
+        ["trusthub federation config", "Show current federation configuration"],
+        ["trusthub federation trust", "Check trust level with a federated organization"],
+        ["trusthub federation resolve", "Resolve a DID through the federated resolver"],
+      ]} />
+      <H2>Usage</H2>
+      <Code>{`# Show federation config
+trusthub federation config
+
+# Check trust with a remote org
+trusthub federation trust globex
+
+# Check trust via custom gateway URL
+trusthub federation trust globex --url http://gateway.example.com:8000
+
+# Resolve a DID across federation
+trusthub federation resolve did:trusthub:globex:abc123...
+
+# Resolve via custom gateway
+trusthub federation resolve did:trusthub:globex:abc123... --url http://gateway.example.com:8000`}</Code>
+      <H2>Options</H2>
+      <Table headers={["Option", "Applies To", "Description"]} rows={[
+        ["--url", "trust, resolve", "Gateway URL (default http://localhost:8000)"],
+      ]} />
+      <H2>Trust Output</H2>
+      <P>The trust command queries the gateway for organization statistics.</P>
+      <Code>{`Organization: globex
+  DIDs:        12
+  Credentials: 8
+  Delegations: 3`}</Code>
+    </>
+  ),
+  "cli-console": (
+    <>
+      <H1>trusthub console</H1>
+      <P>Manage Trust Hub through the gateway console API. Provides subcommands for identity, policy, audit, and ledger management. Requires a running Trust Hub Gateway (default http://localhost:8000).</P>
+      <H2>Subcommand Groups</H2>
+      <Table headers={["Group", "Description"]} rows={[
+        ["trusthub console identity", "Manage DIDs via the console API"],
+        ["trusthub console policy", "Manage authorization policy rules"],
+        ["trusthub console audit", "View and verify the audit log"],
+        ["trusthub console ledger", "View ledger entries, scores, and verify chain"],
+      ]} />
+      <H2>Identity Commands</H2>
+      <Code>{`# List all registered DIDs
+trusthub console identity list
+
+# Create a new DID
+trusthub console identity create acme --entity-type agent
+
+# Show identity statistics
+trusthub console identity stats`}</Code>
+      <H2>Policy Commands</H2>
+      <Code>{`# List policy rules
+trusthub console policy list
+
+# Add a new rule
+trusthub console policy add allow-read --subject "did:trusthub:acme:*" --effect allow --priority 10
+
+# Test a policy decision
+trusthub console policy test did:trusthub:acme:abc... --action tool_call --resource "*"
+
+# Export policy config
+trusthub console policy export --output policy_backup.json`}</Code>
+      <H2>Audit Commands</H2>
+      <Code>{`# List recent audit entries
+trusthub console audit list --limit 50
+
+# Verify audit chain via gateway
+trusthub console audit verify`}</Code>
+      <H2>Ledger Commands</H2>
+      <Code>{`# List ledger entries
+trusthub console ledger list --limit 50
+
+# Get trust score for a DID
+trusthub console ledger score did:trusthub:acme:abc123...
+
+# Verify ledger chain via gateway
+trusthub console ledger verify`}</Code>
+      <H2>Common Options</H2>
+      <Table headers={["Option", "Description"]} rows={[
+        ["--url", "Gateway URL (default http://localhost:8000). Applies to all console commands."],
+      ]} />
+    </>
+  ),
   "architecture-overview": (
     <>
       <H1>Architecture Overview</H1>
@@ -1638,6 +1880,247 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 }`}</Code>
       <H2>Pricing Note</H2>
       <P>RWA endpoints require a paid tier or active trial. New organizations receive a 14-day free trial with full access. After the trial, access requires a Pro or Enterprise subscription. See billing endpoints at <code>/console/billing/</code> for tier management.</P>
+    </>
+  ),
+  "billing-endpoints": (
+    <>
+      <H1>Billing Endpoints</H1>
+      <P>The billing API manages API keys, subscriptions, usage metering, and pricing tiers. All endpoints are prefixed with <code>/console/billing</code>.</P>
+      <Table headers={["Method", "Path", "Description"]} rows={[
+        ["POST", "/console/billing/keys", "Create a new API key"],
+        ["GET", "/console/billing/keys", "List API keys for an organization"],
+        ["DELETE", "/console/billing/keys/{key_id}", "Revoke an API key"],
+        ["GET", "/console/billing/subscription/{org_id}", "Get subscription status"],
+        ["POST", "/console/billing/subscription", "Update subscription tier"],
+        ["GET", "/console/billing/usage/{org_id}", "Get usage data"],
+        ["GET", "/console/billing/pricing", "Get pricing tiers and limits"],
+        ["GET", "/console/billing/stats", "Get billing overview stats"],
+      ]} />
+
+      <H2>Create API Key</H2>
+      <P>Generate a new API key for an organization. The raw key is returned only once and must be stored securely. Keys use the format <code>th_live_&#123;secret&#125;</code>.</P>
+      <Code>{`POST /console/billing/keys
+{
+  "org_id": "acme",
+  "name": "Production Key",
+  "start_trial": true
+}
+
+# Response:
+{
+  "api_key": "th_live_aBcDeFgH...",
+  "key_id": "key_abc123",
+  "key_prefix": "th_live_aBcDeFgH...",
+  "org_id": "acme",
+  "tier": "free",
+  "name": "Production Key",
+  "created_at": "2026-03-16T00:00:00+00:00",
+  "trial_ends_at": "2026-03-30T00:00:00+00:00",
+  "warning": "Store this API key securely — it cannot be retrieved again."
+}`}</Code>
+
+      <H2>List API Keys</H2>
+      <P>List all API keys for an organization. Keys are returned masked (prefix only).</P>
+      <Code>{`GET /console/billing/keys?org_id=acme
+
+# Response:
+{
+  "keys": [
+    {
+      "key_id": "key_abc123",
+      "key_prefix": "th_live_aBcDeFgH...",
+      "org_id": "acme",
+      "tier": "pro",
+      "name": "Production Key",
+      "created_at": "2026-03-16T00:00:00+00:00",
+      "last_used_at": "2026-03-16T12:30:00+00:00",
+      "revoked": false,
+      "trial_ends_at": null
+    }
+  ],
+  "total": 1
+}`}</Code>
+
+      <H2>Revoke API Key</H2>
+      <P>Permanently revoke an API key. Revoked keys cannot be reactivated.</P>
+      <Code>{`DELETE /console/billing/keys/{key_id}
+
+# Response:
+{
+  "status": "revoked",
+  "key_id": "key_abc123"
+}`}</Code>
+
+      <H2>Get Subscription</H2>
+      <P>Retrieve the current subscription status and tier limits for an organization. Returns free-tier defaults if no subscription exists.</P>
+      <Code>{`GET /console/billing/subscription/{org_id}
+
+# Response:
+{
+  "org_id": "acme",
+  "tier": "pro",
+  "status": "active",
+  "limits": {
+    "requests_per_day": 50000,
+    "requests_per_minute": 500,
+    "max_dids": 10000,
+    "max_skills": 500
+  },
+  "subscription": {
+    "stripe_subscription_id": "sub_abc123",
+    "stripe_customer_id": "cus_xyz789",
+    "current_period_start": "2026-03-01",
+    "current_period_end": "2026-04-01",
+    "cancel_at_period_end": false
+  }
+}`}</Code>
+
+      <H2>Update Subscription</H2>
+      <P>Update an organization's subscription tier. Typically called by the Stripe webhook handler when a payment is confirmed.</P>
+      <Code>{`POST /console/billing/subscription
+{
+  "org_id": "acme",
+  "tier": "pro",
+  "stripe_subscription_id": "sub_abc123",
+  "stripe_customer_id": "cus_xyz789",
+  "stripe_price_id": "price_def456"
+}
+
+# Response:
+{
+  "status": "updated",
+  "org_id": "acme",
+  "tier": "pro",
+  "limits": {
+    "requests_per_day": 50000,
+    "requests_per_minute": 500,
+    "max_dids": 10000,
+    "max_skills": 500
+  }
+}`}</Code>
+
+      <H2>Get Usage</H2>
+      <P>Retrieve usage data for an organization over a configurable window (default 30 days). Includes daily breakdowns and aggregate totals alongside current tier limits.</P>
+      <Code>{`GET /console/billing/usage/{org_id}?days=30
+
+# Response:
+{
+  "org_id": "acme",
+  "tier": "pro",
+  "limits": {
+    "requests_per_day": 50000,
+    "requests_per_minute": 500,
+    "max_dids": 10000,
+    "max_skills": 500
+  },
+  "totals": {
+    "total_requests": 12450,
+    "total_dids_created": 87,
+    "total_skills_registered": 12
+  },
+  "daily_usage": [
+    {
+      "date": "2026-03-16",
+      "request_count": 430,
+      "dids_created": 3,
+      "skills_registered": 1
+    }
+  ]
+}`}</Code>
+
+      <H2>Get Pricing</H2>
+      <P>Public endpoint returning all pricing tiers, their limits, and free trial duration. Used by the marketing site and console UI.</P>
+      <Code>{`GET /console/billing/pricing
+
+# Response:
+{
+  "free_trial_days": 14,
+  "tiers": {
+    "free": {
+      "name": "Community",
+      "price": "$0",
+      "price_monthly": 0,
+      "description": "For individual developers and open-source projects",
+      "limits": { ... }
+    },
+    "pro": {
+      "name": "Pro",
+      "price": "$99/mo",
+      "price_monthly": 99,
+      "description": "For teams building production AI agent systems",
+      "limits": { ... }
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "price": "Custom",
+      "price_monthly": null,
+      "description": "For organizations with advanced security and compliance needs",
+      "limits": { ... }
+    }
+  }
+}`}</Code>
+
+      <H2>Get Billing Stats</H2>
+      <P>Returns an overview of API key statistics including total keys, active keys, and distribution by tier.</P>
+      <Code>{`GET /console/billing/stats
+
+# Response:
+{
+  "total_keys": 42,
+  "active_keys": 38,
+  "by_tier": {
+    "free": 20,
+    "pro": 15,
+    "enterprise": 3
+  }
+}`}</Code>
+
+      <H2>Authentication</H2>
+      <P>All billing endpoints require a valid API key passed via the <code>X-API-Key</code> header. Keys are validated using SHA-256 hash comparison and checked for revocation, expiration, and trial status. Expired trial keys are automatically downgraded to the free tier unless an active Stripe subscription exists.</P>
+
+      <H2>Rate Limiting</H2>
+      <P>Usage is enforced at two levels: per-minute sliding window and per-day counters. Limits vary by tier:</P>
+      <Table headers={["Tier", "Requests/Day", "Requests/Min", "Max DIDs", "Max Skills"]} rows={[
+        ["Community (Free)", "1,000", "60", "100", "10"],
+        ["Pro ($99/mo)", "50,000", "500", "10,000", "500"],
+        ["Enterprise (Custom)", "Unlimited", "5,000", "Unlimited", "Unlimited"],
+      ]} />
+    </>
+  ),
+  "changelog": (
+    <>
+      <H1>Changelog</H1>
+      <P>Release history for the Trust Hub platform.</P>
+
+      <H2>v1.0.0 — March 2026</H2>
+      <P>Initial public launch of the Trust Hub platform: a universal post-quantum trust infrastructure for humans and AI agents.</P>
+
+      <H3>Products Shipped</H3>
+      <ul>
+        <li><strong>Trust Hub Identity</strong> — PQC-native decentralized identity (ML-DSA / ML-KEM DIDs)</li>
+        <li><strong>Trust Hub Gateway</strong> — FastAPI sidecar for identity-aware API routing</li>
+        <li><strong>Trust Hub Ledger</strong> — Append-only trust ledger with Merkle proofs</li>
+        <li><strong>Trust Hub SDK</strong> — Python SDK with LangChain and Claude Agent SDK integrations</li>
+        <li><strong>Trust Hub Console</strong> — Management API for organizations, policies, and audit</li>
+        <li><strong>Agent Detection &amp; Response (ADR)</strong> — Behavioral anomaly detection for AI agents</li>
+        <li><strong>AARTS Protocol</strong> — Runtime safety policy engine (Authentication, Authorization, Risk, Trust, Safety)</li>
+        <li><strong>Skill IDs</strong> — Capability-scoped identity tokens for agent tool access</li>
+        <li><strong>Beacon</strong> — Threat intelligence publication and subscription network</li>
+        <li><strong>RWA Governance</strong> — Tokenized real-world asset compliance with multi-jurisdiction support</li>
+        <li><strong>Federation</strong> — Cross-organization trust resolution and credential exchange</li>
+        <li><strong>Billing &amp; Usage</strong> — API key management, tiered subscriptions, and usage metering</li>
+      </ul>
+
+      <H3>Key Highlights</H3>
+      <ul>
+        <li>854+ tests across the full SDK and gateway</li>
+        <li>Post-quantum cryptography by default (NIST ML-DSA-65 and ML-KEM-768)</li>
+        <li>W3C Verifiable Credentials with PQC proof suites</li>
+        <li>Composite trust scoring across identity, behavior, credential, and network dimensions</li>
+        <li>Full CLI toolchain (<code>trusthub</code>) for identity, signing, audit, ledger, credentials, federation, and console operations</li>
+        <li>Three-tier pricing: Community (free), Pro ($99/mo), Enterprise (custom)</li>
+        <li>14-day free trial with full Pro access</li>
+      </ul>
     </>
   ),
 };

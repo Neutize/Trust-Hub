@@ -70,6 +70,7 @@ export const docSections: DocSection[] = [
       { slug: "aarts-endpoints", title: "AARTS Endpoints", section: "console-api" },
       { slug: "beacon-endpoints", title: "Beacon Endpoints", section: "console-api" },
       { slug: "rwa-endpoints", title: "RWA Endpoints", section: "console-api" },
+      { slug: "billing-endpoints", title: "Billing Endpoints", section: "console-api" },
     ],
   },
   {
@@ -103,6 +104,12 @@ export const docSections: DocSection[] = [
       { slug: "architecture-overview", title: "Overview", section: "architecture" },
       { slug: "security-model", title: "Security Model", section: "architecture" },
       { slug: "data-model", title: "Data Model", section: "architecture" },
+    ],
+  },
+  {
+    title: "Changelog",
+    pages: [
+      { slug: "changelog", title: "Changelog", section: "changelog" },
     ],
   },
 ];

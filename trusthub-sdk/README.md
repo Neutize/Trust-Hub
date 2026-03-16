@@ -3,7 +3,7 @@
 Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based decentralized identity (DIDs), secure agent-to-agent communication, tamper-proof audit logging, a trust ledger with Merkle proofs, W3C Verifiable Credentials, cross-organization federation, behavioral threat detection, runtime safety enforcement, threat intelligence sharing, content-addressable tool fingerprinting, and cross-border RWA tokenization governance.
 
 [![PyPI](https://img.shields.io/pypi/v/trusthub-sdk)](https://pypi.org/project/trusthub-sdk/)
-[![Tests](https://img.shields.io/badge/tests-817%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-854%20passed-brightgreen)]()
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)]()
 
 ## Products
@@ -324,7 +324,7 @@ trusthub/
 
 ## Tests
 
-817 tests passing across all modules.
+854 tests passing across all modules.
 
 ```bash
 pytest                           # run all tests

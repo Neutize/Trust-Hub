@@ -20,7 +20,7 @@ export function Hero() {
         >
           <div className="inline-flex items-center gap-2 bg-muted border border-border rounded-full px-4 py-1.5 mb-8">
             <span className="w-2 h-2 rounded-full bg-trust-high animate-pulse" />
-            <span className="text-sm text-muted-foreground">Post-Quantum Secure</span>
+            <span className="text-sm text-muted-foreground">Now Live — Post-Quantum Secure</span>
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold leading-tight mb-6">
@@ -35,7 +35,7 @@ export function Hero() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="#cta"
+              href="https://docs.universaltrusthub.com"
               className="bg-primary text-primary-foreground px-8 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors text-lg"
             >
               Get Started
@@ -55,7 +55,7 @@ export function Hero() {
           transition={{ delay: 1, duration: 1 }}
           className="mt-16 text-sm text-muted-foreground"
         >
-          <p>Trusted by forward-thinking teams building the agent-powered future</p>
+          <p className="font-medium">12 products · 854+ tests · 60 docs pages · Apache 2.0</p>
           <div className="flex items-center justify-center gap-8 mt-4 opacity-50">
             <span className="font-mono">ML-DSA-65</span>
             <span>|</span>
