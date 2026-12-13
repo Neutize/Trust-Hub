@@ -4,4 +4,4 @@ export const CONSOLE_URL =
   process.env.NEXT_PUBLIC_CONSOLE_URL || "https://console.universaltrusthub.com";
 export const SITE_NAME = "Universal Trust Hub";
 export const SITE_SUMMARY =
-  "Universal Trust Hub gives each AI agent a verifiable identity, checks its actions against your policy, and keeps a tamper-evident record of what it did.";
+  "Universal Trust Hub gives each AI agent a verifiable identity, hides the sensitive details it finds before a prompt reaches the model, checks actions against your policy, and keeps a tamper-evident record.";

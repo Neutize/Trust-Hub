@@ -9,6 +9,7 @@ import {
   useUnquarantineIdentity,
   useResolveIncident,
   useAdrStats,
+  useMonitoredIdentities,
 } from "@/lib/hooks/use-adr";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { formatDid, formatDate } from "@/lib/utils/format";
+import { formatDid, formatDate, formatScore } from "@/lib/utils/format";
 
 const severityVariant = (severity: string) => {
   switch (severity) {
@@ -29,14 +30,15 @@ const severityVariant = (severity: string) => {
   }
 };
 
+const label = (code: string) => code.replaceAll("_", " ");
+
 export default function ADRPage() {
   const [identityFilter, setIdentityFilter] = useState("");
   const [quarantineDid, setQuarantineDid] = useState("");
   const [quarantineReason, setQuarantineReason] = useState("");
-  const [resolveNotes, setResolveNotes] = useState("");
-  const [resolveUnquarantine, setResolveUnquarantine] = useState(false);
 
   const stats = useAdrStats();
+  const identities = useMonitoredIdentities();
   const alerts = useAlerts({ identity_did: identityFilter || undefined, limit: 50 });
   const quarantined = useQuarantined();
   const incidents = useIncidents({ limit: 50 });
@@ -54,8 +56,8 @@ export default function ADRPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Anomaly Detection & Response</h1>
-        <p className="text-muted-foreground mt-1">Monitor identity behavior and respond to threats</p>
+        <h1 className="text-3xl font-bold">Agent Detection & Response</h1>
+        <p className="text-muted-foreground mt-1">Runtime checks and reported events are scored here. Quarantine stops an agent's checks at once.</p>
       </div>
 
       {/* Stats */}
@@ -63,8 +65,8 @@ export default function ADRPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="pt-4">
-              <p className="text-sm text-muted-foreground">Open Alerts</p>
-              <p className="text-2xl font-bold">{stats.data.open_alerts}</p>
+              <p className="text-sm text-muted-foreground">Alerts</p>
+              <p className="text-2xl font-bold">{stats.data.total_alerts}</p>
             </CardContent>
           </Card>
           <Card>
@@ -76,7 +78,7 @@ export default function ADRPage() {
           <Card>
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">Quarantined</p>
-              <p className="text-2xl font-bold">{stats.data.quarantined_count}</p>
+              <p className="text-2xl font-bold">{stats.data.quarantined_identities}</p>
             </CardContent>
           </Card>
           <Card>
@@ -98,10 +100,62 @@ export default function ADRPage() {
         />
       </div>
 
+      {/* Monitored identities */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Monitored Identities ({identities.data?.total ?? 0})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {identities.isLoading ? (
+            <TableSkeleton cols={5} />
+          ) : identities.error ? (
+            <p className="text-destructive text-sm">Failed to load identities: {identities.error.message}</p>
+          ) : !identities.data?.profiles?.length ? (
+            <EmptyState
+              title="No activity yet"
+              description="Send agent actions to POST /console/aarts/check or /console/adr/events with your API key."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Identity</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Type</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Events, 30 days</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Unusual behavior</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Last activity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {identities.data.profiles.map((p) => (
+                    <tr key={p.identity_did} className="border-b border-border hover:bg-muted/50">
+                      <td className="py-3 px-2 font-mono text-xs">{formatDid(p.identity_did, 24)}</td>
+                      <td className="py-3 px-2">{p.entity_type}</td>
+                      <td className="py-3 px-2">{p.total_events}</td>
+                      <td className="py-3 px-2">
+                        {p.quarantined ? (
+                          <Badge variant="destructive">quarantined</Badge>
+                        ) : p.baseline_ready ? (
+                          formatScore(p.anomaly_score)
+                        ) : (
+                          <span className="text-muted-foreground">Still learning</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(p.last_activity)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Alerts */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Active Alerts ({alerts.data?.total ?? 0})</CardTitle>
+          <CardTitle className="text-lg">Alerts ({alerts.data?.total ?? 0})</CardTitle>
         </CardHeader>
         <CardContent>
           {alerts.isLoading ? (
@@ -119,7 +173,6 @@ export default function ADRPage() {
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Type</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Identity</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Description</th>
-                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Status</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Time</th>
                   </tr>
                 </thead>
@@ -129,11 +182,10 @@ export default function ADRPage() {
                       <td className="py-3 px-2">
                         <Badge variant={severityVariant(alert.severity)}>{alert.severity}</Badge>
                       </td>
-                      <td className="py-3 px-2"><Badge variant="outline">{alert.alert_type}</Badge></td>
+                      <td className="py-3 px-2"><Badge variant="outline">{label(alert.threat_type)}</Badge></td>
                       <td className="py-3 px-2 font-mono text-xs">{formatDid(alert.identity_did, 24)}</td>
                       <td className="py-3 px-2 text-xs max-w-xs truncate">{alert.description}</td>
-                      <td className="py-3 px-2"><Badge variant="secondary">{alert.status}</Badge></td>
-                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(alert.triggered_at)}</td>
+                      <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(alert.timestamp)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -173,21 +225,17 @@ export default function ADRPage() {
                   {incidents.data.incidents.map((incident) => (
                     <tr key={incident.incident_id} className="border-b border-border hover:bg-muted/50">
                       <td className="py-3 px-2 font-mono text-xs">{incident.incident_id.slice(0, 12)}</td>
-                      <td className="py-3 px-2 font-mono text-xs">{formatDid(incident.identity_did, 24)}</td>
-                      <td className="py-3 px-2"><Badge variant="outline">{incident.action}</Badge></td>
-                      <td className="py-3 px-2"><Badge variant={incident.status === "resolved" ? "secondary" : "warning"}>{incident.status}</Badge></td>
-                      <td className="py-3 px-2 text-xs max-w-xs truncate">{incident.reason}</td>
+                      <td className="py-3 px-2 font-mono text-xs">{formatDid(incident.alert.identity_did, 24)}</td>
+                      <td className="py-3 px-2"><Badge variant="outline">{label(incident.action_taken)}</Badge></td>
+                      <td className="py-3 px-2"><Badge variant={incident.resolved ? "secondary" : "warning"}>{incident.resolved ? "resolved" : "open"}</Badge></td>
+                      <td className="py-3 px-2 text-xs max-w-xs truncate">{incident.alert.description}</td>
                       <td className="py-3 px-2 text-xs text-muted-foreground">{formatDate(incident.created_at)}</td>
                       <td className="py-3 px-2">
-                        {incident.status !== "resolved" && (
+                        {!incident.resolved && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => resolve.mutate({
-                              incidentId: incident.incident_id,
-                              notes: resolveNotes,
-                              unquarantine: resolveUnquarantine,
-                            })}
+                            onClick={() => resolve.mutate({ incidentId: incident.incident_id })}
                             disabled={resolve.isPending}
                           >
                             Resolve

@@ -6,12 +6,16 @@ export const steps = [
     text: "Each agent gets its own ID and signing key. Other systems can check the signature instead of trusting a shared API key.",
   },
   {
+    title: "Hide private details",
+    text: "Trust Vault swaps the names, numbers and keys it finds for random codes before the prompt leaves your systems. People who are allowed to see them get the real values back.",
+  },
+  {
     title: "Check the action",
     text: "Your policy says which agent may do what, and to which resource. If the check cannot run, the action is refused.",
   },
   {
     title: "Stop a suspect agent",
-    text: "Quarantine an agent in the console and its runtime checks are refused. With the Python SDK you can also score unusual behavior.",
+    text: "Trust Hub learns each agent's normal behavior and raises an alert when it changes. An agent reported for leaking data is quarantined, and its checks are refused until a person releases it.",
   },
   {
     title: "Keep the record",
@@ -21,16 +25,16 @@ export const steps = [
 
 export const news = [
   {
-    title: "Your own account",
-    text: "Create an organization in the console and sign in with its key. Each organization's data is stored separately.",
+    title: "Trust Vault, first release",
+    text: "Hides sensitive values from the model and restores them only inside your systems, for the people and uses your policy allows. In the Python SDK, on request.",
   },
   {
-    title: "A 14-day Pro trial",
-    text: "Start Pro from the billing page, then change your card or cancel there yourself.",
+    title: "Threat detection in the console",
+    text: "Runtime checks now feed the detector. Send it events from your own filters too, and see alerts, incidents and quarantined agents in one place.",
   },
   {
-    title: "Accounts that last",
-    text: "Organizations, keys and plans are now kept on lasting storage, and each plan's limits are applied automatically.",
+    title: "New cryptography",
+    text: "Post-quantum signatures and key exchange now run in OpenSSL, in place of two educational Python libraries.",
   },
 ];
 
@@ -47,6 +51,7 @@ export const groups: { title: string; products: { name: string; text: string; do
     title: "Control",
     products: [
       { name: "Policy Engine", text: "Role-based rules with pattern matching and dry-run testing.", doc: "policy-engine" },
+      { name: "Trust Vault", text: "Swaps sensitive values for random codes before a prompt reaches a model.", doc: "trust-vault" },
       { name: "AARTS", text: "Runtime checks on agent actions. A check that cannot run means no.", doc: "aarts" },
       { name: "Gateway", text: "Puts identity, policy, rate limits and audit in front of your services.", doc: "gateway-deployment" },
     ],
@@ -54,7 +59,7 @@ export const groups: { title: string; products: { name: string; text: string; do
   {
     title: "Detection",
     products: [
-      { name: "ADR", text: "Agent quarantine in the console, and behavior scoring in the Python SDK.", doc: "adr" },
+      { name: "ADR", text: "Learns normal behavior, raises alerts and quarantines agents.", doc: "adr" },
       { name: "Skill ID", text: "Fingerprints that help detect look-alike or altered tools.", doc: "skill-ids" },
       { name: "Beacon", text: "Signed threat alerts that other organizations can check.", doc: "beacon" },
     ],
@@ -87,7 +92,19 @@ export const audiences = [
 export const faqs = [
   {
     q: "What is Universal Trust Hub?",
-    a: "Universal Trust Hub is software for identifying, controlling and auditing AI agents. It gives each agent a verifiable ID, checks actions against your policy, and keeps a tamper-evident record. It includes a web console, a gateway and a Python SDK.",
+    a: "Universal Trust Hub is software for identifying, controlling and auditing AI agents. It gives each agent a verifiable ID, hides the sensitive details it finds from the model, checks actions against your policy, and keeps a tamper-evident record. It includes a web console, a gateway and a Python SDK.",
+  },
+  {
+    q: "Can it stop a rogue AI agent?",
+    a: "It can stop an agent from taking an action your policy forbids, as long as your software asks Trust Hub before each action. It cannot control an agent that reaches a system some other way, and it does not change what a model wants to do. Give agents the least access they need as well.",
+  },
+  {
+    q: "Can an AI model work on sensitive data without seeing it?",
+    a: "Often, yes. Trust Vault replaces the sensitive values it finds with codes such as [PERSON_7F3A9C]. The model writes its answer with the codes, and the real values are put back inside your systems. It does not find every value, so test it on your own documents first.",
+  },
+  {
+    q: "Can it keep SSNs, card numbers and bank details away from an AI model?",
+    a: "Yes, for the values it finds. In our test on 100 documents it had never seen, it hid 497 of 503 sensitive values. That included every Social Security number, card number, bank account number, passport or ID number and legal case number. Customer and vendor names were on a list we loaded first, which is also what we recommend to you. Without a list, a small AI model on the same computer found all 140 people and 55 of 59 companies. All documents were invented, and the test was our own.",
   },
   {
     q: "Why does an AI agent need its own identity?",
@@ -103,7 +120,7 @@ export const faqs = [
   },
   {
     q: "Is it FIPS validated, FedRAMP authorized or SOC 2 audited?",
-    a: "No, not today. Trust Hub uses ML-DSA and ML-KEM, the algorithms NIST standardized in FIPS 204 and FIPS 203, but the current open-source implementations are described by their authors as educational and are not FIPS 140-3 validated. Do not rely on them yet to protect sensitive production data.",
+    a: "No, not today. Trust Hub uses ML-DSA and ML-KEM, the algorithms NIST standardized in FIPS 204 and FIPS 203, through OpenSSL. The build we use is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.",
   },
   {
     q: "How much does it cost?",

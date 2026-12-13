@@ -9,7 +9,7 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variabl
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `AI agent identity, policy and audit trail | ${SITE_NAME}`,
+    default: `AI agent security: identity, data protection and audit | ${SITE_NAME}`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_SUMMARY,

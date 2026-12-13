@@ -17,11 +17,10 @@ export function useAlerts(params?: { identity_did?: string; limit?: number }) {
   });
 }
 
-export function useProfile(identityDid: string) {
+export function useMonitoredIdentities() {
   return useQuery({
-    queryKey: ["adr", "profile", identityDid],
-    queryFn: () => adrApi.getProfile(identityDid),
-    enabled: !!identityDid,
+    queryKey: ["adr", "profiles"],
+    queryFn: () => adrApi.listIdentities(),
   });
 }
 

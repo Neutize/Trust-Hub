@@ -1,43 +1,35 @@
+// These mirror the gateway's answers under /console/adr.
+
+export type Severity = "low" | "medium" | "high" | "critical";
+
 export interface AdrStats {
-  total_alerts: number;
-  open_alerts: number;
-  total_incidents: number;
-  unresolved_incidents: number;
-  quarantined_count: number;
-  monitored_identities: number;
-}
-
-export interface BehaviorEvent {
-  event_id: string;
-  identity_did: string;
-  event_type: string;
-  action: string;
-  resource: string;
-  risk_score: number;
-  metadata: Record<string, unknown>;
-  timestamp: string;
-}
-
-export interface BehaviorProfile {
-  identity_did: string;
-  anomaly_score: number;
-  baseline_deviation: number;
   total_events: number;
-  risk_level: "low" | "medium" | "high" | "critical";
-  status: "normal" | "monitoring" | "quarantined";
+  total_alerts: number;
+  quarantined_identities: number;
+  monitored_identities: number;
+  unresolved_incidents: number;
+}
+
+export interface MonitoredIdentity {
+  identity_did: string;
+  entity_type: string;
+  total_events: number;
   last_activity: string;
-  created_at: string;
+  anomaly_score: number;
+  baseline_ready: boolean;
+  quarantined: boolean;
 }
 
 export interface ThreatAlert {
   alert_id: string;
   identity_did: string;
-  severity: "low" | "medium" | "high" | "critical";
-  alert_type: string;
+  entity_type: string;
+  threat_type: string;
+  severity: Severity;
+  confidence: number;
   description: string;
-  status: "open" | "investigating" | "resolved" | "dismissed";
-  triggered_at: string;
-  resolved_at?: string;
+  recommended_action: string;
+  timestamp: string;
 }
 
 export interface QuarantinedIdentity {
@@ -48,12 +40,10 @@ export interface QuarantinedIdentity {
 
 export interface Incident {
   incident_id: string;
-  identity_did: string;
-  alert_id?: string;
-  action: string;
-  status: "open" | "resolved";
-  reason: string;
-  notes?: string;
+  alert: ThreatAlert;
+  action_taken: string;
+  resolved: boolean;
+  resolved_at: string | null;
+  resolution_notes: string;
   created_at: string;
-  resolved_at?: string;
 }

@@ -134,7 +134,7 @@ export const guides: Guide[] = [
         heading: "An approved algorithm is not a validated product",
         paragraphs: [
           "FIPS 203 and FIPS 204 describe algorithms. FIPS 140-3 is a separate program in which a laboratory tests a specific cryptographic module. Software can use ML-DSA and still not be validated, so ask a vendor for the module's certificate number.",
-          "Trust Hub uses ML-DSA and ML-KEM through open-source implementations that are not FIPS 140-3 validated. Their authors describe them as educational, so they should not protect sensitive production data yet.",
+          "Trust Hub uses ML-DSA and ML-KEM through OpenSSL. The build we use is not a FIPS 140-3 validated module.",
         ],
       },
       {
@@ -151,6 +151,101 @@ export const guides: Guide[] = [
       { label: "NIST FIPS 204: Module-Lattice-Based Digital Signature Standard", url: "https://csrc.nist.gov/pubs/fips/204/final" },
       { label: "NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard", url: "https://csrc.nist.gov/pubs/fips/203/final" },
       { label: "NIST: Cryptographic Module Validation Program", url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program" },
+    ],
+  },
+  {
+    slug: "stop-a-rogue-ai-agent",
+    title: "How to stop a rogue AI agent",
+    description:
+      "Most agents that cause harm are not under attack. See how agents go wrong, which controls help, and what to do first when one misbehaves.",
+    answer:
+      "To stop a rogue AI agent, put a check between the agent and every system it can change, give it only the access its task needs, and keep a way to shut it off that does not depend on the agent.",
+    updated: UPDATED,
+    sections: [
+      {
+        heading: "Most harm has no attacker",
+        paragraphs: [
+          "A study of AI agent incidents published in November 2026 looked at 72 that caused real harm. In 62 of them nobody was attacking. The agent did what its task asked, but missed an ordinary hazard, such as a database shared with the live site.",
+          "The hosting company Railway described one case from April 2026, in which an agent found a long-lived access token on disk and used it to delete a customer's database storage. The token allowed more than the job needed.",
+        ],
+      },
+      {
+        heading: "Put the limit outside the model",
+        paragraphs: [
+          "An instruction such as \"never delete production data\" is a request. A model can misread it, or be talked out of it by text in an e-mail or a web page. A check that runs outside the model gives the same answer however the model was persuaded.",
+        ],
+        list: [
+          "Give each agent its own ID and only the access its task needs.",
+          "Check every tool call against a policy before it runs. If the check fails to answer, refuse.",
+          "Ask a person to approve anything that cannot be undone, such as a deletion, a payment or a message to someone outside.",
+          "Keep backups where the agent's credentials cannot reach them.",
+        ],
+      },
+      {
+        heading: "When an agent misbehaves",
+        list: [
+          "Refuse its actions first, then investigate. A quarantine should not need the agent to cooperate.",
+          "Revoke its credentials in the systems it could reach directly.",
+          "Read the record: what it asked for, what was allowed and what was refused.",
+          "Change the policy or the access before you release it.",
+        ],
+      },
+      {
+        heading: "What Trust Hub does, and what it cannot",
+        paragraphs: [
+          "Trust Hub checks each action against your policy, watches for unusual behavior, and refuses the checks of a quarantined agent. It works only where your software asks it before acting. An agent holding a database password it can use directly is outside its reach.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "ROGUE-AI: a study of AI agent incidents, arXiv 2611.26553", url: "https://arxiv.org/html/2611.26553v1" },
+      { label: "Railway: Your AI wants to nuke your database", url: "https://blog.railway.com/p/your-ai-wants-to-nuke-your-database" },
+      { label: "OWASP Top 10 for Agentic Applications", url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" },
+    ],
+  },
+  {
+    slug: "keep-sensitive-data-out-of-ai-prompts",
+    title: "How to keep sensitive data out of AI prompts",
+    description:
+      "Replace names, numbers and keys with random codes before a prompt leaves your systems, then put them back. Learn how it works and where it fails.",
+    answer:
+      "Replace each sensitive value with a random code before the prompt leaves your systems, let the model work with the codes, and put the real values back in the answer afterwards. This is called tokenization.",
+    updated: UPDATED,
+    sections: [
+      {
+        heading: "How it works",
+        list: [
+          "Find the sensitive values in the prompt, and in every document or tool result the model will read.",
+          "Swap each one for a code that says what it is, such as [PERSON_7F3A9C]. The same person gets the same code, so the text still makes sense.",
+          "Send the version with codes to the model.",
+          "Put the real values back inside your own systems, for people allowed to see them.",
+        ],
+      },
+      {
+        heading: "Finding the values is the hard part",
+        paragraphs: [
+          "Card numbers and e-mail addresses have a shape that software can recognize. Names in a sentence do not. Combine several methods: patterns, the customer and employee names you already hold, the fields you know are sensitive, and a language model running on your own computers.",
+          "Measure the result on your own documents, and count what was missed as well as what was found.",
+        ],
+      },
+      {
+        heading: "Random codes, not look-alikes",
+        paragraphs: [
+          "Some tools swap a card number for another that looks real. That can be mistaken for true data, and it gives away the shape of the original. A plain random code cannot be confused with the real thing.",
+        ],
+      },
+      {
+        heading: "What it does not protect",
+        list: [
+          "Values that were not found.",
+          "What the rest of the text gives away, such as a job title only one person holds.",
+          "Actions. An agent that cannot read a name can still delete the record it belongs to.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "NIST SP 800-188: De-Identifying Government Datasets", url: "https://csrc.nist.gov/pubs/sp/800/188/final" },
+      { label: "OWASP Top 10 for LLM Applications: Sensitive Information Disclosure", url: "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/" },
     ],
   },
 ];

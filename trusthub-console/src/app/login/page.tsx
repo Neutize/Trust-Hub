@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_URL } from "@/lib/contact";
 
 async function send(path: string, body: unknown) {
   const res = await fetch(path, {
@@ -143,7 +143,7 @@ export default function LoginPage() {
             </form>
           )}
           <p className="text-xs text-muted-foreground">
-            Need help? <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            Need help? <a className="underline" href={`${CONTACT_URL}?about=problem`}>{CONTACT_EMAIL}</a>
           </p>
         </CardContent>
       </Card>

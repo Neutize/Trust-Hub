@@ -1,6 +1,7 @@
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { guides } from "@/lib/guides";
 import { faqs, groups } from "@/lib/home";
+import { agentTests } from "@/lib/results";
 import { CONSOLE_URL, DOCS_URL, SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -14,6 +15,8 @@ export function GET() {
     groups.flatMap((g) => g.products).map((p) => `- [${p.name}](${DOCS_URL}/docs/${p.doc}): ${p.text}`).join("\n"),
     "## Questions",
     faqs.map((f) => `### ${f.q}\n${f.a}`).join("\n\n"),
+    "## Test results",
+    agentTests.map((t) => `- ${t.what}: ${t.without} without Trust Hub, ${t.withHub} with it`).join("\n") + `\n\nOur own small-scale test, not an independent audit. [Method, misses and limits](${SITE_URL}/tests)`,
     "## Guides",
     guides.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.answer}`).join("\n"),
     "## Links",

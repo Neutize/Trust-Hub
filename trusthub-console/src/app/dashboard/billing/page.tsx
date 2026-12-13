@@ -16,7 +16,7 @@ import {
   useSubscription,
   useUsage,
 } from "@/lib/hooks/use-billing";
-import { CONTACT_EMAIL, SALES_MAILTO } from "@/lib/contact";
+import { CONTACT_EMAIL, SALES_URL } from "@/lib/contact";
 
 const PAID_STATUSES = ["active", "trialing", "past_due"];
 
@@ -290,7 +290,7 @@ export default function BillingPage() {
                     </Button>
                   )}
                   {name === "enterprise" && (
-                    <a className="block text-center text-sm font-medium underline" href={SALES_MAILTO}>
+                    <a className="block text-center text-sm font-medium underline" href={SALES_URL}>
                       Contact sales
                     </a>
                   )}

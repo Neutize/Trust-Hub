@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, SALES_MAILTO, SDK_MAILTO, SUPPORT_MAILTO } from "@/lib/contact";
+import { CONTACT_EMAIL, contactUrl } from "@/lib/contact";
 import { guides } from "@/lib/guides";
 import { CONSOLE_URL, DOCS_URL, SITE_NAME, SITE_SUMMARY } from "@/lib/site";
 
@@ -8,6 +8,8 @@ const columns = [
     links: [
       ["Console", CONSOLE_URL],
       ["Pricing", "/#pricing"],
+      ["Try it", "/try"],
+      ["Test results", "/tests"],
       ["Security model", `${DOCS_URL}/docs/security-model`],
       ["Architecture", `${DOCS_URL}/docs/architecture-overview`],
       ["Changelog", `${DOCS_URL}/docs/changelog`],
@@ -24,10 +26,10 @@ const columns = [
   {
     title: "Contact",
     links: [
-      ["Talk to us", SALES_MAILTO],
-      ["Request the SDK", SDK_MAILTO],
-      ["Report an issue", SUPPORT_MAILTO],
-      [CONTACT_EMAIL, SUPPORT_MAILTO],
+      ["Talk to us", contactUrl("plan")],
+      ["Request the SDK", contactUrl("sdk")],
+      ["Report an issue", contactUrl("problem")],
+      [CONTACT_EMAIL, contactUrl("other")],
     ],
   },
 ];

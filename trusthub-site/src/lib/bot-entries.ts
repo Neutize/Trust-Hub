@@ -1,0 +1,65 @@
+import type { Entry } from "./bot";
+import { CONTACT_EMAIL, contactUrl } from "./contact";
+import { guides } from "./guides";
+import { faqs, groups } from "./home";
+import { agentTests } from "./results";
+import { CONSOLE_URL, DOCS_URL } from "./site";
+
+/** Other ways people ask a listed question, by the start of the question. */
+const ALSO: Record<string, string> = {
+  "What is Universal": "explain overview product company purpose",
+  "Can it stop a rogue": "misbehave dangerous delete database out of control block prevent harm",
+  "Can an AI model work on": "private personal pii redact mask hide anonymize chatgpt leak without seeing",
+  "Why does an AI agent need": "shared api key separate id",
+  "Can we run it": "self-hosted self host on-premise on-prem private cloud docker container deploy install servers",
+  "Is it FIPS": "certified certification compliance compliant hipaa cjis govramp stateramp soc2 audit approved quantum-safe",
+  "How much": "price pricing cost plan subscription free pro enterprise trial pay",
+  "Which agent": "langchain claude autogen crewai openai integration support framework",
+};
+
+const product: Record<string, string> = {
+  "Trust Vault": "tokenize tokenization token code placeholder vault",
+  ADR: "threat detection detect attack quarantine anomaly alert behavior",
+  AARTS: "runtime check block action",
+  Ledger: "log record history merkle",
+};
+
+/** Everything Trust Bot can say. All of it is already on this site. */
+export const entries: Entry[] = [
+  ...faqs.map((f) => ({
+    title: f.q, also: Object.entries(ALSO).find(([start]) => f.q.startsWith(start))?.[1],
+    answer: f.a, link: { label: "Common questions", url: "/#faq" },
+  })),
+  ...groups.flatMap((g) => g.products).map((p) => ({
+    title: p.name, also: product[p.name], answer: `${p.name}: ${p.text}`,
+    link: { label: `${p.name} in the docs`, url: `${DOCS_URL}/docs/${p.doc}` },
+  })),
+  ...guides.map((g) => ({
+    title: g.title, also: `${g.slug.replace(/-/g, " ")} ${g.slug === "post-quantum-signatures" ? "ml-dsa ml-kem quantum" : ""}`, answer: g.answer, link: { label: "Read the guide", url: `/guides/${g.slug}` },
+  })),
+  {
+    title: "Test results and evidence", also: "proof prove benchmark accuracy accurate tested measured result show miss fail limits",
+    answer: `${agentTests.map((t) => `${t.what}: ${t.without} without Trust Hub, ${t.withHub} with it.`).join(" ")} These are our own small tests, not an independent audit.`,
+    link: { label: "All results, with the misses", url: "/tests" },
+  },
+  {
+    title: "Break it, challenge, test kit", also: "hack attack bounty researcher contribute contributor open source github red team vulnerability report",
+    answer: "We invite researchers, AI labs and security companies to attack Trust Hub on their own machines and publish what they find. There is no bounty. Please do not test against this website or our customers.",
+    link: { label: "The challenge", url: "/#challenge" },
+  },
+  {
+    title: "Python SDK", also: "pip install pypi download library package developer code license apache command line",
+    answer: "The Python SDK and command line are licensed under Apache 2.0 and available on request.",
+    link: { label: "Request the SDK", url: contactUrl("sdk") },
+  },
+  {
+    title: "Contact a person", also: "talk human sales support help email phone call demo meeting buy quote purchase order procurement",
+    answer: `Write to ${CONTACT_EMAIL} and a person will answer.`,
+    link: { label: "Contact us", url: contactUrl("plan") },
+  },
+  {
+    title: "Start, sign up, create an account", also: "begin signup register login console organization getting started",
+    answer: "Create an organization in the console. Community is free and needs no card.",
+    link: { label: "Open the console", url: CONSOLE_URL },
+  },
+];

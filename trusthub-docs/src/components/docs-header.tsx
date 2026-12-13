@@ -14,7 +14,7 @@ export function DocsHeader() {
       <div className="flex items-center gap-4 text-sm">
         <a href="https://console.universaltrusthub.com" className="text-muted-foreground hover:text-foreground">Console</a>
         <a href="https://www.universaltrusthub.com" className="text-muted-foreground hover:text-foreground">Website</a>
-        <a href="mailto:smaan@ignite9.io?subject=Trust%20Hub%20support" className="text-muted-foreground hover:text-foreground">Contact</a>
+        <a href="https://www.universaltrusthub.com/contact?about=problem" className="text-muted-foreground hover:text-foreground">Contact</a>
       </div>
     </header>
   );

@@ -18,7 +18,7 @@ export const content: Record<string, React.ReactNode> = {
   installation: (
     <>
       <H1>Installation</H1>
-      <P>The SDK is licensed under Apache 2.0 and available on request. It is not on PyPI yet, so do not install a package of that name from there. Email <a href="mailto:smaan@ignite9.io?subject=Trust%20Hub%20SDK%20access">smaan@ignite9.io</a> for the source, then install it from that folder:</P>
+      <P>The SDK is licensed under Apache 2.0 and available on request. It is not on PyPI yet, so do not install a package of that name from there. <a href="https://www.universaltrusthub.com/contact?about=sdk">Ask us</a> for the source, then install it from that folder:</P>
       <Code>{`pip install ./trusthub-sdk`}</Code>
       <H2>Optional Dependencies</H2>
       <P>Install with framework integrations:</P>
@@ -36,10 +36,9 @@ pip install "./trusthub-sdk[dev]"`}</Code>
       <H2>Requirements</H2>
       <ul>
         <li>Python 3.10 or later</li>
-        <li>dilithium-py &gt;= 1.4.0 (ML-DSA signing)</li>
-        <li>kyber-py &gt;= 1.2.0 (ML-KEM key exchange)</li>
+        <li>cryptography &gt;= 51.0 (ML-DSA, ML-KEM, AES-256-GCM and HKDF, from OpenSSL)</li>
         <li>pydantic &gt;= 2.0 (data models)</li>
-        <li>cryptography &gt;= 43.0 (AES-256-GCM, HKDF)</li>
+        <li>dilithium-py and kyber-py (only for ML-KEM-512 and keys created before December 2026)</li>
       </ul>
       <H2>Verify Installation</H2>
       <Code>{`trusthub version
@@ -154,7 +153,8 @@ print(doc.trust_hub.entity_type)  # "agent"`}</Code>
     <>
       <H1>Post-Quantum Cryptography</H1>
       <P>Trust Hub uses the post-quantum algorithms NIST standardized, which are designed to resist attacks from both classical and quantum computers.</P>
-      <P><strong>Current status:</strong> the SDK uses <code>dilithium-py</code> and <code>kyber-py</code>. Their authors describe them as educational and not protected against side-channel attacks, and they are not FIPS 140-3 validated. Use them for development and evaluation, not to protect sensitive production data.</P>
+      <P><strong>Current status:</strong> ML-DSA and ML-KEM-768 and 1024 run in OpenSSL, through the <code>cryptography</code> package. This replaced two pure-Python libraries in December 2026; keys and signatures made before then keep working. The build we ship is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.</P>
+      <P>Two cases still use the older pure-Python libraries, which their authors describe as educational: ML-KEM-512, which no default setting selects, and signing with a secret key created before December 2026. Create a new identity to leave the second case behind.</P>
       <H2>Signing: ML-DSA (Dilithium)</H2>
       <P>All identity and credential signatures use ML-DSA (FIPS 204), the NIST-standardized lattice-based digital signature scheme.</P>
       <Table headers={["Parameter Set", "NIST Level", "Signature Size", "Public Key Size"]} rows={[
@@ -372,29 +372,33 @@ print(f"Chain integrity: {is_valid}")`}</Code>
   adr: (
     <>
       <H1>Agent Detection &amp; Response (ADR)</H1>
-      <P>ADR provides runtime behavioral monitoring and automated threat response for <strong>both human and AI agent identities</strong>. It detects anomalous behavior, direct attacks, and fraud patterns.</P>
-      <H2>How It Works</H2>
-      <P>Every API call, data access, credential use, and tool invocation is recorded as a behavioral event. Each identity builds a statistical baseline. Events are analyzed in real-time using anomaly scoring and pattern matching.</P>
-      <H2>Threat Types</H2>
-      <Table headers={["Threat", "Applies To", "Description"]} rows={[
-        ["Context injection", "Agents", "Malicious prompt injection to override agent behavior"],
-        ["Data exfiltration", "Both", "Unauthorized data extraction patterns"],
-        ["Privilege escalation", "Both", "Attempts to gain unauthorized access"],
-        ["Shadow escape", "Agents", "Agent operating outside its defined scope"],
-        ["Credential stuffing", "Humans", "Automated credential testing attacks"],
-        ["Brute force", "Both", "Repeated failed authentication"],
-        ["Identity spoofing", "Both", "Attempting to impersonate another identity"],
-        ["Skill tampering", "Agents", "Modified or substituted tool implementations"],
+      <P>ADR watches what agents and people do, flags behavior that looks wrong, and can shut an identity off. It works in the hosted console and in the Python SDK.</P>
+      <H2>What It Sees</H2>
+      <ul>
+        <li><strong>Runtime checks.</strong> Every call to <code>/console/aarts/check</code> is recorded, with the identity, resource, action and answer. Other request details are not stored.</li>
+        <li><strong>Proxied requests.</strong> On a self-hosted gateway, calls through <code>/proxy</code> are recorded too, and a quarantined identity is refused there.</li>
+        <li><strong>Events you report.</strong> Send what your own systems notice, such as a blocked injection or a failed login, to <code>/console/adr/events</code>.</li>
+      </ul>
+      <P>ADR cannot see activity that goes through none of these. It does not read prompts or decide by itself that a text is an injection; your own filter reports that.</P>
+      <H2>What It Detects</H2>
+      <Table headers={["Signal", "How", "Severity"]} rows={[
+        ["Data exfiltration, shadow escape", "Reported by your systems", "Critical"],
+        ["Context injection, privilege escalation", "Reported by your systems", "High"],
+        ["Brute force", "5 failed logins in 5 minutes", "High"],
+        ["Repeated refusals", "5 requests refused by policy in 5 minutes", "Medium"],
+        ["Rate abuse", "Over 100 events in 5 minutes, or far over the identity's usual rate if that is higher", "Medium"],
+        ["Anomalous behavior", "Unusual volume, actions, resources or hours for this identity", "Medium"],
       ]} />
-      <H2>Response Actions</H2>
-      <Table headers={["Severity", "Default Action"]} rows={[
-        ["Low", "Log only"],
-        ["Medium", "Alert + throttle"],
-        ["High", "Block request"],
-        ["Critical", "Quarantine identity"],
+      <P>Anomaly scoring starts once an identity has at least 30 events spread over 5 separate five-minute periods. It is learned from events older than the last 5 minutes, and event history is kept for 30 days.</P>
+      <H2>What Happens Next</H2>
+      <Table headers={["Severity", "Response"]} rows={[
+        ["Critical", "The identity is quarantined. Its runtime checks are refused until a person releases it."],
+        ["High", "A runtime check is refused. Ten high or critical alerts in 24 hours lead to quarantine."],
+        ["Medium", "An alert only. A busy or misconfigured agent should be looked at, not shut off."],
       ]} />
+      <P>An AARTS policy can also refuse requests while the anomaly score is above its <code>max_anomaly_score</code>.</P>
       <H2>Usage</H2>
-      <Code>{`from trusthub import BehaviorMonitor, BehaviorEvent
+      <Code>{`from trusthub import BehaviorEvent, BehaviorMonitor, IncidentResponder
 from trusthub.constants import BehaviorEventType, EntityType
 
 monitor = BehaviorMonitor()
@@ -406,12 +410,12 @@ event = BehaviorEvent(
     event_type=BehaviorEventType.API_CALL,
     resource="/api/payments",
 )
-alert = monitor.record_event(event)
+responder = IncidentResponder(monitor)
+incident = responder.observe(event)  # records, detects and responds
 
-if alert:
-    print(f"Threat: {alert.threat_type}")
-    print(f"Severity: {alert.severity}")
-    print(f"Action: {alert.recommended_action}")`}</Code>
+if incident:
+    print(incident.alert.threat_type, incident.alert.severity)
+    print(incident.action_taken)`}</Code>
     </>
   ),
   "skill-ids": (
@@ -454,6 +458,68 @@ registry.register(skill)
 
 # Verify at runtime
 registry.verify_skill(skill)  # raises SkillTamperingError if mismatched`}</Code>
+    </>
+  ),
+  "trust-vault": (
+    <>
+      <H1>Trust Vault</H1>
+      <P>Trust Vault replaces the sensitive values it finds with random codes before a prompt leaves your systems, and puts the values back afterwards for people who may see them. The model works with <code>[PERSON_7F3A9C]</code> instead of a name.</P>
+      <P><strong>Status:</strong> first release, in the Python SDK, which is available on request. It runs inside your own software. The hosted gateway does not do this for you, because sending it the raw values would defeat the purpose.</P>
+      <H2>Usage</H2>
+      <Code>{`from trusthub import DIDResolver, LedgerStore, TrustAgent
+from trusthub.vault import MODEL_NOTE, TrustVault
+
+resolver = DIDResolver()
+service = TrustAgent.create(org="acme", entity_type="organization", resolver=resolver)
+agent = TrustAgent.create(org="acme", entity_type="agent", resolver=resolver)
+alice = TrustAgent.create(org="acme", entity_type="human", resolver=resolver)
+
+vault = TrustVault(service, resolver, LedgerStore())
+
+with vault.session(agent) as session:
+    prompt = session.tokenize("Patient: Maria Delgado, SSN 219-09-9999, asks about her bill.")
+    # Patient: [PERSON_3B90C1], SSN [SSN_A41F07], asks about her bill.
+
+    answer = call_your_model(system=MODEL_NOTE, prompt=prompt)
+
+    print(session.restore(answer, alice))              # a person reads it
+    ok = session.approve(answer, alice)                # or approves it
+    session.restore(answer, service, approvals=[ok])   # and your service acts on it`}</Code>
+      <H2>What It Finds</H2>
+      <ul>
+        <li><strong>Built-in patterns:</strong> SSNs (including the last four digits), card numbers with their expiry dates and security codes, passport, license and national ID numbers, bank account, routing, IBAN and SWIFT codes, birth dates, tax IDs, customer and vendor numbers, case and docket numbers, medical record and health plan numbers, phone numbers, addresses, e-mail, IP addresses, passwords and keys. Checksums are used where the number has one.</li>
+        <li><strong>Strict mode, on by default:</strong> also hides every long number, code and full date, even if nothing says what it is. Real documents often leave out the label. Order numbers and ordinary dates are hidden too, and come back with the answer. Prices stay visible unless you add <code>AMOUNT_PATTERNS</code>. If the model must calculate with such numbers, use <code>PatternResolver(strict=False)</code> and expect to miss more.</li>
+        <li><strong>Field names, on by default:</strong> <code>ssn</code>, <code>customerName</code>, <code>vendor_tax_id</code>, and SAP names such as <code>LIFNR</code>, <code>KUNNR</code> and <code>BANKN</code> are hidden whole in JSON, XML and CSV. Use <code>session.tokenize_xml</code> and <code>session.tokenize_csv</code> for those formats</li>
+        <li><strong>Your own lists:</strong> <code>KnownValuesResolver</code> for customer, vendor, employee or project names. In free text this is the surest way to hide a name.</li>
+        <li><strong>Your own fields:</strong> <code>FieldRuleResolver</code> for JSON paths and XML paths.</li>
+        <li><strong>A local language model:</strong> <code>LocalModelResolver</code> asks a model on your own computer, through Ollama, to find names and other values in plain sentences. It receives the real text, so addresses outside your machine are refused by default. If it fails, the prompt is not sent. In our test, <code>qwen2.5:7b</code> found all 140 people and 55 of 59 companies without any list, at about 6 seconds per document. Text can also try to talk the model out of its job, so two invented values are planted around it each time. If the model misses one, the text is checked again in smaller pieces, and a piece that still fools it is hidden whole.</li>
+        <li><strong>Your own catalog:</strong> <code>ExternalOntologyResolver</code> asks a metadata service which fields are sensitive. It sends field names only.</li>
+      </ul>
+      <P>Patterns do not understand language. A name in the middle of a sentence, with no title or label and on no list, is usually missed. Use lists and field rules for what you already know, and see the <a href="https://www.universaltrusthub.com/tests">measured results</a>.</P>
+      <H2>Let a Coding Agent Add It</H2>
+      <P>The <code>trust-hub</code> Agent Skill comes with the SDK. It shows a coding agent how to find every place your app sends text to a model, route those calls through Trust Vault, and put a person in front of risky actions. Copy its folder to <code>.claude/skills/trust-hub</code> in your project, then ask your agent to keep private details out of the app&apos;s AI calls.</P>
+      <P>It includes a leak test. The test runs your app against a fake model on your computer and fails if a planted value is sent:</P>
+      <Code>{`python leak_test.py --plant "219-09-9999" --plant "Halden Marine" -- python app.py`}</Code>
+      <H2>Who Can Restore a Value</H2>
+      <Table headers={["Identity", "Hide values", "Restore values"]} rows={[
+        ["AI agent or orchestrator", "Yes", "Never, whatever the policy says. Each attempt raises an alert."],
+        ["Person", "Yes", "The kinds your policy allows"],
+        ["Your service identity", "No", "With a person's signed approval of that exact text, once, or inside a read-only lookup your policy allows"],
+      ]} />
+      <P>You can require approval from two different people. A quarantined agent loses access at once, even in the middle of a streamed answer.</P>
+      <H2>Let an Agent Look Things Up</H2>
+      <P>An agent that only has codes can still search. Your service runs the tool with the real values and hides the result again:</P>
+      <Code>{`result = session.look_up(service, "lookup_order", lookup_order, {"order_id": "[CUSTOMERID_5E1F08]"})`}</Code>
+      <P>No person approves each lookup, so your policy must first allow the agent <code>vault:lookup</code> on <code>tool:lookup_order</code>. The default policy allows none. Use this only for tools that change nothing and send nothing outside. Everything else needs an approval.</P>
+      <H2>What Is Kept</H2>
+      <P>The token map lives in memory for one session and is never written to disk. Each hide and restore is recorded in the trust ledger with an ML-DSA signature, showing counts by kind and never a value. <code>verify_vault_audit</code> checks the chain and the signatures.</P>
+      <H2>What It Does Not Do</H2>
+      <ul>
+        <li>It does not stop an agent from taking a harmful action. Use runtime checks, least access and approvals for that.</li>
+        <li>It does not hide what the rest of the text gives away, such as a job title only one person has.</li>
+        <li>Within a session the same value has the same code, so an agent that writes a guess into the conversation could see whether the guess was right.</li>
+        <li>Anyone who can read your process memory can read the values.</li>
+      </ul>
     </>
   ),
   aarts: (
@@ -954,6 +1020,8 @@ http://localhost:8700/console/               # your own gateway`}</Code>
       <Table headers={["Method", "Path", "Description"]} rows={[
         ["GET", "/console/adr/stats", "ADR statistics (events, alerts, quarantined)"],
         ["GET", "/console/adr/alerts", "List threat alerts (filter by identity_did)"],
+        ["POST", "/console/adr/events", "Report one event, or up to 100 in a batch"],
+        ["GET", "/console/adr/profiles", "List monitored identities"],
         ["GET", "/console/adr/profile/{did}", "Get behavioral profile for an identity"],
         ["GET", "/console/adr/quarantine", "List quarantined identities"],
         ["POST", "/console/adr/quarantine", "Manually quarantine an identity"],
@@ -961,6 +1029,16 @@ http://localhost:8700/console/               # your own gateway`}</Code>
         ["GET", "/console/adr/incidents", "List incident records"],
         ["POST", "/console/adr/incidents/{id}/resolve", "Resolve an incident"],
       ]} />
+      <H2>Report Events</H2>
+      <Code>{`POST /console/adr/events
+{
+  "identity_did": "did:trusthub:acme:abc123",
+  "event_type": "data_exfiltration_attempt",
+  "resource": "/payroll",
+  "action": "export",
+  "metadata": {"blocked_by": "mail filter"}
+}`}</Code>
+      <P>For a batch, send <code>{`{"events": [...]}`}</code>. Each event counts as one request toward your plan. The answer says whether the event was recorded, the incident it raised if any, and whether the identity is now quarantined. Do not put prompts, personal data or secrets in <code>metadata</code>: it is stored for 30 days.</P>
       <H2>Quarantine Identity</H2>
       <Code>{`POST /console/adr/quarantine
 {
@@ -1504,6 +1582,7 @@ trusthub console ledger verify`}</Code>
 │   └── routes/console/  Management API endpoints
 ├── adr/           Behavioral monitoring, anomaly detection, incident response
 ├── skillid/       Content-addressable tool fingerprinting, registry
+├── vault/         Sensitive-value tokenizing, approvals and signed vault events
 ├── aarts/         Runtime safety standard (Host/Adapter/Security Engine)
 ├── beacon/        PQC-signed cross-org threat intelligence sharing
 ├── integrations/  LangChain, Claude SDK, AutoGen, CrewAI
@@ -1523,7 +1602,9 @@ trusthub console ledger verify`}</Code>
         <li><strong>Hash:</strong> SHA3-256 — hash chains and Merkle trees</li>
       </ul>
       <H2>Current Limits</H2>
-      <P>The ML-DSA and ML-KEM code comes from <code>dilithium-py</code> and <code>kyber-py</code>, which their authors describe as educational. Nothing in Trust Hub is FIPS 140-3 validated today.</P>
+      <P>ML-DSA and ML-KEM run in OpenSSL, through the <code>cryptography</code> package. The build we ship is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.</P>
+      <P>On the self-hosted gateway's proxy, an agent's signature covers the message body but not the service, path or time. Someone who captures a signed request could send it again. Keep the proxy on a private network with TLS until this is fixed.</P>
+      <P>Runtime checks work only where your software asks for them. An agent that can reach a system without going through a check is not controlled by Trust Hub, so give agents the least access they need as well.</P>
       <H2>Tamper Evidence</H2>
       <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. Breaking the chain requires recomputing all subsequent hashes.</P>
       <H2>Key Storage</H2>
@@ -1544,7 +1625,9 @@ trusthub console ledger verify`}</Code>
         ["Policy Set", "YAML or SQLite", "Rules, roles, bindings"],
         ["Behavior Event", "SQLite (ADR)", "Behavioral event for anomaly detection"],
         ["Threat Alert", "SQLite (ADR)", "Detected threat with severity and action"],
-        ["Behavior Profile", "In-memory + SQLite", "Behavioral baseline and anomaly score"],
+        ["Behavior Profile", "Rebuilt from SQLite", "Behavioral baseline and anomaly score"],
+        ["Incident", "SQLite (ADR)", "Response to a detected threat, open or resolved"],
+        ["Vault token map", "In-memory only", "Tokens and the values behind them, for one session"],
         ["Skill Fingerprint", "SQLite", "Content-addressable tool/skill hash"],
         ["AARTS Policy", "In-memory", "Runtime safety policy (deny-by-default)"],
         ["Threat Beacon", "SQLite", "PQC-signed cross-org threat intelligence alert"],
@@ -2101,6 +2184,14 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 
       <H2>December 2026</H2>
       <ul>
+        <li><strong>Trust Vault</strong>, first release in the Python SDK: hides the sensitive values it finds from a model, and restores them only inside your systems, for the people and uses your policy allows. Strict mode is on by default, and read-only look-ups let an agent use a hidden customer number without seeing it</li>
+        <li><strong>Agent Skill</strong> that shows coding agents how to add Trust Vault to an app and prove it with a leak test</li>
+        <li>Fixed: opening a ledger, key store or registry with a plain text path crashed</li>
+        <li>Fixed: runtime safety policies on the hosted service were lost when it restarted. They are now saved. If you added any before this release, check that they are still listed</li>
+        <li><strong>Threat detection works in the hosted console.</strong> Runtime checks feed it, your own systems can report events, and incidents survive a restart</li>
+        <li>ML-DSA and ML-KEM-768 and 1024 now run in OpenSSL. Older keys and signatures keep working</li>
+        <li>Fixed: ledger verification did not notice when the body of an entry was edited. It now does</li>
+        <li>Published <a href="https://www.universaltrusthub.com/tests">test results</a>, including what was missed</li>
         <li>The hosted console and API now need an API key, and each organization has its own separate data</li>
         <li>Pro checkout, billing management and cancellation through Stripe</li>
         <li>Plan limits are enforced, and the limits listed in these docs now match the product</li>

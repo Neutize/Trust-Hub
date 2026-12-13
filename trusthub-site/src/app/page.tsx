@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { AgentTests } from "@/components/agent-tests";
 import { Guilloche } from "@/components/guilloche";
 import { JsonLd } from "@/components/json-ld";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import { CONTACT_EMAIL, SALES_MAILTO, SDK_MAILTO } from "@/lib/contact";
+import { SensitiveTypes } from "@/components/sensitive-types";
+import { CONTACT_EMAIL, contactUrl } from "@/lib/contact";
 import { guides } from "@/lib/guides";
 import { audiences, faqs, groups, news, steps } from "@/lib/home";
+import { agentTests } from "@/lib/results";
 import { CONSOLE_URL, DOCS_URL, SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -20,13 +23,13 @@ const plans = [
   },
   {
     name: "Pro", price: "$99", per: " a month", text: "For teams building AI agent systems", main: true,
-    items: ["14-day free trial", "500 agent IDs", "50,000 API requests a day", "ADR quarantine, AARTS, Beacon and Skill ID", "Federation", "Audit export", "RWA Governance, 14-day trial"],
+    items: ["14-day free trial", "500 agent IDs", "50,000 API requests a day", "Threat detection, AARTS, Beacon and Skill ID", "Federation", "Audit export", "RWA Governance, 14-day trial"],
     cta: "Start free trial", href: BILLING,
   },
   {
     name: "Enterprise", price: "By quote", per: "", text: "For governments and larger organizations", main: false,
     items: ["10,000 agent IDs", "500,000 API requests a day", "Self-hosted deployment option", "Custom integrations", "Priority support"],
-    cta: "Talk to us", href: SALES_MAILTO,
+    cta: "Talk to us", href: contactUrl("plan"),
   },
 ];
 
@@ -76,10 +79,10 @@ export default function Home() {
           <Guilloche />
           <div className="wrap">
             <div>
-              <h1>Know every AI agent, and prove what it did</h1>
+              <h1>Control what AI agents can see and do</h1>
               <p className="lead soft" style={{ margin: "22px 0 30px" }}>
-                Give each AI agent its own ID, check its actions against your policy, and keep a
-                record that shows if anyone changes it.
+                Hide private details before they reach the model. Check each action against your
+                policy. Keep a record that shows if anyone changes it.
               </p>
               <Actions />
             </div>
@@ -101,6 +104,51 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="band tint" id="trust-vault">
+          <div className="wrap">
+            <h2>The model does the work without seeing the private details</h2>
+            <p className="soft lead" style={{ margin: "14px 0 34px" }}>
+              Trust Vault swaps the sensitive values it finds for random codes before the prompt
+              leaves your systems, then puts them back for people who are allowed to see them.
+            </p>
+            <div className="swap">
+              <Message title="What your staff write">
+                Pt seen by Dr. <mark>Alan Reyes</mark>, MRN <mark>A-883120</mark>. Follow up in two
+                weeks, call <mark>(704) 555-0186</mark>.
+              </Message>
+              <Message title="What the AI model receives">
+                Pt seen by Dr. <code>[PERSON_BDD607]</code>, MRN <code>[MRN_486636]</code>. Follow up
+                in two weeks, call <code>[PHONE_963AF6]</code>.
+              </Message>
+            </div>
+            <h3 style={{ margin: "40px 0 6px" }}>What it hides, measured on documents it had never seen</h3>
+            <SensitiveTypes />
+            <p style={{ marginTop: 24, maxWidth: "74ch" }}>
+              An AI agent can never turn a code back into the real value. It will not find every
+              value, so we <a className="link" href="/tests">publish what it misses</a>. First
+              release, in the Python SDK, on request.{" "}
+              <a className="link" href={`${DOCS_URL}/docs/trust-vault`}>How Trust Vault works</a>
+            </p>
+            <p style={{ marginTop: 24 }}><a className="btn" href="/try">Try it in your browser</a></p>
+          </div>
+        </section>
+
+        <section className="band" id="tests">
+          <div className="wrap">
+            <h2>We gave real AI models the chance to do harm</h2>
+            <p className="soft lead" style={{ margin: "14px 0 34px" }}>
+              Three open models ran as office agents with invented customer data, e-mail and a
+              database. We counted what happened with and without Trust Hub.
+            </p>
+            <AgentTests rows={agentTests} />
+            <p style={{ marginTop: 24, maxWidth: "74ch" }}>
+              Our own test on a small scale, not an independent audit. In these runs the agent could
+              act only through tools that asked Trust Hub first.{" "}
+              <a className="link" href="/tests">See the method, all results and what we missed</a>
+            </p>
+          </div>
+        </section>
+
         <section className="band" id="how" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <h2 style={{ marginBottom: 44 }}>How it works</h2>
@@ -119,20 +167,12 @@ export default function Home() {
           <div className="wrap">
             <h2 style={{ marginBottom: 34 }}>New in December 2026</h2>
             <Columns items={news} />
-            <div className="status" style={{ marginTop: 40 }}>
-              <h3>In development: Trust Vault</h3>
-              <p className="soft" style={{ marginTop: 8, maxWidth: "78ch" }}>
-                Trust Vault is being designed to replace the sensitive details it detects, such as names
-                and account numbers, with random stand-ins before a prompt reaches an outside AI model.
-                It is not available yet. <a className="link" href={SALES_MAILTO}>Ask to hear when it is</a>.
-              </p>
-            </div>
           </div>
         </section>
 
         <section className="band" id="products">
           <div className="wrap">
-            <h2>Twelve products on one platform</h2>
+            <h2>Thirteen products on one platform</h2>
             <p className="soft lead" style={{ margin: "14px 0 44px" }}>
               Start with identity and policy, then add the rest when you need it.
             </p>
@@ -168,7 +208,7 @@ export default function Home() {
               <p className="soft" style={{ margin: "16px 0 20px" }}>
                 The SDK is licensed under Apache 2.0 and available on request.
               </p>
-              <a className="link" href={SDK_MAILTO}>Request the SDK</a>
+              <a className="link" href={contactUrl("sdk")}>Request the SDK</a>
             </div>
             <pre><code>{code}</code></pre>
           </div>
@@ -183,9 +223,9 @@ export default function Home() {
                 standardized in FIPS 204 and FIPS 203.
               </p>
               <p style={{ marginTop: 16, maxWidth: "64ch" }}>
-                The implementations we use are open source, and their authors describe them as
-                educational. They are not FIPS 140-3 validated, so do not rely on them yet to protect
-                sensitive production data.
+                They run in OpenSSL. The build we use is not a FIPS 140-3 validated module, and Trust
+                Hub has not had an outside security audit. Runtime checks protect only the systems
+                where your software asks Trust Hub before it acts.
               </p>
               <p style={{ marginTop: 16 }}>
                 <a className="link" href={`${DOCS_URL}/docs/security-model`}>Read the security model</a>
@@ -194,7 +234,25 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="band" id="pricing">
+        <section className="band" id="challenge">
+          <div className="wrap split">
+            <h2>Try to break it</h2>
+            <div>
+              <p className="lead">
+                We invite AI labs, security companies and researchers to attack Trust Hub on their own
+                machines and publish what they find.
+              </p>
+              <p style={{ margin: "16px 0 24px", maxWidth: "64ch" }}>
+                The test kit has six claims that one counter-example would disprove, the attack
+                scenarios behind our results, and 240 labelled documents. Please do not test against
+                this website or our customers.
+              </p>
+              <a className="btn" href={contactUrl("kit")}>Ask for the test kit</a>
+            </div>
+          </div>
+        </section>
+
+        <section className="band" id="pricing" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <h2 style={{ marginBottom: 34 }}>Pricing</h2>
             <div className="plans">
@@ -258,7 +316,7 @@ function Actions() {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
       <a className="btn" href={BILLING}>Start free</a>
-      <a className="btn plain" href={SALES_MAILTO}>Talk to us</a>
+      <a className="btn plain" href={contactUrl("plan")}>Talk to us</a>
     </div>
   );
 }
@@ -272,6 +330,15 @@ function Columns({ items }: { items: { title: string; text: string }[] }) {
           <p className="soft" style={{ marginTop: 8 }}>{i.text}</p>
         </div>
       ))}
+    </div>
+  );
+}
+
+function Message({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="status">
+      <h3>{title}</h3>
+      <p style={{ marginTop: 10 }}>{children}</p>
     </div>
   );
 }

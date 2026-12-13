@@ -2,7 +2,7 @@ import { apiClient } from "../api-client";
 import type {
   AdrStats,
   ThreatAlert,
-  BehaviorProfile,
+  MonitoredIdentity,
   QuarantinedIdentity,
   Incident,
 } from "../types/adr";
@@ -17,9 +17,9 @@ export const adrApi = {
       params as Record<string, string | number>,
     ),
 
-  getProfile: (identityDid: string) =>
-    apiClient.get<BehaviorProfile>(
-      `/console/adr/profile/${encodeURIComponent(identityDid)}`,
+  listIdentities: () =>
+    apiClient.get<{ profiles: MonitoredIdentity[]; total: number }>(
+      "/console/adr/profiles",
     ),
 
   listQuarantined: () =>

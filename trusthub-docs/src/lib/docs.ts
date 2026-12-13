@@ -32,6 +32,7 @@ export const docSections: DocSection[] = [
       { slug: "audit-chain", title: "Audit Chain", section: "concepts" },
       { slug: "adr", title: "Agent Detection & Response", section: "concepts" },
       { slug: "skill-ids", title: "Skill IDs", section: "concepts" },
+      { slug: "trust-vault", title: "Trust Vault", section: "concepts" },
       { slug: "aarts", title: "AARTS Protocol", section: "concepts" },
       { slug: "beacon", title: "Threat Intelligence (Beacon)", section: "concepts" },
       { slug: "rwa-governance", title: "RWA Tokenization Governance", section: "concepts" },
