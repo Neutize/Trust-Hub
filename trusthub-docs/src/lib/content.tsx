@@ -18,21 +18,21 @@ export const content: Record<string, React.ReactNode> = {
   installation: (
     <>
       <H1>Installation</H1>
-      <P>Install the Trust Hub SDK using pip:</P>
-      <Code>{`pip install trusthub-sdk`}</Code>
+      <P>The SDK is licensed under Apache 2.0 and available on request. It is not on PyPI yet, so do not install a package of that name from there. Email <a href="mailto:smaan@ignite9.io?subject=Trust%20Hub%20SDK%20access">smaan@ignite9.io</a> for the source, then install it from that folder:</P>
+      <Code>{`pip install ./trusthub-sdk`}</Code>
       <H2>Optional Dependencies</H2>
       <P>Install with framework integrations:</P>
       <Code>{`# Gateway (FastAPI sidecar)
-pip install trusthub-sdk[gateway]
+pip install "./trusthub-sdk[gateway]"
 
 # LangChain integration
-pip install trusthub-sdk[langchain]
+pip install "./trusthub-sdk[langchain]"
 
 # Claude Agent SDK integration
-pip install trusthub-sdk[claude]
+pip install "./trusthub-sdk[claude]"
 
 # Development tools
-pip install trusthub-sdk[dev]`}</Code>
+pip install "./trusthub-sdk[dev]"`}</Code>
       <H2>Requirements</H2>
       <ul>
         <li>Python 3.10 or later</li>
@@ -120,7 +120,7 @@ config = GatewayConfig(
   dids: (
     <>
       <H1>Decentralized Identifiers (DIDs)</H1>
-      <P>Trust Hub uses the <code>did:trusthub</code> method to create quantum-resistant decentralized identifiers. Each DID is derived from an ML-DSA public key fingerprint.</P>
+      <P>Trust Hub uses the <code>did:trusthub</code> method to create decentralized identifiers. Each DID is derived from an ML-DSA public key fingerprint.</P>
       <H2>DID Format</H2>
       <Code>{`did:trusthub:<org>:<base58-fingerprint>
 
@@ -153,7 +153,8 @@ print(doc.trust_hub.entity_type)  # "agent"`}</Code>
   "pqc-cryptography": (
     <>
       <H1>Post-Quantum Cryptography</H1>
-      <P>Trust Hub is built on NIST-standardized post-quantum algorithms that are resistant to attacks from both classical and quantum computers.</P>
+      <P>Trust Hub uses the post-quantum algorithms NIST standardized, which are designed to resist attacks from both classical and quantum computers.</P>
+      <P><strong>Current status:</strong> the SDK uses <code>dilithium-py</code> and <code>kyber-py</code>. Their authors describe them as educational and not protected against side-channel attacks, and they are not FIPS 140-3 validated. Use them for development and evaluation, not to protect sensitive production data.</P>
       <H2>Signing: ML-DSA (Dilithium)</H2>
       <P>All identity and credential signatures use ML-DSA (FIPS 204), the NIST-standardized lattice-based digital signature scheme.</P>
       <Table headers={["Parameter Set", "NIST Level", "Signature Size", "Public Key Size"]} rows={[
@@ -853,7 +854,11 @@ stats = store.get_stats()`}</Code>
       <H1>Console API Overview</H1>
       <P>The Console API provides RESTful management endpoints under <code>/console/</code>, served by the Trust Hub Gateway (FastAPI).</P>
       <H2>Base URL</H2>
-      <Code>{`http://localhost:8700/console/`}</Code>
+      <Code>{`https://api.universaltrusthub.com/console/   # hosted
+http://localhost:8700/console/               # your own gateway`}</Code>
+      <H2>Authentication</H2>
+      <P>The hosted gateway needs an API key on every request except <code>/health</code>, <code>/ready</code> and <code>/console/billing/pricing</code>. Send it as <code>Authorization: Bearer th_live_...</code> or <code>X-API-Key: th_live_...</code>. The key decides the organization, and each organization has its own separate data. Create an organization and its first key on the <a href="https://console.universaltrusthub.com/login">console sign-in page</a>.</P>
+      <P>A gateway started with <code>TRUSTHUB_GATEWAY_MODE=local</code> has no sign-in. Run it only on your own machine.</P>
       <H2>Endpoint Groups</H2>
       <Table headers={["Group", "Prefix", "Description"]} rows={[
         ["Identity", "/console/identity/", "DID management"],
@@ -1203,8 +1208,7 @@ process_payment(1000.0)`}</Code>
     <>
       <H1>CLI Reference</H1>
       <P>The <code>trusthub</code> CLI provides command-line access to all SDK features.</P>
-      <Code>{`pip install trusthub-sdk
-trusthub --help`}</Code>
+      <Code>{`trusthub --help`}</Code>
       <H2>Command Groups</H2>
       <Table headers={["Command", "Description"]} rows={[
         ["trusthub did", "DID generation, listing, export"],
@@ -1491,7 +1495,7 @@ trusthub console ledger verify`}</Code>
 ├── identity/      DID generation, documents, registry, resolver
 ├── keystore/      Encrypted-at-rest key storage
 ├── transport/     PQuAKE handshake protocol, secure sessions
-├── audit/         Hash-chained tamper-proof logging
+├── audit/         Hash-chained, tamper-evident logging
 ├── policy/        Rule-based RBAC policy engine
 ├── ledger/        Hash-chained trust ledger with Merkle proofs
 ├── credentials/   W3C Verifiable Credential exchange
@@ -1512,12 +1516,14 @@ trusthub console ledger verify`}</Code>
       <H1>Security Model</H1>
       <H2>Cryptographic Foundations</H2>
       <ul>
-        <li><strong>Signing:</strong> ML-DSA (FIPS 204) — lattice-based, quantum-resistant</li>
+        <li><strong>Signing:</strong> ML-DSA (FIPS 204) — lattice-based</li>
         <li><strong>Key Exchange:</strong> ML-KEM (FIPS 203) — lattice-based encapsulation</li>
         <li><strong>Symmetric:</strong> AES-256-GCM — authenticated encryption</li>
         <li><strong>KDF:</strong> HKDF-SHA256 — key derivation from shared secrets</li>
         <li><strong>Hash:</strong> SHA3-256 — hash chains and Merkle trees</li>
       </ul>
+      <H2>Current Limits</H2>
+      <P>The ML-DSA and ML-KEM code comes from <code>dilithium-py</code> and <code>kyber-py</code>, which their authors describe as educational. Nothing in Trust Hub is FIPS 140-3 validated today.</P>
       <H2>Tamper Evidence</H2>
       <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. Breaking the chain requires recomputing all subsequent hashes.</P>
       <H2>Key Storage</H2>
@@ -1654,7 +1660,7 @@ print(f"Proof: {transfer.proof_id}")
 chain_valid = governor.verify_governance_chain()
 print(f"Governance chain valid: {chain_valid}")`}</Code>
       <H2>Pricing</H2>
-      <P>RWA Governance is a paid module with a 14-day free trial. See <a href="https://www.universaltrusthub.com/pricing">pricing</a> for tier details.</P>
+      <P>RWA Governance is a paid module with a 14-day free trial. See <a href="https://www.universaltrusthub.com/#pricing">pricing</a> for tier details.</P>
     </>
   ),
   "tokenization-governor-api": (
@@ -1891,10 +1897,11 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
         ["GET", "/console/billing/keys", "List API keys for an organization"],
         ["DELETE", "/console/billing/keys/{key_id}", "Revoke an API key"],
         ["GET", "/console/billing/subscription/{org_id}", "Get subscription status"],
-        ["POST", "/console/billing/subscription", "Update subscription tier"],
+        ["GET", "/console/billing/session", "Get the signed-in organization and its plan"],
+        ["POST", "/console/billing/subscription", "Update subscription tier (service only)"],
         ["GET", "/console/billing/usage/{org_id}", "Get usage data"],
         ["GET", "/console/billing/pricing", "Get pricing tiers and limits"],
-        ["GET", "/console/billing/stats", "Get billing overview stats"],
+        ["GET", "/console/billing/stats", "Get billing overview stats (service only)"],
       ]} />
 
       <H2>Create API Key</H2>
@@ -1912,7 +1919,7 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
   "key_id": "key_abc123",
   "key_prefix": "th_live_aBcDeFgH...",
   "org_id": "acme",
-  "tier": "free",
+  "tier": "pro",
   "name": "Production Key",
   "created_at": "2026-03-16T00:00:00+00:00",
   "trial_ends_at": "2026-03-30T00:00:00+00:00",
@@ -1962,9 +1969,9 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
   "status": "active",
   "limits": {
     "requests_per_day": 50000,
-    "requests_per_minute": 500,
-    "max_dids": 10000,
-    "max_skills": 500
+    "requests_per_minute": 120,
+    "max_dids": 500,
+    "max_skills": 100
   },
   "subscription": {
     "stripe_subscription_id": "sub_abc123",
@@ -1976,7 +1983,7 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 }`}</Code>
 
       <H2>Update Subscription</H2>
-      <P>Update an organization's subscription tier. Typically called by the Stripe webhook handler when a payment is confirmed.</P>
+      <P>Store an organization's subscription. Only the console server may call this, when Stripe confirms a change; API keys are refused.</P>
       <Code>{`POST /console/billing/subscription
 {
   "org_id": "acme",
@@ -1993,9 +2000,9 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
   "tier": "pro",
   "limits": {
     "requests_per_day": 50000,
-    "requests_per_minute": 500,
-    "max_dids": 10000,
-    "max_skills": 500
+    "requests_per_minute": 120,
+    "max_dids": 500,
+    "max_skills": 100
   }
 }`}</Code>
 
@@ -2009,9 +2016,9 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
   "tier": "pro",
   "limits": {
     "requests_per_day": 50000,
-    "requests_per_minute": 500,
-    "max_dids": 10000,
-    "max_skills": 500
+    "requests_per_minute": 120,
+    "max_dids": 500,
+    "max_skills": 100
   },
   "totals": {
     "total_requests": 12450,
@@ -2040,14 +2047,14 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
       "name": "Community",
       "price": "$0",
       "price_monthly": 0,
-      "description": "For individual developers and open-source projects",
+      "description": "For individual developers",
       "limits": { ... }
     },
     "pro": {
       "name": "Pro",
       "price": "$99/mo",
       "price_monthly": 99,
-      "description": "For teams building production AI agent systems",
+      "description": "For teams building AI agent systems",
       "limits": { ... }
     },
     "enterprise": {
@@ -2061,7 +2068,7 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 }`}</Code>
 
       <H2>Get Billing Stats</H2>
-      <P>Returns an overview of API key statistics including total keys, active keys, and distribution by tier.</P>
+      <P>Service only. Returns an overview of API key statistics including total keys, active keys, and distribution by tier.</P>
       <Code>{`GET /console/billing/stats
 
 # Response:
@@ -2076,14 +2083,14 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 }`}</Code>
 
       <H2>Authentication</H2>
-      <P>All billing endpoints require a valid API key passed via the <code>X-API-Key</code> header. Keys are validated using SHA-256 hash comparison and checked for revocation, expiration, and trial status. Expired trial keys are automatically downgraded to the free tier unless an active Stripe subscription exists.</P>
+      <P>Every billing endpoint except pricing needs a valid API key, and a key only works for its own organization. Keys are stored as SHA-256 hashes and checked for revocation and expiration. Each organization gets one 14-day trial; when it ends, the organization moves to the free tier unless it has a paid plan.</P>
 
       <H2>Rate Limiting</H2>
-      <P>Usage is enforced at two levels: per-minute sliding window and per-day counters. Limits vary by tier:</P>
+      <P>Usage is enforced at two levels: a one-minute window and a daily count, both per key. Limits vary by tier:</P>
       <Table headers={["Tier", "Requests/Day", "Requests/Min", "Max DIDs", "Max Skills"]} rows={[
-        ["Community (Free)", "1,000", "60", "100", "10"],
-        ["Pro ($99/mo)", "50,000", "500", "10,000", "500"],
-        ["Enterprise (Custom)", "Unlimited", "5,000", "Unlimited", "Unlimited"],
+        ["Community (Free)", "1,000", "30", "25", "10"],
+        ["Pro ($99/mo)", "50,000", "120", "500", "100"],
+        ["Enterprise (Custom)", "500,000", "600", "10,000", "1,000"],
       ]} />
     </>
   ),
@@ -2092,8 +2099,16 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
       <H1>Changelog</H1>
       <P>Release history for the Trust Hub platform.</P>
 
+      <H2>December 2026</H2>
+      <ul>
+        <li>The hosted console and API now need an API key, and each organization has its own separate data</li>
+        <li>Pro checkout, billing management and cancellation through Stripe</li>
+        <li>Plan limits are enforced, and the limits listed in these docs now match the product</li>
+        <li>Clearer wording on the current state of the cryptography and how to get the SDK</li>
+      </ul>
+
       <H2>v1.0.0 — March 2026</H2>
-      <P>Initial public launch of the Trust Hub platform: a universal post-quantum trust infrastructure for humans and AI agents.</P>
+      <P>Initial public launch of the Trust Hub platform: a universal trust infrastructure for humans and AI agents.</P>
 
       <H3>Products Shipped</H3>
       <ul>
@@ -2113,8 +2128,8 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 
       <H3>Key Highlights</H3>
       <ul>
-        <li>854+ tests across the full SDK and gateway</li>
-        <li>Post-quantum cryptography by default (NIST ML-DSA-65 and ML-KEM-768)</li>
+        <li>More than 750 automated tests across the SDK and gateway</li>
+        <li>Post-quantum algorithms by default (NIST ML-DSA-65 and ML-KEM-768)</li>
         <li>W3C Verifiable Credentials with PQC proof suites</li>
         <li>Composite trust scoring across identity, behavior, credential, and network dimensions</li>
         <li>Full CLI toolchain (<code>trusthub</code>) for identity, signing, audit, ledger, credentials, federation, and console operations</li>

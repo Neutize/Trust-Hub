@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 
+import { SALES_MAILTO } from "@/lib/contact";
+
 const CONSOLE_URL = process.env.NEXT_PUBLIC_CONSOLE_URL || "https://console.universaltrusthub.com";
 
 const tiers = [
@@ -9,14 +11,14 @@ const tiers = [
     name: "Community",
     price: "Free",
     period: "",
-    desc: "Open-source SDK for individual developers",
+    desc: "For individual developers",
     features: [
-      "Full Python SDK & CLI",
+      "Python SDK & CLI, on request",
       "25 DIDs",
       "1,000 API requests/day",
       "Trust Ledger",
       "Audit Chain",
-      "Apache 2.0 License",
+      "SDK under Apache 2.0 License",
     ],
     cta: "Get Started",
     href: `${CONSOLE_URL}/dashboard/billing`,
@@ -26,7 +28,7 @@ const tiers = [
     name: "Pro",
     price: "$99",
     period: "/mo",
-    desc: "For teams building production AI agent systems",
+    desc: "For teams building AI agent systems",
     features: [
       "Everything in Community",
       "500 DIDs, 50K requests/day",
@@ -51,15 +53,13 @@ const tiers = [
     features: [
       "Everything in Pro",
       "10,000 DIDs, 500K req/day",
-      "50 Organizations",
       "Priority Support",
-      "On-Premise Deployment",
+      "Self-hosted deployment option",
       "Custom Integrations",
-      "Compliance Reports",
       "Volume Licensing",
     ],
     cta: "Contact Sales",
-    href: "#cta",
+    href: SALES_MAILTO,
     highlighted: false,
   },
 ];

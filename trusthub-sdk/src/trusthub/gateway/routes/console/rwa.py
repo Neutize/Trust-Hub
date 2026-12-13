@@ -47,9 +47,7 @@ def _check_rwa_access(request: Request) -> dict:
     key_mgr = getattr(request.app.state, "key_manager", None)
     tier = BillingTier.FREE
     if key_mgr is not None:
-        sub = key_mgr.get_subscription(org_id)
-        if sub:
-            tier = BillingTier(sub["tier"])
+        tier = key_mgr.effective_tier(org_id)
 
     if tier in (BillingTier.PRO, BillingTier.ENTERPRISE):
         return {"access": "paid", "trial_days_remaining": None, "tier": tier.value}

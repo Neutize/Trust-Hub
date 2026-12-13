@@ -1,61 +1,46 @@
-const BASE_URL =
-  typeof window !== "undefined"
-    ? localStorage.getItem("trusthub_gateway_url") ||
-      process.env.NEXT_PUBLIC_GATEWAY_URL ||
-      "http://localhost:8700"
-    : process.env.NEXT_PUBLIC_GATEWAY_URL || "http://localhost:8700";
+/** Console API calls go to this site's own server, which adds the visitor's key. */
+const BASE_PATH = "/api/gateway";
 
-export function getBaseUrl(): string {
-  if (typeof window !== "undefined") {
-    return (
-      localStorage.getItem("trusthub_gateway_url") ||
-      process.env.NEXT_PUBLIC_GATEWAY_URL ||
-      "http://localhost:8700"
-    );
+export const PLAN_REQUIRED_EVENT = "trusthub:plan-required";
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${BASE_PATH}${path}`, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.ok) return res.json();
+
+  if (res.status === 401) {
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
   }
-  return BASE_URL;
+  const text = await res.text();
+  if (res.status === 402) {
+    const detail = readDetail(text);
+    window.dispatchEvent(new CustomEvent(PLAN_REQUIRED_EVENT, { detail }));
+    throw new Error(detail);
+  }
+  throw new Error(`API ${res.status}: ${text}`);
 }
 
-async function handleResponse<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`API ${res.status}: ${body}`);
+function readDetail(text: string): string {
+  try {
+    return String(JSON.parse(text).detail);
+  } catch {
+    return "This needs a paid plan.";
   }
-  return res.json();
 }
 
 export const apiClient = {
-  async get<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
-    const url = new URL(path, getBaseUrl());
-    if (params) {
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined) url.searchParams.set(k, String(v));
-      });
-    }
-    const res = await fetch(url.toString());
-    return handleResponse<T>(res);
-  },
-
-  async post<T>(path: string, body?: unknown): Promise<T> {
-    const res = await fetch(`${getBaseUrl()}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
+  get<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
+    const query = new URLSearchParams();
+    Object.entries(params ?? {}).forEach(([k, v]) => {
+      if (v !== undefined) query.set(k, String(v));
     });
-    return handleResponse<T>(res);
+    const suffix = query.size ? `${path.includes("?") ? "&" : "?"}${query}` : "";
+    return request<T>("GET", `${path}${suffix}`);
   },
-
-  async put<T>(path: string, body?: unknown): Promise<T> {
-    const res = await fetch(`${getBaseUrl()}${path}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    return handleResponse<T>(res);
-  },
-
-  async del<T>(path: string): Promise<T> {
-    const res = await fetch(`${getBaseUrl()}${path}`, { method: "DELETE" });
-    return handleResponse<T>(res);
-  },
+  post: <T>(path: string, body?: unknown) => request<T>("POST", path, body),
+  put: <T>(path: string, body?: unknown) => request<T>("PUT", path, body),
+  del: <T>(path: string) => request<T>("DELETE", path),
 };

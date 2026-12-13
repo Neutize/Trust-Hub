@@ -52,9 +52,9 @@ export function Problem() {
             </div>
             <h3 className="text-2xl font-bold mb-3">The Quantum Threat</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Quantum computers will break RSA and ECC within this decade. Every digital signature, every
-              TLS handshake, every identity system built on classical cryptography is on a countdown timer.
-              The time to migrate to post-quantum cryptography is now &mdash; not after Q-Day.
+              A large enough quantum computer could break RSA and ECC, which protect most digital
+              signatures and connections today. Nobody knows when that will happen. NIST published
+              replacement standards in 2024 and encourages organizations to start moving to them.
             </p>
           </motion.div>
         </div>

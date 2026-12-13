@@ -5,11 +5,19 @@ import {
   createAPIKey,
   listAPIKeys,
   revokeAPIKey,
+  getSession,
   getSubscription,
   getUsage,
   getPricing,
-  getBillingStats,
 } from "../api/billing";
+
+export function useSession(refetchInterval: number | false = false) {
+  return useQuery({
+    queryKey: ["billing", "session"],
+    queryFn: getSession,
+    refetchInterval,
+  });
+}
 
 export function useAPIKeys(orgId: string) {
   return useQuery({
@@ -60,12 +68,5 @@ export function usePricing() {
   return useQuery({
     queryKey: ["billing", "pricing"],
     queryFn: getPricing,
-  });
-}
-
-export function useBillingStats() {
-  return useQuery({
-    queryKey: ["billing", "stats"],
-    queryFn: getBillingStats,
   });
 }

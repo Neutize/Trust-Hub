@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Trust Hub — Post-Quantum Trust Infrastructure for AI Agents",
+  title: "Trust Hub — Trust Infrastructure for AI Agents",
   description:
-    "Universal trust infrastructure for the AI agent economy. PQC-based identity, verifiable credentials, trust scoring, and cross-organization federation.",
+    "Universal trust infrastructure for the AI agent economy. Identity built on NIST post-quantum algorithms, verifiable credentials, trust scoring, and cross-organization federation.",
   openGraph: {
     title: "Trust Hub",
-    description: "Post-quantum trust infrastructure for AI agents and humans",
+    description: "Trust infrastructure for AI agents and humans",
     type: "website",
   },
 };

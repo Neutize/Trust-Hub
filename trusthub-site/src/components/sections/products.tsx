@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 const products = [
   {
     name: "Identity",
-    description: "ML-DSA (Dilithium) based DIDs with W3C DID Core compliance. Quantum-resistant from day one.",
+    description: "Decentralized identifiers (DIDs) based on ML-DSA keys and modeled on W3C DID Core.",
     icon: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4-4v2h0a4 4 0 004 4h6a4 4 0 004 4z",
     color: "bg-blue-500/10 text-blue-500",
   },
@@ -23,37 +23,37 @@ const products = [
   },
   {
     name: "Credentials",
-    description: "W3C Verifiable Credential issuance, presentation, and verification with PQC signatures.",
+    description: "Issue, present, and verify credentials modeled on the W3C standard, signed with ML-DSA.",
     icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
     color: "bg-pink-500/10 text-pink-500",
   },
   {
     name: "ADR",
-    description: "Agent Detection & Response. Real-time behavioral monitoring, anomaly scoring, and quarantine.",
+    description: "Agent Detection & Response. Behavioral monitoring, anomaly scoring, and quarantine.",
     icon: "M12 9v2m0 4h.01M5.07 19H19a2 2 0 001.75-2.96l-7-12A2 2 0 0012 3a2 2 0 00-1.75 1.04l-7 12A2 2 0 005.07 19z",
     color: "bg-red-500/10 text-red-500",
   },
   {
     name: "Skill ID",
-    description: "Content-addressable tool fingerprinting to prevent slopsquatting and verify skill integrity.",
+    description: "Content-based tool fingerprints that help detect look-alike or altered tools.",
     icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z",
     color: "bg-cyan-500/10 text-cyan-500",
   },
   {
     name: "AARTS",
-    description: "AI Agent Runtime Trust & Safety. Deny-by-default enforcement with skill verification gates.",
+    description: "AI Agent Runtime Trust & Safety. Policy checks on agent actions, refusing any the engine cannot check.",
     icon: "M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z",
     color: "bg-amber-500/10 text-amber-500",
   },
   {
     name: "Beacon",
-    description: "PQC-signed threat intelligence sharing across federated organizations in real time.",
+    description: "Signed threat alerts that other organizations can check and act on.",
     icon: "M13 10V3L4 14h7v7l9-11h-7z",
     color: "bg-yellow-500/10 text-yellow-500",
   },
   {
     name: "RWA Governance",
-    description: "Cross-border tokenized asset governance with multi-jurisdictional compliance and hash-chained audit.",
+    description: "Rule checks and a hash-chained audit trail for tokenized assets that cross jurisdictions.",
     icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
     color: "bg-emerald-500/10 text-emerald-500",
   },
@@ -65,7 +65,7 @@ const products = [
   },
   {
     name: "Console",
-    description: "Full management dashboard for identity, policy, audit, ledger, federation, and all modules.",
+    description: "Management dashboard for identity, policy, audit, ledger, federation, and billing.",
     icon: "M3 3h7v7H3V3zm11 0h7v7h-7V3zm-11 11h7v7H3v-7zm11 0h7v7h-7v-7z",
     color: "bg-orange-500/10 text-orange-500",
   },
@@ -89,7 +89,7 @@ export function Products() {
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Twelve Products, One Platform</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Everything you need to build trust into AI agent systems — from identity to compliance.
+            Building blocks for trust in AI agent systems, from identity to audit.
           </p>
         </motion.div>
 

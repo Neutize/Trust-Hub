@@ -1,10 +1,12 @@
 # Trust Hub SDK
 
-Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based decentralized identity (DIDs), secure agent-to-agent communication, tamper-proof audit logging, a trust ledger with Merkle proofs, W3C Verifiable Credentials, cross-organization federation, behavioral threat detection, runtime safety enforcement, threat intelligence sharing, content-addressable tool fingerprinting, and cross-border RWA tokenization governance.
+Trust infrastructure for AI agents and humans. Provides decentralized identity based on NIST post-quantum algorithms (DIDs), secure agent-to-agent communication, tamper-evident audit logging, a trust ledger with Merkle proofs, W3C Verifiable Credentials, cross-organization federation, behavioral threat detection, runtime safety enforcement, threat intelligence sharing, content-addressable tool fingerprinting, and cross-border RWA tokenization governance.
 
-[![PyPI](https://img.shields.io/pypi/v/trusthub-sdk)](https://pypi.org/project/trusthub-sdk/)
-[![Tests](https://img.shields.io/badge/tests-854%20passed-brightgreen)]()
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)]()
+
+> **Cryptography status.** ML-DSA and ML-KEM come from `dilithium-py` and `kyber-py`. Their
+> authors describe them as educational and not protected against side-channel attacks, and they
+> are not FIPS 140-3 validated. Do not rely on them yet to protect sensitive production data.
 
 ## Products
 
@@ -46,16 +48,19 @@ Post-quantum trust infrastructure for AI agents and humans. Provides PQC-based d
 
 ## Installation
 
+The package is not on PyPI yet, so do not install that name from there. From a copy of this
+repository:
+
 ```bash
-pip install trusthub-sdk
+pip install ./trusthub-sdk
 ```
 
 With framework integrations:
 
 ```bash
-pip install trusthub-sdk[langchain]
-pip install trusthub-sdk[claude]
-pip install trusthub-sdk[dev]       # for development
+pip install "./trusthub-sdk[langchain]"
+pip install "./trusthub-sdk[claude]"
+pip install "./trusthub-sdk[dev]"       # for development
 ```
 
 ## Quick Start
@@ -306,14 +311,14 @@ trusthub/
 ├── identity/     DID generation, documents, registry, resolver
 ├── keystore/     Encrypted-at-rest key storage
 ├── transport/    PQuAKE handshake, secure sessions
-├── audit/        Hash-chained tamper-proof logging
+├── audit/        Hash-chained, tamper-evident logging
 ├── policy/       Rule-based RBAC policy engine
 ├── ledger/       Hash-chained trust ledger with Merkle proofs
 ├── credentials/  W3C Verifiable Credential exchange
 ├── federation/   Cross-organization trust resolution
 ├── adr/          Behavioral monitoring, anomaly detection, incident response
 ├── skillid/      Content-addressable tool fingerprinting
-├── aarts/        AI Agent Runtime Safety (deny-by-default)
+├── aarts/        AI Agent Runtime Safety (refuses when a check cannot run)
 ├── beacon/       PQC-signed threat intelligence sharing
 ├── rwa/          Cross-border RWA tokenization governance
 ├── billing/      API keys, usage metering, tier management
@@ -324,12 +329,17 @@ trusthub/
 
 ## Tests
 
-854 tests passing across all modules.
+```bash
+pytest --ignore=tests/e2e        # unit and integration tests
+pytest tests/unit/rwa -v         # RWA module tests
+```
+
+The end-to-end tests need a gateway without sign-in, on your own machine (from the repository
+root):
 
 ```bash
-pytest                           # run all tests
-pytest tests/ -x --tb=short      # stop on first failure
-pytest tests/test_rwa.py -v      # RWA module tests
+TRUSTHUB_GATEWAY_MODE=local uvicorn start-gateway:app --port 8700
+GATEWAY_URL=http://localhost:8700 pytest tests/e2e
 ```
 
 ## Links
@@ -337,7 +347,6 @@ pytest tests/test_rwa.py -v      # RWA module tests
 - **Docs**: https://docs.universaltrusthub.com
 - **Console**: https://console.universaltrusthub.com
 - **Website**: https://www.universaltrusthub.com
-- **PyPI**: https://pypi.org/project/trusthub-sdk/
 
 ## License
 

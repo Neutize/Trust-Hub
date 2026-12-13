@@ -1,7 +1,7 @@
+import { SALES_MAILTO, SDK_MAILTO, SUPPORT_MAILTO } from "@/lib/contact";
+
 const DOCS = "https://docs.universaltrusthub.com";
 const CONSOLE = "https://console.universaltrusthub.com";
-const GITHUB = "https://github.com/smaan712gb/Trust-Hub";
-const PYPI = "https://pypi.org/project/trusthub-sdk/";
 
 export function Footer() {
   return (
@@ -41,18 +41,16 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href={DOCS} className="hover:text-foreground">Documentation</a></li>
               <li><a href={CONSOLE} className="hover:text-foreground">Console Dashboard</a></li>
-              <li><a href={GITHUB} className="hover:text-foreground">GitHub</a></li>
-              <li><a href={PYPI} className="hover:text-foreground">PyPI Package</a></li>
               <li><a href="#pricing" className="hover:text-foreground">Pricing</a></li>
               <li><a href="#security" className="hover:text-foreground">Security Levels</a></li>
             </ul>
           </div>
           <div>
-            <h3 className="font-semibold mb-3">Open Source</h3>
+            <h3 className="font-semibold mb-3">Contact</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href={`${GITHUB}/blob/main/LICENSE`} className="hover:text-foreground">Apache 2.0 License</a></li>
-              <li><a href={`${GITHUB}/issues`} className="hover:text-foreground">Report an Issue</a></li>
-              <li><a href={`${GITHUB}/pulls`} className="hover:text-foreground">Contribute</a></li>
+              <li><a href={SALES_MAILTO} className="hover:text-foreground">Sales</a></li>
+              <li><a href={SDK_MAILTO} className="hover:text-foreground">Request SDK access</a></li>
+              <li><a href={SUPPORT_MAILTO} className="hover:text-foreground">Report an issue</a></li>
               <li><a href={`${DOCS}/docs/architecture-overview`} className="hover:text-foreground">Architecture</a></li>
               <li><a href={`${DOCS}/docs/security-model`} className="hover:text-foreground">Security Model</a></li>
             </ul>
@@ -60,7 +58,7 @@ export function Footer() {
         </div>
         <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Trust Hub. All rights reserved.</p>
-          <p>Post-quantum trust infrastructure for AI agents and humans</p>
+          <p>Trust infrastructure for AI agents and humans</p>
         </div>
       </div>
     </footer>

@@ -20,7 +20,7 @@ export function Security() {
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">NIST Post-Quantum Security Levels</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Choose your security level. All algorithms are NIST-standardized (FIPS 203/204).
+            Choose your security level. The algorithms are the ones NIST standardized in FIPS 203 and FIPS 204.
           </p>
         </motion.div>
 
@@ -64,6 +64,12 @@ export function Security() {
             </tbody>
           </table>
         </motion.div>
+
+        <p className="mt-6 text-sm text-muted-foreground max-w-3xl mx-auto text-center">
+          Current status: Trust Hub uses open-source Python implementations of ML-DSA and ML-KEM whose
+          authors describe them as educational. They are not FIPS 140-3 validated, so do not rely on
+          them yet to protect sensitive production data.
+        </p>
       </div>
     </section>
   );

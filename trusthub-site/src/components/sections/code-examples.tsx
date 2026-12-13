@@ -77,7 +77,7 @@ export function CodeExamples() {
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Developer-First</h2>
           <p className="text-muted-foreground text-lg">
-            pip install trusthub-sdk &mdash; and you&apos;re building with PQC.
+            A Python SDK for agent identity, signing, trust scores and credentials.
           </p>
         </motion.div>
 

@@ -74,6 +74,16 @@ export interface UsageData {
   daily_usage: UsageRecord[];
 }
 
+export interface SessionInfo {
+  org_id: string;
+  tier: string;
+  subscription_status: string | null;
+  stripe_customer_id: string | null;
+  trial_available: boolean;
+  trial_ends_at: string | null;
+  persistent_storage: boolean;
+}
+
 export interface PricingTier {
   name: string;
   price: string;
@@ -89,10 +99,4 @@ export interface PricingData {
     pro: PricingTier;
     enterprise: PricingTier;
   };
-}
-
-export interface BillingStats {
-  total_keys: number;
-  active_keys: number;
-  by_tier: Record<string, number>;
 }

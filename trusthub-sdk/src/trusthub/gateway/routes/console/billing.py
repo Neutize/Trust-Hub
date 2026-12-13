@@ -1,30 +1,126 @@
-"""Console billing routes — API key management, usage, subscription status."""
+"""Console billing routes — API key management, usage, subscription status.
+
+On the hosted gateway every route here acts only on the caller's own organization.
+On a local gateway there is no sign-in and the organization comes from the request.
+"""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
-from pydantic import BaseModel
+import time
+from datetime import datetime
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
 
 from trusthub.billing.models import BillingTier, TIER_LIMITS, FREE_TRIAL_DAYS
 
 router = APIRouter(prefix="/console/billing", tags=["billing"])
+
+LOCAL_ORG = "default"
+SIGNUPS_PER_CLIENT_PER_HOUR = 5
+SIGNUPS_PER_HOUR = 60
+
+
+# ── Access ──────────────────────────────────────────────────────────────────
+
+
+def _org_for(request: Request, requested: str | None) -> str:
+    """The org this call may act on. Asking for someone else's org is refused."""
+    principal = getattr(request.state, "principal", None)
+    if principal is None:
+        return requested or LOCAL_ORG
+    if principal.is_service:
+        if not requested:
+            raise HTTPException(status_code=400, detail="org_id is required")
+        return requested
+    if requested and requested != principal.org_id:
+        raise HTTPException(status_code=403, detail="This key belongs to another organization.")
+    return principal.org_id
+
+
+def _require_service(request: Request) -> None:
+    """Allow only the console server (or a local gateway, which has no sign-in)."""
+    principal = getattr(request.state, "principal", None)
+    if principal is not None and not principal.is_service:
+        raise HTTPException(status_code=403, detail="Not available to API keys.")
 
 
 # ── Request Models ──────────────────────────────────────────────────────────
 
 
 class CreateKeyRequest(BaseModel):
-    org_id: str
+    org_id: str | None = None
     name: str = "Default"
     start_trial: bool = False
 
 
+class SignupRequest(BaseModel):
+    # Lowercase letters, digits and hyphens: the org id becomes part of a DID.
+    org_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$")
+    start_trial: bool = False
+    client_id: str = Field(default="unknown", max_length=128)
+
+
 class UpgradeTierRequest(BaseModel):
     org_id: str
-    tier: str  # "pro" or "enterprise"
+    tier: BillingTier
+    status: str = "active"
     stripe_subscription_id: str | None = None
     stripe_customer_id: str | None = None
     stripe_price_id: str | None = None
+    current_period_start: datetime | None = None
+    current_period_end: datetime | None = None
+    cancel_at_period_end: bool = False
+
+
+# ── Sign-up and session ─────────────────────────────────────────────────────
+
+
+def _check_signup_rate(request: Request, client_id: str) -> None:
+    now = time.monotonic()
+    recent: list[tuple[float, str]] = [
+        entry
+        for entry in getattr(request.app.state, "recent_signups", [])
+        if now - entry[0] < 3600
+    ]
+    from_client = sum(1 for _, client in recent if client == client_id)
+    if from_client >= SIGNUPS_PER_CLIENT_PER_HOUR or len(recent) >= SIGNUPS_PER_HOUR:
+        raise HTTPException(status_code=429, detail="Too many sign-ups. Try again later.")
+    recent.append((now, client_id))
+    request.app.state.recent_signups = recent
+
+
+@router.post("/signup")
+async def sign_up(request: Request, body: SignupRequest):
+    """Create a new organization and its first API key (called by the console server)."""
+    _require_service(request)
+    _check_signup_rate(request, body.client_id)
+    key_mgr = request.app.state.key_manager
+    if not key_mgr.claim_org(body.org_id):
+        raise HTTPException(status_code=409, detail="That organization name is taken.")
+    raw_key, key_record = key_mgr.create_key(
+        org_id=body.org_id, name="First key", start_trial=body.start_trial
+    )
+    return {"api_key": raw_key, "org_id": body.org_id, "tier": key_record.tier.value}
+
+
+@router.get("/session")
+async def get_session(request: Request):
+    """Describe the signed-in organization and its plan."""
+    org_id = _org_for(request, None)
+    key_mgr = request.app.state.key_manager
+    tier = key_mgr.effective_tier(org_id)
+    sub = key_mgr.get_subscription(org_id)
+    trial_end = key_mgr.trial_ends_at(org_id)
+    return {
+        "org_id": org_id,
+        "tier": tier.value,
+        "subscription_status": sub["status"] if sub else None,
+        "stripe_customer_id": sub.get("stripe_customer_id") if sub else None,
+        "trial_available": key_mgr.trial_available(org_id),
+        "trial_ends_at": trial_end.isoformat() if trial_end else None,
+        "persistent_storage": getattr(request.app.state, "persistent_storage", False),
+    }
 
 
 # ── API Key Management ──────────────────────────────────────────────────────
@@ -35,7 +131,7 @@ async def create_api_key(request: Request, body: CreateKeyRequest):
     """Create a new API key for an organization."""
     key_mgr = request.app.state.key_manager
     raw_key, key_record = key_mgr.create_key(
-        org_id=body.org_id,
+        org_id=_org_for(request, body.org_id),
         name=body.name,
         start_trial=body.start_trial,
     )
@@ -53,10 +149,10 @@ async def create_api_key(request: Request, body: CreateKeyRequest):
 
 
 @router.get("/keys")
-async def list_api_keys(request: Request, org_id: str):
+async def list_api_keys(request: Request, org_id: str | None = None):
     """List API keys for an organization (masked)."""
     key_mgr = request.app.state.key_manager
-    keys = key_mgr.get_keys_for_org(org_id)
+    keys = key_mgr.get_keys_for_org(_org_for(request, org_id))
     return {
         "keys": [
             {
@@ -80,6 +176,17 @@ async def list_api_keys(request: Request, org_id: str):
 async def revoke_api_key(request: Request, key_id: str):
     """Revoke an API key."""
     key_mgr = request.app.state.key_manager
+    if getattr(request.state, "principal", None) is not None:
+        key = key_mgr.get_key(key_id)
+        # Another org's key looks the same as one that does not exist.
+        if key is None or key.org_id != _org_for(request, None):
+            return {"status": "not_found", "message": "Key not found or already revoked"}
+        active = [k for k in key_mgr.get_keys_for_org(key.org_id) if not k.revoked]
+        if [k.key_id for k in active] == [key_id]:
+            raise HTTPException(
+                status_code=409,
+                detail="This is your only key. Create another one before revoking it.",
+            )
     success = key_mgr.revoke_key(key_id)
     if not success:
         return {"status": "not_found", "message": "Key not found or already revoked"}
@@ -92,20 +199,21 @@ async def revoke_api_key(request: Request, key_id: str):
 @router.get("/subscription/{org_id}")
 async def get_subscription(request: Request, org_id: str):
     """Get current subscription status for an organization."""
+    org_id = _org_for(request, org_id)
     key_mgr = request.app.state.key_manager
     sub = key_mgr.get_subscription(org_id)
+    tier = key_mgr.effective_tier(org_id)
     if not sub:
         return {
             "org_id": org_id,
-            "tier": "free",
-            "status": "active",
-            "limits": TIER_LIMITS[BillingTier.FREE].model_dump(),
+            "tier": tier.value,
+            "status": "active" if tier == BillingTier.FREE else "trialing",
+            "limits": TIER_LIMITS[tier].model_dump(),
             "subscription": None,
         }
-    tier = BillingTier(sub["tier"])
     return {
         "org_id": org_id,
-        "tier": sub["tier"],
+        "tier": tier.value,
         "status": sub["status"],
         "limits": TIER_LIMITS[tier].model_dump(),
         "subscription": {
@@ -120,16 +228,21 @@ async def get_subscription(request: Request, org_id: str):
 
 @router.post("/subscription")
 async def update_subscription(request: Request, body: UpgradeTierRequest):
-    """Update an organization's subscription tier (called by Stripe webhook handler)."""
+    """Store an organization's subscription (called by the console's Stripe webhook)."""
+    _require_service(request)
     key_mgr = request.app.state.key_manager
-    tier = BillingTier(body.tier)
     key_mgr.save_subscription(
         org_id=body.org_id,
-        tier=tier,
+        tier=body.tier,
+        status=body.status,
         stripe_subscription_id=body.stripe_subscription_id,
         stripe_customer_id=body.stripe_customer_id,
         stripe_price_id=body.stripe_price_id,
+        current_period_start=body.current_period_start,
+        current_period_end=body.current_period_end,
+        cancel_at_period_end=body.cancel_at_period_end,
     )
+    tier = key_mgr.effective_tier(body.org_id)
     return {
         "status": "updated",
         "org_id": body.org_id,
@@ -144,14 +257,13 @@ async def update_subscription(request: Request, body: UpgradeTierRequest):
 @router.get("/usage/{org_id}")
 async def get_usage(request: Request, org_id: str, days: int = 30):
     """Get usage data for an organization."""
+    org_id = _org_for(request, org_id)
     usage_meter = request.app.state.usage_meter
     records = usage_meter.get_usage_for_org(org_id, days=days)
     totals = usage_meter.get_org_totals(org_id)
 
     # Get current tier limits
-    key_mgr = request.app.state.key_manager
-    sub = key_mgr.get_subscription(org_id)
-    tier = BillingTier(sub["tier"]) if sub else BillingTier.FREE
+    tier = request.app.state.key_manager.effective_tier(org_id)
     limits = TIER_LIMITS[tier]
 
     return {
@@ -189,14 +301,14 @@ async def get_pricing(request: Request):
                 "name": "Community",
                 "price": "$0",
                 "price_monthly": 0,
-                "description": "For individual developers and open-source projects",
+                "description": "For individual developers",
                 "limits": TIER_LIMITS[BillingTier.FREE].model_dump(),
             },
             "pro": {
                 "name": "Pro",
                 "price": "$99/mo",
                 "price_monthly": 99,
-                "description": "For teams building production AI agent systems",
+                "description": "For teams building AI agent systems",
                 "limits": TIER_LIMITS[BillingTier.PRO].model_dump(),
             },
             "enterprise": {
@@ -213,5 +325,6 @@ async def get_pricing(request: Request):
 @router.get("/stats")
 async def get_billing_stats(request: Request):
     """Get billing overview stats."""
+    _require_service(request)
     key_mgr = request.app.state.key_manager
     return key_mgr.get_stats()

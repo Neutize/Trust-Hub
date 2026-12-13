@@ -2,11 +2,15 @@ import { apiClient } from "../api-client";
 import type {
   APIKey,
   CreateKeyResponse,
+  SessionInfo,
   SubscriptionInfo,
   UsageData,
   PricingData,
-  BillingStats,
 } from "../types/billing";
+
+export async function getSession(): Promise<SessionInfo> {
+  return apiClient.get("/console/billing/session");
+}
 
 export async function createAPIKey(
   orgId: string,
@@ -40,6 +44,3 @@ export async function getPricing(): Promise<PricingData> {
   return apiClient.get("/console/billing/pricing");
 }
 
-export async function getBillingStats(): Promise<BillingStats> {
-  return apiClient.get("/console/billing/stats");
-}

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Trust Hub Documentation",
-  description: "Developer documentation for Trust Hub post-quantum trust infrastructure SDK",
+  description: "Developer documentation for the Trust Hub SDK, gateway and console",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

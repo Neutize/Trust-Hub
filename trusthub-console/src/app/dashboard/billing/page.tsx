@@ -1,65 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BarChart3, Building2, Check, Clock, Copy, Key, Plus, Trash2, Zap } from "lucide-react";
+import { StatCard } from "@/components/shared/stat-card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   useAPIKeys,
   useCreateAPIKey,
+  usePricing,
   useRevokeAPIKey,
+  useSession,
   useSubscription,
   useUsage,
-  usePricing,
 } from "@/lib/hooks/use-billing";
-import {
-  Key,
-  Plus,
-  Trash2,
-  Copy,
-  Check,
-  Shield,
-  Zap,
-  Building2,
-  BarChart3,
-  Clock,
-  AlertTriangle,
-} from "lucide-react";
+import { CONTACT_EMAIL, SALES_MAILTO } from "@/lib/contact";
 
-const DEFAULT_ORG = "default";
+const PAID_STATUSES = ["active", "trialing", "past_due"];
 
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      onClick={() => {
-        navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }}
-      className="p-1 hover:bg-zinc-700 rounded"
-    >
-      {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4 text-zinc-400" />}
-    </button>
-  );
+/** Ask our server for a Stripe page and go there. Throws the message to show on failure. */
+async function openStripe(path: string, field: "checkoutUrl" | "portalUrl") {
+  const res = await fetch(path, { method: "POST" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data[field]) {
+    throw new Error(data.error || "We could not open the payment page. Try again.");
+  }
+  window.location.assign(data[field]);
 }
 
-function TierBadge({ tier }: { tier: string }) {
-  const colors: Record<string, string> = {
-    free: "bg-zinc-700 text-zinc-300",
-    pro: "bg-blue-900/50 text-blue-300 border border-blue-700",
-    enterprise: "bg-purple-900/50 text-purple-300 border border-purple-700",
-  };
-  return (
-    <span className={`px-2 py-0.5 rounded text-xs font-medium ${colors[tier] || colors.free}`}>
-      {tier.toUpperCase()}
-    </span>
-  );
-}
+const formatDay = (iso: string) => new Date(iso).toLocaleDateString();
 
 export default function BillingPage() {
-  const [orgId, setOrgId] = useState(DEFAULT_ORG);
-  const [newKeyName, setNewKeyName] = useState("");
-  const [startTrial, setStartTrial] = useState(false);
-  const [createdKey, setCreatedKey] = useState<string | null>(null);
+  const [checkout, setCheckout] = useState<string | null>(null);
+  useEffect(() => {
+    setCheckout(new URLSearchParams(window.location.search).get("checkout"));
+  }, []);
 
+  // After paying, Stripe tells us within seconds; keep looking until it does.
+  const [waiting, setWaiting] = useState(false);
+  const { data: session, error: sessionError } = useSession(waiting ? 3000 : false);
+  const paid = !!session?.subscription_status && PAID_STATUSES.includes(session.subscription_status);
+  useEffect(() => setWaiting(checkout === "success" && !paid), [checkout, paid]);
+
+  const orgId = session?.org_id ?? "";
   const { data: keysData, isLoading: keysLoading } = useAPIKeys(orgId);
   const { data: subscription } = useSubscription(orgId);
   const { data: usage } = useUsage(orgId);
@@ -67,257 +52,250 @@ export default function BillingPage() {
   const createKey = useCreateAPIKey();
   const revokeKey = useRevokeAPIKey();
 
-  const handleCreateKey = () => {
+  const [newKeyName, setNewKeyName] = useState("");
+  const [createdKey, setCreatedKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const goToStripe = async (path: string, field: "checkoutUrl" | "portalUrl") => {
+    setOpening(true);
+    setError(null);
+    try {
+      await openStripe(path, field);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+      setOpening(false);
+    }
+  };
+
+  const handleCreateKey = () =>
     createKey.mutate(
-      { orgId, name: newKeyName || "Default", startTrial },
+      { orgId, name: newKeyName || "Default" },
       {
         onSuccess: (data) => {
           setCreatedKey(data.api_key);
+          setCopied(false);
           setNewKeyName("");
         },
       }
     );
-  };
 
+  if (sessionError) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        Billing is not available right now. Email {CONTACT_EMAIL} if this continues.
+      </p>
+    );
+  }
+
+  const details = subscription?.subscription;
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-zinc-100">Billing & API Keys</h1>
-        <p className="text-zinc-400 mt-1">Manage your subscription, API keys, and usage</p>
+        <h1 className="text-3xl font-bold">Billing & API Keys</h1>
+        <p className="text-muted-foreground mt-1">Your plan, payments, API keys and usage</p>
       </div>
 
-      {/* Org Selector */}
-      <div className="flex items-center gap-3">
-        <label className="text-sm text-zinc-400">Organization:</label>
-        <input
-          type="text"
-          value={orgId}
-          onChange={(e) => setOrgId(e.target.value)}
-          className="bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-sm text-zinc-200 w-48"
-        />
-      </div>
+      {checkout === "success" && (
+        <p role="status" className="rounded-md border border-border bg-muted p-4 text-sm">
+          {paid
+            ? "Thank you. Your Pro plan is on."
+            : "Thank you. We are waiting for Stripe to confirm; this usually takes a few seconds."}
+        </p>
+      )}
+      {checkout === "cancelled" && (
+        <p role="status" className="rounded-md border border-border bg-muted p-4 text-sm">
+          Checkout was cancelled. Nothing was charged.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-md border border-destructive p-4 text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
-      {/* Current Plan */}
-      {subscription && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-3">
-                <Shield className="w-5 h-5 text-blue-400" />
-                <h2 className="text-lg font-semibold text-zinc-100">Current Plan</h2>
-                <TierBadge tier={subscription.tier} />
-              </div>
-              <p className="text-zinc-400 mt-1 text-sm">
-                {subscription.tier === "free"
-                  ? "30 req/min, 1,000 req/day, 25 DIDs"
-                  : subscription.tier === "pro"
-                    ? "120 req/min, 50,000 req/day, 500 DIDs"
-                    : "600 req/min, 500,000 req/day, 10,000 DIDs"}
+      {session && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-3">
+              Current plan <Badge>{session.tier.toUpperCase()}</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm text-muted-foreground">
+            {session.subscription_status === "past_due" && (
+              <p className="text-destructive">
+                Your last payment failed. Update your card under Manage billing to keep your plan.
               </p>
-            </div>
-            {subscription.tier === "free" && (
-              <a
-                href="#pricing"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-sm font-medium"
-              >
-                Upgrade to Pro
-              </a>
             )}
-          </div>
-          {subscription.subscription?.current_period_end && (
-            <p className="text-xs text-zinc-500 mt-3">
-              <Clock className="w-3 h-3 inline mr-1" />
-              Current period ends: {new Date(subscription.subscription.current_period_end).toLocaleDateString()}
-            </p>
-          )}
-        </div>
+            {details?.current_period_end && paid && (
+              <p>
+                {details.cancel_at_period_end ? "Ends on " : "Renews on "}
+                {formatDay(details.current_period_end)}
+              </p>
+            )}
+            {!paid && session.trial_ends_at && (
+              <p>
+                {new Date(session.trial_ends_at) > new Date() ? "Trial ends on " : "Trial ended on "}
+                {formatDay(session.trial_ends_at)}
+              </p>
+            )}
+            {session.stripe_customer_id && (
+              <Button
+                variant="outline"
+                disabled={opening}
+                onClick={() => goToStripe("/api/billing/portal", "portalUrl")}
+              >
+                Manage billing or cancel
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       )}
 
-      {/* Usage Overview */}
       {usage && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-            <div className="flex items-center gap-2 text-zinc-400 text-sm mb-1">
-              <BarChart3 className="w-4 h-4" />
-              Total Requests
-            </div>
-            <p className="text-2xl font-bold text-zinc-100">{usage.totals.total_requests.toLocaleString()}</p>
-            <p className="text-xs text-zinc-500">{usage.limits.requests_per_day.toLocaleString()}/day limit</p>
-          </div>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-            <div className="flex items-center gap-2 text-zinc-400 text-sm mb-1">
-              <Zap className="w-4 h-4" />
-              DIDs Created
-            </div>
-            <p className="text-2xl font-bold text-zinc-100">{usage.totals.total_dids_created}</p>
-            <p className="text-xs text-zinc-500">{usage.limits.max_dids} max</p>
-          </div>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-            <div className="flex items-center gap-2 text-zinc-400 text-sm mb-1">
-              <Building2 className="w-4 h-4" />
-              Skills Registered
-            </div>
-            <p className="text-2xl font-bold text-zinc-100">{usage.totals.total_skills_registered}</p>
-            <p className="text-xs text-zinc-500">{usage.limits.max_skills} max</p>
-          </div>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-            <div className="flex items-center gap-2 text-zinc-400 text-sm mb-1">
-              <Clock className="w-4 h-4" />
-              Rate Limit
-            </div>
-            <p className="text-2xl font-bold text-zinc-100">{usage.limits.requests_per_minute}</p>
-            <p className="text-xs text-zinc-500">requests/minute</p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            title="Total requests"
+            value={usage.totals.total_requests.toLocaleString()}
+            description={`${usage.limits.requests_per_day.toLocaleString()} a day allowed`}
+            icon={<BarChart3 className="w-4 h-4" />}
+          />
+          <StatCard
+            title="DIDs created"
+            value={usage.totals.total_dids_created}
+            description={`${usage.limits.max_dids} allowed`}
+            icon={<Zap className="w-4 h-4" />}
+          />
+          <StatCard
+            title="Skills registered"
+            value={usage.totals.total_skills_registered}
+            description={`${usage.limits.max_skills} allowed`}
+            icon={<Building2 className="w-4 h-4" />}
+          />
+          <StatCard
+            title="Rate limit"
+            value={usage.limits.requests_per_minute}
+            description="requests a minute"
+            icon={<Clock className="w-4 h-4" />}
+          />
         </div>
       )}
 
-      {/* API Keys */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Key className="w-5 h-5 text-yellow-400" />
-            <h2 className="text-lg font-semibold text-zinc-100">API Keys</h2>
-          </div>
-        </div>
-
-        {/* Created Key Banner */}
-        {createdKey && (
-          <div className="bg-green-900/30 border border-green-700 rounded-lg p-4 mb-4">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm font-medium text-green-300">
-                API key created — copy it now, it won&apos;t be shown again!
-              </span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-900 rounded px-3 py-2">
-              <code className="text-sm text-green-300 font-mono flex-1">{createdKey}</code>
-              <CopyButton text={createdKey} />
-            </div>
-            <button
-              onClick={() => setCreatedKey(null)}
-              className="mt-2 text-xs text-zinc-400 hover:text-zinc-300"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {/* Create New Key */}
-        <div className="flex items-center gap-3 mb-4 pb-4 border-b border-zinc-800">
-          <input
-            type="text"
-            placeholder="Key name (e.g. Production)"
-            value={newKeyName}
-            onChange={(e) => setNewKeyName(e.target.value)}
-            className="bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-sm text-zinc-200 flex-1"
-          />
-          <label className="flex items-center gap-2 text-sm text-zinc-400">
-            <input
-              type="checkbox"
-              checked={startTrial}
-              onChange={(e) => setStartTrial(e.target.checked)}
-              className="rounded"
-            />
-            Start 14-day Pro trial
-          </label>
-          <button
-            onClick={handleCreateKey}
-            disabled={createKey.isPending}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-700 text-white rounded text-sm font-medium flex items-center gap-1"
-          >
-            <Plus className="w-4 h-4" />
-            Create Key
-          </button>
-        </div>
-
-        {/* Key List */}
-        {keysLoading ? (
-          <div className="text-zinc-500 text-sm">Loading keys...</div>
-        ) : keysData?.keys?.length ? (
-          <div className="space-y-2">
-            {keysData.keys.map((key) => (
-              <div
-                key={key.key_id}
-                className={`flex items-center justify-between p-3 rounded border ${
-                  key.revoked
-                    ? "bg-zinc-900/50 border-zinc-800 opacity-50"
-                    : "bg-zinc-800/50 border-zinc-700"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Key className="w-4 h-4 text-zinc-500" />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-zinc-200">{key.name}</span>
-                      <TierBadge tier={key.tier} />
-                      {key.revoked && (
-                        <span className="text-xs text-red-400 bg-red-900/30 px-1.5 py-0.5 rounded">
-                          Revoked
-                        </span>
-                      )}
-                    </div>
-                    <code className="text-xs text-zinc-500 font-mono">{key.key_prefix}</code>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-xs text-zinc-500">
-                  {key.trial_ends_at && (
-                    <span>Trial ends: {new Date(key.trial_ends_at).toLocaleDateString()}</span>
-                  )}
-                  {key.last_used_at && (
-                    <span>Last used: {new Date(key.last_used_at).toLocaleDateString()}</span>
-                  )}
-                  {!key.revoked && (
-                    <button
-                      onClick={() => revokeKey.mutate(key.key_id)}
-                      className="p-1 hover:bg-red-900/30 rounded text-zinc-500 hover:text-red-400"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Key className="w-5 h-5" /> API keys
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {createdKey && (
+            <div className="rounded-md border border-border bg-muted p-4 space-y-2">
+              <p className="text-sm font-medium">Copy this key now. It will not be shown again.</p>
+              <code className="block break-all text-sm">{createdKey}</code>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(createdKey);
+                    setCopied(true);
+                  }}
+                >
+                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setCreatedKey(null)}>
+                  I saved it
+                </Button>
               </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-zinc-500">No API keys yet. Create one to get started.</p>
-        )}
-      </div>
+            </div>
+          )}
 
-      {/* Pricing Table */}
-      {pricing && (
-        <div id="pricing">
-          <h2 className="text-lg font-semibold text-zinc-100 mb-4">Plans & Pricing</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {Object.entries(pricing.tiers).map(([key, tier]) => (
-              <div
-                key={key}
-                className={`bg-zinc-900 border rounded-lg p-6 ${
-                  key === "pro" ? "border-blue-600 ring-1 ring-blue-600/50" : "border-zinc-800"
-                }`}
-              >
-                <div className="mb-4">
-                  <h3 className="text-lg font-bold text-zinc-100">{tier.name}</h3>
-                  <p className="text-2xl font-bold text-zinc-100 mt-1">{tier.price}</p>
-                  <p className="text-sm text-zinc-400 mt-1">{tier.description}</p>
-                </div>
-                <ul className="space-y-2 text-sm text-zinc-300">
-                  <li>{tier.limits.requests_per_day.toLocaleString()} requests/day</li>
-                  <li>{tier.limits.max_dids.toLocaleString()} DIDs</li>
-                  <li>{tier.limits.max_skills.toLocaleString()} Skills</li>
-                  <li>{tier.limits.max_orgs} Organizations</li>
-                  {tier.limits.federation_enabled && <li>Federation</li>}
-                  {tier.limits.adr_enabled && <li>ADR (Threat Detection)</li>}
-                  {tier.limits.aarts_enabled && <li>AARTS (Runtime Safety)</li>}
-                  {tier.limits.beacon_enabled && <li>Beacon (Threat Intel)</li>}
-                  {tier.limits.priority_support && <li>Priority Support</li>}
-                </ul>
-                {key === "pro" && subscription?.tier === "free" && (
-                  <p className="mt-4 text-xs text-blue-400">
-                    {pricing.free_trial_days}-day free trial available
-                  </p>
+          <div className="flex items-center gap-3">
+            <Input
+              aria-label="Key name"
+              placeholder="Key name (for example Production)"
+              value={newKeyName}
+              onChange={(e) => setNewKeyName(e.target.value)}
+            />
+            <Button onClick={handleCreateKey} disabled={!orgId || createKey.isPending}>
+              <Plus className="w-4 h-4" /> Create key
+            </Button>
+          </div>
+
+          {keysLoading && <p className="text-sm text-muted-foreground">Loading keys...</p>}
+          {keysData?.keys.map((key) => (
+            <div
+              key={key.key_id}
+              className="flex items-center justify-between rounded-md border border-border p-3"
+            >
+              <div>
+                <span className="text-sm font-medium">{key.name}</span>
+                {key.revoked && <Badge variant="destructive" className="ml-2">Revoked</Badge>}
+                <code className="block text-xs text-muted-foreground">{key.key_prefix}</code>
+              </div>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                {key.last_used_at && <span>Last used {formatDay(key.last_used_at)}</span>}
+                {!key.revoked && keysData.keys.filter((k) => !k.revoked).length > 1 && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Revoke ${key.name}`}
+                    onClick={() => revokeKey.mutate(key.key_id)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 )}
               </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {pricing && session && (
+        <div id="pricing">
+          <h2 className="text-lg font-semibold mb-4">Plans</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {Object.entries(pricing.tiers).map(([name, tier]) => (
+              <Card key={name}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{tier.name}</CardTitle>
+                  <p className="text-2xl font-bold">{tier.price}</p>
+                  <p className="text-sm text-muted-foreground">{tier.description}</p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-1 text-sm">
+                    <li>{tier.limits.requests_per_day.toLocaleString()} requests a day</li>
+                    <li>{tier.limits.max_dids.toLocaleString()} DIDs</li>
+                    <li>{tier.limits.max_skills.toLocaleString()} skills</li>
+                    {tier.limits.federation_enabled && <li>Federation</li>}
+                    {tier.limits.adr_enabled && <li>ADR (threat detection)</li>}
+                    {tier.limits.aarts_enabled && <li>AARTS (runtime safety)</li>}
+                    {tier.limits.beacon_enabled && <li>Beacon (threat intelligence)</li>}
+                    {tier.limits.audit_export_enabled && <li>Audit export</li>}
+                    {tier.limits.priority_support && <li>Priority support</li>}
+                  </ul>
+                  {name === "pro" && !paid && (
+                    <Button
+                      className="w-full"
+                      disabled={opening}
+                      onClick={() => goToStripe("/api/billing/checkout", "checkoutUrl")}
+                    >
+                      {opening
+                        ? "Opening Stripe..."
+                        : session.trial_available
+                          ? `Start ${pricing.free_trial_days}-day free trial`
+                          : "Upgrade to Pro"}
+                    </Button>
+                  )}
+                  {name === "enterprise" && (
+                    <a className="block text-center text-sm font-medium underline" href={SALES_MAILTO}>
+                      Contact sales
+                    </a>
+                  )}
+                </CardContent>
+              </Card>
             ))}
           </div>
         </div>

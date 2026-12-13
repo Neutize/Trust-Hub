@@ -76,6 +76,10 @@ TIER_LIMITS: dict[BillingTier, TierLimits] = {
 
 FREE_TRIAL_DAYS = 14
 
+# Stripe statuses that keep a plan. "past_due" is the window in which Stripe is still
+# retrying the card; once it gives up the status becomes "canceled" or "unpaid".
+ENTITLED_STATUSES = frozenset({"active", "trialing", "past_due"})
+
 
 class APIKey(BaseModel):
     """An API key issued to a customer."""

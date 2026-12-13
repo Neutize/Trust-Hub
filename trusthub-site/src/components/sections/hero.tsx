@@ -20,7 +20,7 @@ export function Hero() {
         >
           <div className="inline-flex items-center gap-2 bg-muted border border-border rounded-full px-4 py-1.5 mb-8">
             <span className="w-2 h-2 rounded-full bg-trust-high animate-pulse" />
-            <span className="text-sm text-muted-foreground">Now Live — Post-Quantum Secure</span>
+            <span className="text-sm text-muted-foreground">Now live — built on NIST post-quantum algorithms</span>
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold leading-tight mb-6">
@@ -29,8 +29,8 @@ export function Hero() {
           </h1>
 
           <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-10">
-            Post-quantum cryptographic identity, verifiable credentials, and trust scoring
-            for AI agents and humans. Quantum-resistant from day one.
+            Verifiable identity, credentials, and trust scoring for AI agents and humans,
+            using the NIST post-quantum algorithms ML-DSA and ML-KEM.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -55,7 +55,7 @@ export function Hero() {
           transition={{ delay: 1, duration: 1 }}
           className="mt-16 text-sm text-muted-foreground"
         >
-          <p className="font-medium">12 products · 854+ tests · 60 docs pages · Apache 2.0</p>
+          <p className="font-medium">12 products · 750+ automated tests · Python SDK licensed under Apache 2.0</p>
           <div className="flex items-center justify-center gap-8 mt-4 opacity-50">
             <span className="font-mono">ML-DSA-65</span>
             <span>|</span>

@@ -12,6 +12,7 @@ from pathlib import Path
 from trusthub.billing.models import (
     APIKey,
     BillingTier,
+    ENTITLED_STATUSES,
     FREE_TRIAL_DAYS,
     TIER_LIMITS,
 )
@@ -62,15 +63,73 @@ class APIKeyManager:
                 created_at TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_subs_org ON subscriptions(org_id);
+
+            CREATE TABLE IF NOT EXISTS organizations (
+                org_id TEXT PRIMARY KEY,
+                created_at TEXT NOT NULL
+            );
         """)
         self._conn.commit()
+
+    # ── Organizations ───────────────────────────────────────────────────
+
+    def claim_org(self, org_id: str) -> bool:
+        """Reserve an org id for a new customer. Returns False if it is taken."""
+        taken = self._conn.execute(
+            """SELECT 1 FROM api_keys WHERE org_id = ?
+               UNION SELECT 1 FROM subscriptions WHERE org_id = ?""",
+            (org_id, org_id),
+        ).fetchone()
+        if taken:
+            return False
+        try:
+            self._conn.execute(
+                "INSERT INTO organizations (org_id, created_at) VALUES (?, ?)",
+                (org_id, datetime.now(timezone.utc).isoformat()),
+            )
+        except sqlite3.IntegrityError:
+            return False
+        self._conn.commit()
+        return True
+
+    def trial_ends_at(self, org_id: str) -> datetime | None:
+        """When the org's trial ends or ended. None if it never had one."""
+        row = self._conn.execute(
+            "SELECT MIN(trial_ends_at) FROM api_keys WHERE org_id = ?", (org_id,)
+        ).fetchone()
+        return datetime.fromisoformat(row[0]) if row[0] else None
+
+    def trial_available(self, org_id: str) -> bool:
+        """An org gets one trial. A past trial or paid subscription uses it up."""
+        if self.trial_ends_at(org_id) is not None:
+            return False
+        row = self._conn.execute(
+            """SELECT 1 FROM subscriptions
+               WHERE org_id = ? AND stripe_subscription_id IS NOT NULL""",
+            (org_id,),
+        ).fetchone()
+        return row is None
+
+    def effective_tier(self, org_id: str) -> BillingTier:
+        """The tier an org is entitled to now: live subscription, else trial, else free."""
+        rows = self._conn.execute(
+            "SELECT tier, status FROM subscriptions WHERE org_id = ?", (org_id,)
+        ).fetchall()
+        tiers = {r["tier"] for r in rows if r["status"] in ENTITLED_STATUSES}
+        for tier in (BillingTier.ENTERPRISE, BillingTier.PRO):
+            if tier.value in tiers:
+                return tier
+        trial_end = self.trial_ends_at(org_id)
+        if trial_end and trial_end > datetime.now(timezone.utc):
+            return BillingTier.PRO
+        return BillingTier.FREE
 
     # ── Key Generation ──────────────────────────────────────────────────
 
     def create_key(
         self,
         org_id: str,
-        tier: BillingTier = BillingTier.FREE,
+        tier: BillingTier | None = None,
         name: str = "Default",
         start_trial: bool = False,
     ) -> tuple[str, APIKey]:
@@ -78,7 +137,13 @@ class APIKeyManager:
 
         The raw key is only returned once — store it securely.
         Format: th_live_{32 random chars}
+
+        The key gets the org's current tier unless ``tier`` is given. A trial is
+        only started if the org has not had one before.
         """
+        start_trial = start_trial and self.trial_available(org_id)
+        if tier is None:
+            tier = BillingTier.PRO if start_trial else self.effective_tier(org_id)
         raw_secret = secrets.token_urlsafe(32)
         raw_key = f"th_live_{raw_secret}"
         key_hash = hashlib.sha256(raw_key.encode()).hexdigest()
@@ -135,18 +200,15 @@ class APIKeyManager:
         if key.expires_at and key.expires_at < datetime.now(timezone.utc):
             return None
 
-        # Check trial expiration — downgrade to FREE if trial ended
-        if key.trial_ends_at and key.trial_ends_at < datetime.now(timezone.utc):
-            if key.tier != BillingTier.FREE:
-                # Check if they have an active subscription
-                sub = self.get_subscription(key.org_id)
-                if not sub or sub.get("status") != "active":
-                    self._conn.execute(
-                        "UPDATE api_keys SET tier = ? WHERE key_id = ?",
-                        (BillingTier.FREE.value, key.key_id),
-                    )
-                    self._conn.commit()
-                    key.tier = BillingTier.FREE
+        # The tier follows the org's subscription or trial, so a trial that ended or
+        # a plan that was canceled takes effect on the next request.
+        tier = self.effective_tier(key.org_id)
+        if key.tier != tier:
+            self._conn.execute(
+                "UPDATE api_keys SET tier = ? WHERE key_id = ?", (tier.value, key.key_id)
+            )
+            self._conn.commit()
+            key.tier = tier
 
         # Update last_used_at
         now = datetime.now(timezone.utc)
@@ -204,28 +266,38 @@ class APIKeyManager:
         stripe_price_id: str | None = None,
         current_period_start: datetime | None = None,
         current_period_end: datetime | None = None,
+        cancel_at_period_end: bool = False,
     ) -> None:
+        """Store the current state of a subscription. Safe to call repeatedly."""
         from uuid import uuid4
         now = datetime.now(timezone.utc)
+        if stripe_subscription_id is None and tier == BillingTier.FREE:
+            # An explicit move to the free plan ends whatever the org had.
+            self._conn.execute(
+                "UPDATE subscriptions SET status = 'canceled' WHERE org_id = ?", (org_id,)
+            )
         self._conn.execute(
             """INSERT OR REPLACE INTO subscriptions
                (subscription_id, org_id, tier, status, stripe_subscription_id,
                 stripe_customer_id, stripe_price_id, current_period_start,
-                current_period_end, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                current_period_end, cancel_at_period_end, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (uuid4().hex, org_id, tier.value, status, stripe_subscription_id,
              stripe_customer_id, stripe_price_id,
              current_period_start.isoformat() if current_period_start else None,
              current_period_end.isoformat() if current_period_end else None,
+             int(cancel_at_period_end),
              now.isoformat()),
         )
         self._conn.commit()
-        # Update all org keys to new tier
-        self.update_tier(org_id, tier)
+        self.update_tier(org_id, self.effective_tier(org_id))
 
     def get_subscription(self, org_id: str) -> dict | None:
+        # A live subscription wins over a later-recorded canceled one.
         row = self._conn.execute(
-            "SELECT * FROM subscriptions WHERE org_id = ? ORDER BY created_at DESC LIMIT 1",
+            """SELECT * FROM subscriptions WHERE org_id = ?
+               ORDER BY status IN ('active', 'trialing', 'past_due') DESC, created_at DESC
+               LIMIT 1""",
             (org_id,),
         ).fetchone()
         return dict(row) if row else None
@@ -250,7 +322,7 @@ class APIKeyManager:
                 (stripe_sub_id,),
             ).fetchone()
             if row:
-                self.update_tier(row["org_id"], BillingTier.FREE)
+                self.update_tier(row["org_id"], self.effective_tier(row["org_id"]))
 
     # ── Stats ───────────────────────────────────────────────────────────
 

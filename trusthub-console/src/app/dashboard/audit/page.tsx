@@ -34,7 +34,7 @@ export default function AuditPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Audit Log</h1>
-          <p className="text-muted-foreground mt-1">SHA3-256 hash-chained tamper-proof audit trail</p>
+          <p className="text-muted-foreground mt-1">SHA3-256 hash-chained tamper-evident audit trail</p>
         </div>
         <div className="flex gap-2">
           <Link href="/dashboard/audit/stats"><Button variant="outline">Stats</Button></Link>
