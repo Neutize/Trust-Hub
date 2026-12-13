@@ -2,53 +2,83 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from fastapi import HTTPException, Request
+from pydantic import AfterValidator, BaseModel, Field
+
+from trusthub.policy.matching import MAX_VALUE
+
+
+def _simple_wildcards(pattern: str) -> str:
+    if "[" in pattern:
+        raise ValueError("use * or ? as a wildcard, not [ ]")
+    return pattern
+
+
+Name = Annotated[str, Field(max_length=128)]
+Pattern = Annotated[str, Field(max_length=256)]
+Glob = Annotated[Pattern, AfterValidator(_simple_wildcards)]
+Patterns = Annotated[list[Pattern], Field(max_length=100)]
+Globs = Annotated[list[Glob], Field(max_length=100)]
+Value = Annotated[str, Field(max_length=MAX_VALUE)]
+# One word, without "#": spaces and key names could write the same identity twice
+Identity = Annotated[str, Field(pattern=r"^[!-\"$-~]{1,256}\z")]
+
+
+def require_own_identity(request: Request, identity_did: str) -> None:
+    """Refuse an agent's key that speaks for someone else."""
+    principal = getattr(request.state, "principal", None)
+    if principal is not None and principal.identity_did not in (None, identity_did):
+        raise HTTPException(
+            status_code=403, detail=f"This key is only for {principal.identity_did}."
+        )
 
 
 class CreateDIDRequest(BaseModel):
     """Request to create a new DID."""
-    org: str
-    entity_type: str = "agent"
-    capabilities: list[str] = Field(default_factory=list)
+    org: Name
+    entity_type: Name = "agent"
+    capabilities: Patterns = Field(default_factory=list)
     security_level: int = 3
 
 
 class PolicyTestRequest(BaseModel):
     """Request to test a policy evaluation."""
-    agent_did: str
-    action: str = "*"
-    resource: str = "*"
+    agent_did: Pattern
+    action: Value = "*"
+    resource: Value = "*"
 
 
 class AddRuleRequest(BaseModel):
     """Request to add a policy rule."""
-    name: str
-    subject: str
-    action: str = "*"
-    resource: str = "*"
+    name: Name
+    subject: Glob
+    action: Glob = "*"
+    resource: Glob = "*"
     effect: str = "allow"
     priority: int = 100
 
 
 class AddRoleRequest(BaseModel):
     """Request to add a role."""
-    name: str
-    capabilities: list[str] = Field(default_factory=list)
+    name: Name
+    capabilities: Patterns = Field(default_factory=list)
 
 
 class AddBindingRequest(BaseModel):
     """Request to add a role binding."""
-    role: str
-    subjects: list[str]
+    role: Name
+    subjects: Globs
 
 
 class RemoveBindingRequest(BaseModel):
     """Request to remove a role binding."""
-    role: str
-    subjects: list[str]
+    role: Name
+    subjects: Patterns
 
 
 class FederationConfigRequest(BaseModel):
     """Request to configure federation."""
-    trusted_orgs: list[str] = Field(default_factory=list)
-    trust_mode: str = "direct"
+    trusted_orgs: Patterns = Field(default_factory=list)
+    trust_mode: Name = "direct"

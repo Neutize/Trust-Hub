@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from trusthub.adr.models import BehaviorEvent
 from trusthub.constants import BehaviorEventType, EntityType
 from trusthub.exceptions import AgentQuarantinedError
+from trusthub.gateway.routes.console.models import Identity, require_own_identity
 
 router = APIRouter(prefix="/console/adr", tags=["console-adr"])
 
@@ -27,7 +28,7 @@ async def adr_stats(request: Request):
 class ReportedEvent(BaseModel):
     """One thing an identity did. The gateway sets the time itself."""
 
-    identity_did: str = Field(min_length=1, max_length=256)
+    identity_did: Identity
     entity_type: EntityType = EntityType.AGENT
     event_type: BehaviorEventType
     resource: str = Field(default="", max_length=512)
@@ -80,6 +81,8 @@ async def record_events(request: Request, body: ReportedEvents | ReportedEvent):
     if not responder:
         raise HTTPException(status_code=503, detail="ADR is not enabled")
     events = body.events if isinstance(body, ReportedEvents) else [body]
+    for event in events:
+        require_own_identity(request, event.identity_did)
 
     principal = getattr(request.state, "principal", None)
     if principal is not None and len(events) > 1:
@@ -162,8 +165,8 @@ async def list_quarantined(request: Request):
 
 
 class QuarantineRequest(BaseModel):
-    identity_did: str
-    reason: str
+    identity_did: Identity
+    reason: str = Field(max_length=1024)
 
 
 @router.post("/quarantine")
@@ -204,7 +207,7 @@ async def list_incidents(
 
 
 class ResolveIncidentRequest(BaseModel):
-    notes: str = ""
+    notes: str = Field(default="", max_length=4096)
     unquarantine: bool = False
 
 

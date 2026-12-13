@@ -56,3 +56,12 @@ async def test_a_forged_signature_is_not_counted_against_the_agent(setup):
     for _ in range(6):
         assert await call(app, agent, service="payroll", signature="00" * 3309) == 401
     assert not app.state.behavior_monitor.get_alerts()
+
+
+async def test_a_deactivated_agent_is_refused(setup):
+    app, agent = setup
+    app.state.did_registry.store(agent.did_document)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        r = await client.put(f"/console/identity/dids/{agent.did}/deactivate")
+        assert r.status_code == 200
+    assert await call(app, agent) == 401

@@ -36,7 +36,7 @@ class TrustHubDID:
         Raises:
             InvalidDIDError: If the DID string is malformed.
         """
-        match = _DID_PATTERN.match(did_string)
+        match = _DID_PATTERN.fullmatch(did_string)
         if not match:
             raise InvalidDIDError(
                 f"Invalid Trust Hub DID: '{did_string}'. "
@@ -58,7 +58,7 @@ class TrustHubDID:
             A new TrustHubDID.
         """
         org = org.lower().strip()
-        if not _ORG_PATTERN.match(org):
+        if not _ORG_PATTERN.fullmatch(org):
             raise InvalidDIDError(
                 f"Invalid org identifier: '{org}'. "
                 f"Must be 1-64 characters, lowercase alphanumeric and hyphens only."

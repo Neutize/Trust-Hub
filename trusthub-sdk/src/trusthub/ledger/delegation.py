@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timezone, timedelta
-from fnmatch import fnmatch
 
 from trusthub.constants import (
     LedgerEntryType,
@@ -15,6 +14,7 @@ from trusthub.constants import (
 from trusthub.exceptions import DelegationExpiredError
 from trusthub.ledger.models import DelegationRecord, RevocationRecord
 from trusthub.ledger.store import LedgerStore
+from trusthub.policy.matching import matches
 
 
 class DelegationManager:
@@ -86,7 +86,7 @@ class DelegationManager:
         delegations = self._get_active_delegations(delegate_did)
         for d in delegations:
             for cap in d.capabilities:
-                if fnmatch(capability, cap) or cap == "*":
+                if matches(capability, cap):
                     return True
         return False
 

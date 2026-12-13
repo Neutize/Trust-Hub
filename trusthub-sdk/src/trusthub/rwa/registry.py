@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from trusthub.rwa.models import JurisdictionConfig
+from trusthub.saved import saved_dict
 
 
 class JurisdictionRegistry:
@@ -12,9 +15,12 @@ class JurisdictionRegistry:
     relationships between them, enabling cross-border governance evaluation.
     """
 
-    def __init__(self) -> None:
-        self._jurisdictions: dict[str, JurisdictionConfig] = {}
-        self._trust_relationships: dict[tuple[str, str], dict] = {}  # (from, to) -> config
+    def __init__(self, path: Path | None = None) -> None:
+        self._jurisdictions: dict[str, JurisdictionConfig] = saved_dict(
+            path, "jurisdictions", JurisdictionConfig
+        )
+        # (from, to) -> config
+        self._trust_relationships: dict[tuple[str, str], dict] = saved_dict(path, "trust", dict)
 
     def register(self, config: JurisdictionConfig) -> JurisdictionConfig:
         """Register a jurisdiction configuration.

@@ -1,6 +1,6 @@
 """AutoGen integration — callback handler for Trust Hub identity and audit.
 
-Wraps AutoGen agents with PQC identity verification and tamper-proof
+Wraps AutoGen agents with PQC identity verification and tamper-evident
 audit logging. Uses duck-typing to avoid hard dependency on pyautogen.
 
 Usage:

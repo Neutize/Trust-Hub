@@ -152,19 +152,52 @@ class TestCredentialVerifier:
             verifier.verify(vc)
 
     def test_verify_presentation_all_valid(
-        self, resolver, signer, issuer_and_vc
+        self, resolver, signer, agent
     ) -> None:
-        _, vc = issuer_and_vc
-        vp = VerifiablePresentation(
-            id="urn:uuid:vp-all-valid",
-            holder="did:trusthub:acme:holder1",
-            verifiable_credential=[vc],
-        )
+        vc = agent.credential_issuer().issue(agent.did, agent.did, ["AgentCapability"], {})
         verifier = CredentialVerifier(resolver=resolver, signer=signer)
-        result = verifier.verify_presentation(vp)
+        result = verifier.verify_presentation(agent.present([vc]))
         assert result["valid"] is True
         assert len(result["results"]) == 1
         assert result["results"][0]["valid"] is True
+
+    def test_copied_credentials_are_refused(self, resolver, signer, agent, tmp_path) -> None:
+        thief = TrustAgent.create(
+            org="acme", entity_type="agent", resolver=resolver, audit_path=tmp_path / "thief.db"
+        )
+        verifier = CredentialVerifier(resolver=resolver, signer=signer)
+        vc = agent.credential_issuer().issue(agent.did, agent.did, ["AgentCapability"], {})
+        real, forged = agent.present([vc]), thief.present([vc])
+
+        assert verifier.verify_presentation(real)["valid"]
+        for attack in (
+            forged,
+            forged.model_copy(update={"holder": agent.did}),
+            real.model_copy(update={"proof": None}),
+            real.model_copy(update={"verifiable_credential": []}),
+            agent.present([]),
+        ):
+            assert not verifier.verify_presentation(attack)["valid"]
+
+    def test_deactivated_identities_are_refused(self, resolver, signer, agent) -> None:
+        verifier = CredentialVerifier(resolver=resolver, signer=signer)
+        vc = agent.credential_issuer().issue(agent.did, agent.did, ["AgentCapability"], {})
+        shown = agent.present([vc])
+        document = resolver.resolve(agent.did)
+        resolver.register(document.model_copy(update={"deactivated": True}))
+        assert not verifier.verify_presentation(shown)["valid"]
+        with pytest.raises(VerificationError, match="deactivated"):
+            verifier.verify(vc)
+
+    def test_holder_and_issuer_may_use_different_security_levels(
+        self, resolver, signer, agent, tmp_path
+    ) -> None:
+        holder = TrustAgent.create(org="acme", entity_type="agent", resolver=resolver,
+                                   security_level=5, audit_path=tmp_path / "holder.db")
+        vc = agent.credential_issuer().issue(agent.did, holder.did, ["AgentCapability"], {})
+        result = CredentialVerifier(resolver=resolver, signer=signer).verify_presentation(
+            holder.present([vc]))
+        assert result["valid"], result
 
     def test_verify_presentation_with_invalid(
         self, resolver, signer, issuer_and_vc

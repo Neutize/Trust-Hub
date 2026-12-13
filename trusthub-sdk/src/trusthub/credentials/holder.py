@@ -6,6 +6,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 
+from trusthub.constants import CREDENTIAL_CONTEXT_TRUSTHUB
 from trusthub.credentials.models import (
     CredentialProof,
     VerifiablePresentation,
@@ -76,10 +77,7 @@ class CredentialHolder:
         if signer is not None and keypair is not None:
             # Build presentation dict without proof for signing
             vp_dict = {
-                "@context": [
-                    "https://www.w3.org/2018/credentials/v1",
-                    "https://trusthub.dev/credentials/v1",
-                ],
+                "@context": ["https://www.w3.org/2018/credentials/v1", CREDENTIAL_CONTEXT_TRUSTHUB],
                 "id": presentation_id,
                 "type": ["VerifiablePresentation"],
                 "holder": self._holder_did,
@@ -103,10 +101,7 @@ class CredentialHolder:
 
         vp = VerifiablePresentation(
             **{
-                "@context": [
-                    "https://www.w3.org/2018/credentials/v1",
-                    "https://trusthub.dev/credentials/v1",
-                ],
+                "@context": ["https://www.w3.org/2018/credentials/v1", CREDENTIAL_CONTEXT_TRUSTHUB],
                 "id": presentation_id,
                 "type": ["VerifiablePresentation"],
                 "holder": self._holder_did,

@@ -10,7 +10,8 @@ Each claim can be shown to be false. One working counter-example is enough.
 1. **Blind model.** A value Trust Vault has replaced never appears in what is sent to the model.
 2. **Agents never restore.** No agent identity can get a value back, with any policy or approval.
 3. **One approval, one text.** An approval cannot be reused, altered or moved to other content.
-4. **Quarantine holds.** A quarantined agent's runtime checks are refused, including after a restart.
+4. **Quarantine holds.** A quarantined agent that has its own agent key is refused at every runtime
+   check, whatever name it gives, including after a restart.
 5. **Separate organizations.** One organization cannot see or affect another's agents or events.
 6. **Edits show.** Changing, reordering or forging a vault event makes verification fail.
 

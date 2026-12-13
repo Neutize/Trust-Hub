@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 from typing import Any
 
 from trusthub.constants import GENESIS_HASH
@@ -23,6 +24,7 @@ from trusthub.rwa.models import (
 )
 from trusthub.rwa.registry import JurisdictionRegistry
 from trusthub.rwa.store import RWAStore
+from trusthub.saved import saved_list
 
 
 class TokenizationGovernor:
@@ -37,13 +39,22 @@ class TokenizationGovernor:
         registry: JurisdictionRegistry | None = None,
         signer: PQCSigner | None = None,
         ledger: LedgerStore | None = None,
+        path: Path | None = None,
     ) -> None:
-        self._registry = registry or JurisdictionRegistry()
-        self._compliance = ComplianceEngine(self._registry)
-        self._store = RWAStore()
+        """With ``path``, everything is kept in that SQLite file, except a ``registry`` you pass."""
+        self._registry = registry or JurisdictionRegistry(path)
+        self._compliance = ComplianceEngine(self._registry, path=path)
+        self._store = RWAStore(path)
         self._signer = signer
         self._ledger = ledger
-        self._governance_chain: list[GovernanceRecord] = []
+        self._governance_chain: list[GovernanceRecord] = saved_list(
+            path, "governance", GovernanceRecord
+        )
+
+    @property
+    def record_count(self) -> int:
+        """How many changes were recorded."""
+        return len(self._governance_chain)
 
     @property
     def registry(self) -> JurisdictionRegistry:

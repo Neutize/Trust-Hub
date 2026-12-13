@@ -11,8 +11,8 @@ from pathlib import Path
 import base58
 
 from trusthub.agent.trust_agent import TrustAgent
-from trusthub.constants import LedgerEntryType, MLDSALevel
-from trusthub.crypto.signing import PQCSigner
+from trusthub.constants import LedgerEntryType
+from trusthub.crypto.signing import PQCSigner, verifier_for
 from trusthub.exceptions import LedgerIntegrityError, TrustHubError
 from trusthub.identity.resolver import DIDResolver
 from trusthub.ledger.integrity import build_merkle_root, verify_ledger_chain
@@ -21,18 +21,11 @@ from trusthub.ledger.store import LedgerStore
 
 VAULT_EVENTS = (LedgerEntryType.VAULT_TOKENIZE, LedgerEntryType.VAULT_DETOKENIZE)
 
-_LEVEL_BY_KEY_SIZE = {
-    1312: MLDSALevel.LEVEL_2,
-    1952: MLDSALevel.LEVEL_3,
-    2592: MLDSALevel.LEVEL_5,
-}
-
-
 def signer_for(did: str, resolver: DIDResolver) -> tuple[PQCSigner, bytes]:
     """Return the verifier and public key for a registered identity."""
     method = resolver.resolve(did).verification_method[0]
     public_key = base58.b58decode(method.public_key_multibase[1:])
-    return PQCSigner(_LEVEL_BY_KEY_SIZE[len(public_key)]), public_key
+    return verifier_for(public_key), public_key
 
 
 class VaultAudit:

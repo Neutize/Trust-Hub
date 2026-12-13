@@ -50,6 +50,12 @@ class PolicyStore:
                 value TEXT NOT NULL
             );
         """)
+        # Deleting the last rule must not turn a "refuse by default" policy back into none
+        for table in ("policy_rules", "policy_roles", "policy_bindings"):
+            conn.execute(
+                f"CREATE TRIGGER IF NOT EXISTS {table}_edited AFTER INSERT ON {table} "
+                "BEGIN INSERT OR IGNORE INTO policy_config VALUES ('edited', '1'); END"
+            )
         # Set default effect if not present
         existing = conn.execute(
             "SELECT value FROM policy_config WHERE key = 'default_effect'"
@@ -179,6 +185,17 @@ class PolicyStore:
         ).fetchone()
         conn.close()
         return PolicyEffect(row[0]) if row else PolicyEffect.DENY
+
+    def was_edited(self) -> bool:
+        """Whether anyone has ever saved a rule, role or binding here."""
+        conn = self._connect()
+        row = conn.execute(
+            "SELECT EXISTS(SELECT 1 FROM policy_config WHERE key = 'edited')"
+            " OR EXISTS(SELECT 1 FROM policy_rules) OR EXISTS(SELECT 1 FROM policy_roles)"
+            " OR EXISTS(SELECT 1 FROM policy_bindings)"
+        ).fetchone()
+        conn.close()
+        return bool(row[0])
 
     # --- Export ---
 

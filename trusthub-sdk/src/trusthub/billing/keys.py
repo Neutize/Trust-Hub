@@ -13,6 +13,7 @@ from trusthub.billing.models import (
     APIKey,
     BillingTier,
     ENTITLED_STATUSES,
+    KeyScope,
     FREE_TRIAL_DAYS,
     TIER_LIMITS,
 )
@@ -47,6 +48,7 @@ class APIKeyManager:
                 trial_ends_at TEXT
             );
             CREATE INDEX IF NOT EXISTS idx_api_keys_org ON api_keys(org_id);
+            CREATE INDEX IF NOT EXISTS idx_api_keys_active ON api_keys(org_id, revoked);
             CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash);
 
             CREATE TABLE IF NOT EXISTS subscriptions (
@@ -69,6 +71,10 @@ class APIKeyManager:
                 created_at TEXT NOT NULL
             );
         """)
+        columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(api_keys)")}
+        if "scope" not in columns:  # files made before December 2026
+            self._conn.execute("ALTER TABLE api_keys ADD COLUMN scope TEXT NOT NULL DEFAULT 'full'")
+            self._conn.execute("ALTER TABLE api_keys ADD COLUMN identity_did TEXT")
         self._conn.commit()
 
     # ── Organizations ───────────────────────────────────────────────────
@@ -132,6 +138,8 @@ class APIKeyManager:
         tier: BillingTier | None = None,
         name: str = "Default",
         start_trial: bool = False,
+        scope: KeyScope = KeyScope.FULL,
+        identity_did: str | None = None,
     ) -> tuple[str, APIKey]:
         """Generate a new API key. Returns (raw_key, api_key_record).
 
@@ -159,6 +167,8 @@ class APIKeyManager:
             org_id=org_id,
             tier=tier,
             name=name,
+            scope=scope,
+            identity_did=identity_did,
             created_at=now,
             trial_started_at=trial_started,
             trial_ends_at=trial_ends,
@@ -167,12 +177,13 @@ class APIKeyManager:
         self._conn.execute(
             """INSERT INTO api_keys
                (key_id, key_hash, key_prefix, org_id, tier, name, created_at,
-                trial_started_at, trial_ends_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                trial_started_at, trial_ends_at, scope, identity_did)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (key.key_id, key_hash, key_prefix, org_id, tier.value, name,
              now.isoformat(),
              trial_started.isoformat() if trial_started else None,
-             trial_ends.isoformat() if trial_ends else None),
+             trial_ends.isoformat() if trial_ends else None,
+             scope.value, identity_did),
         )
         self._conn.commit()
         return raw_key, key
@@ -229,12 +240,24 @@ class APIKeyManager:
         ).fetchone()
         return self._row_to_key(row) if row else None
 
-    def get_keys_for_org(self, org_id: str) -> list[APIKey]:
+    def get_keys_for_org(self, org_id: str, limit: int = -1) -> list[APIKey]:
+        """Active keys first, then the newest. A negative limit means all."""
         rows = self._conn.execute(
-            "SELECT * FROM api_keys WHERE org_id = ? ORDER BY created_at DESC",
-            (org_id,),
+            "SELECT * FROM api_keys WHERE org_id = ? ORDER BY revoked, created_at DESC LIMIT ?",
+            (org_id, limit),
         ).fetchall()
         return [self._row_to_key(r) for r in rows]
+
+    def count_active_keys(self, org_id: str, scope: KeyScope) -> int:
+        return self._conn.execute(
+            "SELECT COUNT(*) FROM api_keys WHERE org_id = ? AND revoked = 0 AND scope = ?",
+            (org_id, scope.value),
+        ).fetchone()[0]
+
+    def has_subscription(self, org_id: str) -> bool:
+        """Whether the org pays. A trial does not count."""
+        rows = self._conn.execute("SELECT status FROM subscriptions WHERE org_id = ?", (org_id,))
+        return any(row["status"] in ENTITLED_STATUSES for row in rows)
 
     def revoke_key(self, key_id: str) -> bool:
         now = datetime.now(timezone.utc).isoformat()
@@ -348,6 +371,8 @@ class APIKeyManager:
             org_id=row["org_id"],
             tier=BillingTier(row["tier"]),
             name=row["name"],
+            scope=KeyScope(row["scope"]),
+            identity_did=row["identity_did"],
             created_at=datetime.fromisoformat(row["created_at"]),
             expires_at=datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None,
             revoked=bool(row["revoked"]),

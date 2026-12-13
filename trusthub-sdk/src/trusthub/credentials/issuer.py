@@ -6,7 +6,7 @@ import json
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from trusthub.constants import LedgerEntryType
+from trusthub.constants import CREDENTIAL_CONTEXT_TRUSTHUB, LedgerEntryType
 from trusthub.credentials.models import CredentialProof, W3CVerifiableCredential
 from trusthub.crypto.keys import KeyPair
 from trusthub.crypto.signing import PQCSigner
@@ -56,7 +56,7 @@ class CredentialIssuer:
             **{
                 "@context": [
                     "https://www.w3.org/2018/credentials/v1",
-                    "https://trusthub.dev/credentials/v1",
+                    CREDENTIAL_CONTEXT_TRUSTHUB,
                 ],
                 "id": f"urn:uuid:{uuid.uuid4()}",
                 "type": ["VerifiableCredential", *credential_types],

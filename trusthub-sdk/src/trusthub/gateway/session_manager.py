@@ -2,9 +2,16 @@
 
 from __future__ import annotations
 
+import time
+
 from trusthub.constants import DEFAULT_SESSION_TTL_SECONDS, SECURITY_LEVEL_TO_MLKEM, MLKEMLevel
 from trusthub.transport.handshake import PQuAKEInitiator, PQuAKEResponder
 from trusthub.transport.session import SecureSession
+
+
+HANDSHAKE_SECONDS = 60
+MAX_PENDING = 100
+MAX_SESSIONS = 1_000
 
 
 class SessionManager:
@@ -18,6 +25,7 @@ class SessionManager:
         self._sessions: dict[str, SecureSession] = {}
         self._initiators: dict[str, PQuAKEInitiator] = {}
         self._responders: dict[str, PQuAKEResponder] = {}
+        self._started: dict[str, float] = {}
         self._ttl_seconds = ttl_seconds
 
     @property
@@ -52,9 +60,17 @@ class SessionManager:
         init_msg: dict,
     ) -> dict:
         """Process handshake init and store responder keyed by session_id."""
-        response = responder.process_init(init_msg)
         session_id = init_msg["session_id"]
+        if not isinstance(session_id, str) or not 1 <= len(session_id) <= 128:
+            raise ValueError("session_id must have 1 to 128 characters")
+        self._drop_old_handshakes()
+        if len(self._responders) >= MAX_PENDING or len(self._sessions) >= MAX_SESSIONS:
+            raise ValueError("Too many open sessions. Try again in a minute.")
+        if session_id in self._responders or session_id in self._sessions:
+            raise ValueError("This session_id is in use")
+        response = responder.process_init(init_msg)
         self._responders[session_id] = responder
+        self._started[session_id] = time.monotonic()
         return response
 
     def process_confirm_and_finalize(
@@ -65,6 +81,7 @@ class SessionManager:
     ) -> SecureSession:
         """Process handshake confirmation and create the secure session."""
         responder = self._responders.pop(session_id, None)
+        self._started.pop(session_id, None)
         if responder is None:
             raise KeyError(f"No pending handshake for session {session_id}")
 
@@ -98,18 +115,18 @@ class SessionManager:
         for sid in expired:
             del self._sessions[sid]
 
-        # Also clean up stale handshakes (responders older than TTL)
-        stale_handshakes = [
-            sid for sid in self._responders
-            if sid not in self._sessions
-        ]
-        # Simple cleanup: if responder exists but no session, remove after some time
-        # For now, just clean up all stale responders
-        for sid in stale_handshakes:
-            if sid not in self._sessions:
-                del self._responders[sid]
-
+        self._drop_old_handshakes()
         return len(expired)
+
+    def _drop_old_handshakes(self) -> None:
+        """Forget handshakes nobody finished, and expired sessions when there are many."""
+        old = time.monotonic() - HANDSHAKE_SECONDS
+        for sid in [s for s, started in self._started.items() if started < old]:
+            del self._started[sid]
+            self._responders.pop(sid, None)
+        if len(self._sessions) >= MAX_SESSIONS:
+            for sid in [s for s, session in self._sessions.items() if session.is_expired]:
+                del self._sessions[sid]
 
     def register_session(self, session: SecureSession) -> None:
         """Register an externally-created session (for testing)."""

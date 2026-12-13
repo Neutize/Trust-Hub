@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from trusthub.constants import CREDENTIAL_CONTEXT_TRUSTHUB
+
 
 class CredentialProof(BaseModel):
     """Proof attached to a verifiable credential or presentation."""
@@ -27,7 +29,7 @@ class W3CVerifiableCredential(BaseModel):
     context: list[str] = Field(
         default_factory=lambda: [
             "https://www.w3.org/2018/credentials/v1",
-            "https://trusthub.dev/credentials/v1",
+            CREDENTIAL_CONTEXT_TRUSTHUB,
         ],
         alias="@context",
     )
@@ -60,7 +62,7 @@ class VerifiablePresentation(BaseModel):
     context: list[str] = Field(
         default_factory=lambda: [
             "https://www.w3.org/2018/credentials/v1",
-            "https://trusthub.dev/credentials/v1",
+            CREDENTIAL_CONTEXT_TRUSTHUB,
         ],
         alias="@context",
     )

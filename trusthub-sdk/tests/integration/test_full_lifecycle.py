@@ -153,7 +153,7 @@ class TestFullLifecycle:
         holder.store(w3c_cred)
         presentation = holder.create_presentation(
             credential_ids=[w3c_cred.id],
-            signer=signer, keypair=keypair,
+            signer=signer, keypair=holder_agent._signing_keypair,
         )
         assert len(presentation.verifiable_credential) == 1
 

@@ -81,8 +81,16 @@ FREE_TRIAL_DAYS = 14
 ENTITLED_STATUSES = frozenset({"active", "trialing", "past_due"})
 
 
+class KeyScope(str, Enum):
+    """What a key may do. Give agents a CHECK key: it cannot change rules or lift a quarantine."""
+    FULL = "full"
+    CHECK = "check"
+
+
 class APIKey(BaseModel):
     """An API key issued to a customer."""
+    scope: KeyScope = KeyScope.FULL
+    identity_did: str | None = None  # the only identity a CHECK key may speak for
     key_id: str = Field(default_factory=lambda: uuid4().hex[:16])
     key_hash: str = ""  # SHA-256 hash of the full key (th_live_xxx)
     key_prefix: str = ""  # First 8 chars for display (th_live_Ab12...)

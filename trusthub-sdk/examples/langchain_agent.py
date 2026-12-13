@@ -59,7 +59,7 @@ def main():
     print()
 
     # --- 4. Inspect the audit trail ---
-    print("Audit trail (tamper-proof, hash-chained):")
+    print("Audit trail (tamper-evident, hash-chained):")
     entries = agent._audit.query(agent_did=agent.did, limit=20)
     for entry in entries:
         print(f"  [{entry.timestamp.strftime('%H:%M:%S')}] {entry.action}")

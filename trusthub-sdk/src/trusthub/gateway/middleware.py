@@ -55,6 +55,9 @@ class IdentityVerifier:
         except Exception:
             raise DIDNotFoundError(f"Cannot resolve DID: {agent_did}")
 
+        if doc.deactivated:
+            raise VerificationError(f"{agent_did} is deactivated")
+
         # Get PQC public key from DID document
         pk_multibase = doc.verification_method[0].public_key_multibase
         pk = base58.b58decode(pk_multibase[1:])  # Strip 'z' prefix
@@ -138,6 +141,9 @@ class RateLimiter:
         window_start = now - 60.0
 
         # Clean old entries
+        if len(self._windows) > 10_000:  # names come from the caller, so do not keep them all
+            for did in [d for d, times in self._windows.items() if times[-1] <= window_start]:
+                del self._windows[did]
         requests = self._windows[agent_did]
         self._windows[agent_did] = [t for t in requests if t > window_start]
 

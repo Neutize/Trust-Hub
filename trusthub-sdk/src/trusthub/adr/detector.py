@@ -73,6 +73,7 @@ _SEVERITY_ACTION: dict[ThreatSeverity, ResponseAction] = {
 # Profiles are rebuilt from the database, so dropping one from memory loses nothing.
 _MAX_PROFILES_IN_MEMORY = 5_000
 _PRUNE_EVERY_EVENTS = 500
+_MAX_BYTES = 1024**3
 
 
 class BehaviorMonitor:
@@ -104,6 +105,9 @@ class BehaviorMonitor:
         self._anomaly_threshold = anomaly_threshold
         self._max_events_per_window = max_events_per_window
         self._conn = sqlite3.connect(str(path))
+        # One flush per event is slow enough to hold up the server during a large report
+        self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA synchronous=NORMAL")
         self._conn.row_factory = sqlite3.Row
         self._init_db()
         self._profiles: dict[str, BehaviorProfile] = {}
@@ -301,7 +305,7 @@ class BehaviorMonitor:
     def unquarantine(self, identity_did: str) -> None:
         """Remove an identity from quarantine."""
         self._conn.execute(
-            "DELETE FROM quarantined_identities WHERE identity_did = ?",
+            "DELETE FROM quarantined_identities WHERE identity_did = ? COLLATE NOCASE",
             (identity_did,),
         )
         self._conn.execute(
@@ -660,7 +664,10 @@ class BehaviorMonitor:
         profile.recent_events = [e for e in profile.recent_events if e.timestamp >= cutoff]
 
     def _prune_old_events(self) -> None:
-        """Delete events past the retention period. Alerts and incidents are kept."""
+        """Delete events past the retention period, and the oldest fifth of a very large file.
+
+        Alerts and incidents are kept.
+        """
         self._events_since_prune += 1
         if self._events_since_prune < _PRUNE_EVERY_EVENTS:
             return
@@ -669,11 +676,21 @@ class BehaviorMonitor:
         self._conn.execute(
             "DELETE FROM behavior_events WHERE timestamp < ?", (cutoff.isoformat(),)
         )
+        pages, free, page_size = (
+            self._conn.execute(f"PRAGMA {name}").fetchone()[0]
+            for name in ("page_count", "freelist_count", "page_size")
+        )
+        if (pages - free) * page_size > _MAX_BYTES:
+            self._conn.execute(
+                """DELETE FROM behavior_events WHERE rowid IN (
+                       SELECT rowid FROM behavior_events ORDER BY timestamp
+                       LIMIT (SELECT COUNT(*) / 5 FROM behavior_events))"""
+            )
         self._conn.commit()
 
     def _is_quarantined(self, identity_did: str) -> bool:
         row = self._conn.execute(
-            "SELECT 1 FROM quarantined_identities WHERE identity_did = ?",
+            "SELECT 1 FROM quarantined_identities WHERE identity_did = ? COLLATE NOCASE",
             (identity_did,),
         ).fetchone()
         return row is not None

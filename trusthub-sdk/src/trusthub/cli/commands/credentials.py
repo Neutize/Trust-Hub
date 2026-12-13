@@ -8,8 +8,6 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from trusthub.constants import MLDSALevel
-
 app = typer.Typer(no_args_is_help=True)
 console = Console()
 
@@ -26,13 +24,9 @@ def issue(
     from pathlib import Path
 
     from trusthub.agent.trust_agent import TrustAgent
-    from trusthub.credentials.issuer import CredentialIssuer
-    from trusthub.crypto.signing import PQCSigner
     from trusthub.identity.resolver import DIDResolver
 
     resolver = DIDResolver()
-    signer = PQCSigner(MLDSALevel.LEVEL_3)
-    keypair = signer.generate_keypair()
 
     issuer = TrustAgent.create(
         org=issuer_org, entity_type="human", resolver=resolver,
@@ -43,8 +37,7 @@ def issue(
         audit_path=Path(audit_path),
     )
 
-    ci = CredentialIssuer(signer=signer, keypair=keypair)
-    cred = ci.issue(
+    cred = issuer.credential_issuer().issue(
         issuer_did=issuer.did,
         subject_did=subject.did,
         credential_types=["VerifiableCredential", credential_type],
@@ -61,7 +54,7 @@ def issue(
 def verify(
     credential_file: str = typer.Argument(..., help="JSON file containing credential"),
 ):
-    """Verify a W3C Verifiable Credential from a JSON file."""
+    """Show a credential from a JSON file. This does not check its signature."""
     from trusthub.credentials.models import W3CVerifiableCredential
 
     with open(credential_file) as f:
@@ -69,7 +62,8 @@ def verify(
 
     cred = W3CVerifiableCredential(**data)
     if cred.proof:
-        console.print(f"[green]Credential has proof[/green]")
+        console.print("[yellow]Signature present, not checked.[/yellow] "
+                      "Use CredentialVerifier with the issuer's DID document to check it.")
         console.print(f"  Type:   {cred.proof.type}")
         console.print(f"  Method: {cred.proof.verification_method}")
     else:

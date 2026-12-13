@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from trusthub.audit.logger import AuditLogger
 from trusthub.constants import (
@@ -28,6 +29,11 @@ from trusthub.identity.document import TrustHubDIDDocument, build_did_document
 from trusthub.identity.resolver import DIDResolver
 from trusthub.keystore.models import KeyMetadata
 from trusthub.keystore.store import KeyStore
+
+if TYPE_CHECKING:
+    from trusthub.credentials.issuer import CredentialIssuer
+    from trusthub.credentials.models import VerifiablePresentation, W3CVerifiableCredential
+    from trusthub.ledger.store import LedgerStore
 
 
 class TrustAgent:
@@ -242,6 +248,25 @@ class TrustAgent:
     def export_did_document(self) -> dict:
         """Export the DID document as a JSON-serializable dict."""
         return self._did_document.model_dump(by_alias=True, mode="json")
+
+    # --- Credentials ---
+
+    def credential_issuer(self, ledger_store: LedgerStore | None = None) -> CredentialIssuer:
+        """An issuer that signs with this identity's key. Use this DID as ``issuer_did``."""
+        from trusthub.credentials.issuer import CredentialIssuer
+
+        return CredentialIssuer(self._signer, self._signing_keypair, ledger_store)
+
+    def present(self, credentials: list[W3CVerifiableCredential]) -> VerifiablePresentation:
+        """Sign a presentation of credentials that were issued to this identity."""
+        from trusthub.credentials.holder import CredentialHolder
+
+        holder = CredentialHolder(self.did)
+        for credential in credentials:
+            holder.store(credential)
+        return holder.create_presentation(
+            [c.id for c in credentials], signer=self._signer, keypair=self._signing_keypair
+        )
 
     # --- Ledger integration (lazy-initialized) ---
 

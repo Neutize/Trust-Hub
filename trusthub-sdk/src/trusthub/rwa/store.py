@@ -1,6 +1,8 @@
-"""RWA store — in-memory storage for RWA governance objects."""
+"""RWA store — storage for RWA governance objects."""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 from trusthub.rwa.models import (
     ComplianceProof,
@@ -9,21 +11,22 @@ from trusthub.rwa.models import (
     RWAToken,
     TransferRequest,
 )
+from trusthub.saved import saved_dict
 
 
 class RWAStore:
-    """In-memory store for RWA governance objects.
+    """Store for RWA governance objects, in a file if ``path`` is given, else in memory.
 
     Provides CRUD operations and filtered lookups for credentials,
     attestations, tokens, transfers, and compliance proofs.
     """
 
-    def __init__(self) -> None:
-        self._credentials: dict[str, PropertyCredential] = {}
-        self._attestations: dict[str, RegulatoryAttestation] = {}
-        self._tokens: dict[str, RWAToken] = {}
-        self._transfers: dict[str, TransferRequest] = {}
-        self._compliance_proofs: dict[str, ComplianceProof] = {}
+    def __init__(self, path: Path | None = None) -> None:
+        self._credentials: dict[str, PropertyCredential] = saved_dict(path, "credentials", PropertyCredential)
+        self._attestations: dict[str, RegulatoryAttestation] = saved_dict(path, "attestations", RegulatoryAttestation)
+        self._tokens: dict[str, RWAToken] = saved_dict(path, "tokens", RWAToken)
+        self._transfers: dict[str, TransferRequest] = saved_dict(path, "transfers", TransferRequest)
+        self._compliance_proofs: dict[str, ComplianceProof] = saved_dict(path, "compliance_proofs", ComplianceProof)
 
     # ── Credentials ──
 

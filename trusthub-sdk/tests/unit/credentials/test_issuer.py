@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from trusthub.constants import LedgerEntryType, MLDSALevel
+from trusthub.constants import CREDENTIAL_CONTEXT_TRUSTHUB, LedgerEntryType, MLDSALevel
 from trusthub.credentials.issuer import CredentialIssuer
 from trusthub.credentials.models import W3CVerifiableCredential
 from trusthub.crypto.signing import PQCSigner
@@ -123,4 +123,4 @@ class TestCredentialIssuer:
             claims={},
         )
         assert "https://www.w3.org/2018/credentials/v1" in vc.context
-        assert "https://trusthub.dev/credentials/v1" in vc.context
+        assert CREDENTIAL_CONTEXT_TRUSTHUB in vc.context

@@ -9,7 +9,7 @@ import base58
 
 from trusthub.constants import LedgerEntryType
 from trusthub.credentials.models import VerifiablePresentation, W3CVerifiableCredential
-from trusthub.crypto.signing import PQCSigner
+from trusthub.crypto.signing import PQCSigner, verifier_for
 from trusthub.exceptions import (
     CredentialExpiredError,
     CredentialRevokedError,
@@ -30,17 +30,20 @@ class CredentialVerifier:
         signer: PQCSigner,
         ledger_store: LedgerStore | None = None,
     ) -> None:
+        """``signer`` is not used any more: each public key decides its own security level."""
         self._resolver = resolver
-        self._signer = signer
         self._ledger_store = ledger_store
 
     def verify(self, credential: W3CVerifiableCredential) -> bool:
         """Verify a W3C Verifiable Credential.
 
+        This shows who issued it, not that you should trust them: anyone can issue a
+        credential to themselves. Compare ``credential.issuer`` with the issuers you accept.
+
         Checks:
         - Proof exists
         - Not expired
-        - Issuer DID resolves
+        - Issuer DID resolves and is not deactivated
         - Signature is valid against issuer's public key
         - Not revoked (if ledger_store provided)
 
@@ -68,22 +71,7 @@ class CredentialVerifier:
                     f"Credential {credential.id} has expired"
                 )
 
-        # Resolve issuer DID document
-        doc = self._resolver.resolve(credential.issuer)
-
-        # Get public key from DID document
-        vm = doc.verification_method[0]
-        pk_multibase = vm.public_key_multibase
-        # Multibase: strip 'z' prefix, then base58 decode
-        public_key_bytes = base58.b58decode(pk_multibase[1:])
-
-        # Reconstruct the VC payload without proof
-        vc_dict = credential.model_dump(by_alias=True, mode="json", exclude={"proof"})
-        payload_bytes = json.dumps(vc_dict, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-        # Verify signature
-        signature_bytes = bytes.fromhex(credential.proof.proof_value)
-        self._signer.verify(payload_bytes, signature_bytes, public_key_bytes)
+        self._check_signature(credential, credential.issuer)
 
         # Check revocation status in ledger
         if self._ledger_store is not None:
@@ -98,26 +86,55 @@ class CredentialVerifier:
 
         return True
 
+    def _check_signature(
+        self, signed: W3CVerifiableCredential | VerifiablePresentation, signer_did: str
+    ) -> None:
+        """Raise unless ``signer_did``'s own key signed this credential or presentation."""
+        doc = self._resolver.resolve(signer_did)
+        if doc.deactivated:
+            raise VerificationError(f"{signer_did} is deactivated")
+        # Multibase: strip 'z' prefix, then base58 decode
+        public_key = base58.b58decode(doc.verification_method[0].public_key_multibase[1:])
+        content = signed.model_dump(by_alias=True, mode="json", exclude={"proof"})
+        payload = json.dumps(content, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        verifier_for(public_key).verify(payload, bytes.fromhex(signed.proof.proof_value), public_key)
+
     def verify_presentation(
         self, presentation: VerifiablePresentation
     ) -> dict:
-        """Verify all credentials in a Verifiable Presentation.
+        """Verify a presentation: its holder signed it, and holds every credential in it.
+
+        This stops someone from presenting a credential they copied. It does not show when
+        the presentation was made, so a captured one can be shown again.
 
         Args:
             presentation: The presentation to verify.
 
         Returns:
-            Dict with "valid" (bool) and "results" (list of per-credential results).
+            Dict with "valid" (bool), "results" (list of per-credential results) and, if
+            the presentation itself is refused, "error". Check "valid": the dict is always truthy.
         """
         results = []
-        all_valid = True
+        error = None
+        if presentation.proof is None:
+            error = "The holder did not sign this presentation"
+        elif not presentation.verifiable_credential:
+            error = "The presentation has no credentials"
+        else:
+            try:
+                self._check_signature(presentation, presentation.holder)
+            except Exception as e:
+                error = f"Holder signature: {e}"
+        all_valid = error is None
 
         for cred in presentation.verifiable_credential:
             try:
                 valid = self.verify(cred)
-                results.append({"credential_id": cred.id, "valid": valid})
-                if not valid:
-                    all_valid = False
+                result = {"credential_id": cred.id, "valid": valid}
+                if cred.credential_subject.get("id") != presentation.holder:
+                    result.update(valid=False, error="Issued to someone other than the holder")
+                results.append(result)
+                all_valid = all_valid and result["valid"]
             except Exception as e:
                 all_valid = False
                 results.append({
@@ -126,4 +143,4 @@ class CredentialVerifier:
                     "error": str(e),
                 })
 
-        return {"valid": all_valid, "results": results}
+        return {"valid": all_valid, "results": results, **({"error": error} if error else {})}

@@ -83,7 +83,8 @@ VM_TYPE_ECC_P384_SIGNATURE = "EcdsaSecp384r1VerificationKey2019"
 
 # DID document contexts
 DID_CONTEXT_W3C = "https://www.w3.org/ns/did/v1"
-DID_CONTEXT_TRUSTHUB = "https://trusthub.dev/ns/v1"
+DID_CONTEXT_TRUSTHUB = "https://www.universaltrusthub.com/ns/v1"
+CREDENTIAL_CONTEXT_TRUSTHUB = "https://www.universaltrusthub.com/credentials/v1"
 
 # Gateway defaults
 DEFAULT_GATEWAY_HOST = "127.0.0.1"

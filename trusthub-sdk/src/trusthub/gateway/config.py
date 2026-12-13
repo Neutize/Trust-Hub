@@ -22,6 +22,8 @@ class ServiceRegistration(BaseModel):
     url: str
     required_capabilities: list[str] = Field(default_factory=list)
     description: str = ""
+    # Headers from the agent to pass on, besides the usual content and tracing ones
+    forward_headers: list[str] = Field(default_factory=list)
 
 
 class GatewayConfig(BaseModel):
@@ -43,6 +45,8 @@ class GatewayConfig(BaseModel):
     adr_path: Path | None = None
     skill_registry_path: Path | None = None
     beacon_path: Path | None = None
+    # Federation and RWA settings. Without a file they last until the gateway stops.
+    console_path: Path | None = None
     adr_enabled: bool = True
     aarts_enabled: bool = True
     beacon_enabled: bool = True

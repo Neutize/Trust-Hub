@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from fastapi import APIRouter, HTTPException, Request
 
 from trusthub.constants import PolicyEffect
@@ -13,6 +15,11 @@ from trusthub.gateway.routes.console.models import (
     RemoveBindingRequest,
 )
 from trusthub.policy.models import PolicyRule, Role, RoleBinding
+
+MAX_RULES = 500
+MAX_ROLES = 100
+MAX_SUBJECTS = 1_000
+MAX_QUESTION_MARKS = 50
 
 router = APIRouter(prefix="/console/policy", tags=["console-policy"])
 
@@ -29,6 +36,12 @@ async def list_rules(request: Request):
 async def add_rule(request: Request, body: AddRuleRequest):
     """Add a policy rule."""
     store = request.app.state.policy_store
+    names = {r.name for r in store.list_rules()}
+    if body.name not in names and len(names) >= MAX_RULES:
+        raise HTTPException(status_code=409, detail=f"At most {MAX_RULES} rules")
+    _limit_question_marks(
+        f"{r.subject}{r.action}{r.resource}" for r in (*store.list_rules(), body)
+    )
     rule = PolicyRule(
         name=body.name,
         subject=body.subject,
@@ -63,6 +76,9 @@ async def list_roles(request: Request):
 async def add_role(request: Request, body: AddRoleRequest):
     """Add a role."""
     store = request.app.state.policy_store
+    roles = store.list_roles()
+    if body.name not in roles and len(roles) >= MAX_ROLES:
+        raise HTTPException(status_code=409, detail=f"At most {MAX_ROLES} roles")
     role = Role(name=body.name, capabilities=body.capabilities)
     store.add_role(role)
     _reload_engine(request)
@@ -90,6 +106,11 @@ async def list_bindings(request: Request):
 async def add_binding(request: Request, body: AddBindingRequest):
     """Add a role binding."""
     store = request.app.state.policy_store
+    if sum(len(b.subjects) for b in store.list_bindings()) + len(body.subjects) > MAX_SUBJECTS:
+        raise HTTPException(status_code=409, detail=f"At most {MAX_SUBJECTS} role members")
+    _limit_question_marks(
+        s for b in (*store.list_bindings(), body) for s in b.subjects
+    )
     for subject in body.subjects:
         store.add_binding(body.role, subject)
     _reload_engine(request)
@@ -111,7 +132,10 @@ async def remove_binding(request: Request, body: RemoveBindingRequest):
 async def test_policy(request: Request, body: PolicyTestRequest):
     """Test a policy evaluation (dry-run)."""
     engine = request.app.state.policy_engine
-    decision = engine.evaluate(body.agent_did, body.action, body.resource)
+    try:
+        decision = engine.evaluate(body.agent_did, body.action, body.resource)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     return {
         "effect": decision.effect.value,
         "matched_rule": decision.matched_rule,
@@ -125,6 +149,13 @@ async def export_policy(request: Request):
     store = request.app.state.policy_store
     policy_set = store.to_policy_set()
     return policy_set.model_dump()
+
+
+def _limit_question_marks(texts: Iterable[str]) -> None:
+    if sum("?" in text for text in texts) > MAX_QUESTION_MARKS:
+        raise HTTPException(
+            status_code=409, detail=f"At most {MAX_QUESTION_MARKS} patterns with ?. Use * instead"
+        )
 
 
 def _reload_engine(request: Request) -> None:

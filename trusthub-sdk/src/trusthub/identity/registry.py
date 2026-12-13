@@ -74,14 +74,15 @@ class DIDRegistry:
         """Retrieve a DID document by DID string."""
         with self._connect() as conn:
             row = conn.execute(
-                "SELECT document_json FROM did_documents WHERE did = ?",
+                "SELECT document_json, deactivated FROM did_documents WHERE did = ?",
                 (did_string,),
             ).fetchone()
 
         if row is None:
             raise DIDNotFoundError(f"DID not found in registry: {did_string}")
 
-        return TrustHubDIDDocument.model_validate_json(row[0])
+        document = TrustHubDIDDocument.model_validate_json(row[0])
+        return document.model_copy(update={"deactivated": bool(row[1])})
 
     def list_dids(
         self,
@@ -122,9 +123,11 @@ class DIDRegistry:
         with self._connect() as conn:
             conn.execute("DELETE FROM did_documents WHERE did = ?", (did_string,))
 
-    def count(self, org: str | None = None) -> int:
+    def count(self, org: str | None = None, include_deactivated: bool = False) -> int:
         """Count DIDs in the registry."""
-        query = "SELECT COUNT(*) FROM did_documents WHERE deactivated = 0"
+        query = "SELECT COUNT(*) FROM did_documents WHERE 1=1"
+        if not include_deactivated:
+            query += " AND deactivated = 0"
         params: list[str] = []
         if org:
             query += " AND org = ?"

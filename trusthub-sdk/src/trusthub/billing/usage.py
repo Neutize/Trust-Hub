@@ -80,8 +80,8 @@ class UsageMeter:
         )
         self._conn.commit()
 
-    def check_rate_limit(self, key_id: str, tier: BillingTier) -> bool:
-        """Check if the key has exceeded its per-minute rate limit.
+    def check_rate_limit(self, key_id: str, tier: BillingTier, limit: int | None = None) -> bool:
+        """Check if the key, or any other name given for it, is over its per-minute limit.
 
         Returns True if within limits, False if exceeded.
         Uses a simple sliding window approach.
@@ -98,7 +98,7 @@ class UsageMeter:
             window_start = datetime.fromisoformat(row["window_start"])
             elapsed = (now - window_start).total_seconds()
             if elapsed < 60:
-                if row["request_count"] >= limits.requests_per_minute:
+                if row["request_count"] >= (limit or limits.requests_per_minute):
                     return False
                 self._conn.execute(
                     "UPDATE rate_window SET request_count = request_count + 1 WHERE key_id = ?",
@@ -117,6 +117,15 @@ class UsageMeter:
 
         self._conn.commit()
         return True
+
+    def check_org_daily_limit(self, org_id: str, tier: BillingTier) -> bool:
+        """Whether all keys of an organization together are within its daily limit."""
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        used = self._conn.execute(
+            "SELECT COALESCE(SUM(request_count), 0) FROM usage WHERE org_id = ? AND date = ?",
+            (org_id, today),
+        ).fetchone()[0]
+        return used < TIER_LIMITS[tier].requests_per_day
 
     def check_daily_limit(self, key_id: str, tier: BillingTier) -> bool:
         """Check if the key has exceeded its daily request limit.

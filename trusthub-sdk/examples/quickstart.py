@@ -7,14 +7,18 @@ Demonstrates the core workflow:
 3. Check the audit trail
 """
 
-from trusthub import TrustAgent
+from trusthub import DIDResolver, TrustAgent
 
 
 def main():
     # --- 1. Create two agents ---
     print("Creating Alice (agent) and Bob (human)...")
-    alice = TrustAgent.create(org="acme", entity_type="agent", capabilities=["tool:search"])
-    bob = TrustAgent.create(org="acme", entity_type="human")
+    # A shared resolver lets each one look up the other's public key
+    resolver = DIDResolver()
+    alice = TrustAgent.create(
+        org="acme", entity_type="agent", capabilities=["tool:search"], resolver=resolver
+    )
+    bob = TrustAgent.create(org="acme", entity_type="human", resolver=resolver)
 
     print(f"  Alice DID: {alice.did}")
     print(f"  Bob DID:   {bob.did}")
@@ -30,10 +34,6 @@ def main():
     print()
 
     # --- 3. Bob verifies Alice's signature ---
-    # First, Bob needs to know Alice's DID document.
-    # In production, this would come from a registry or direct exchange.
-    bob._resolver.register(alice.did_document)
-
     print("Bob verifies Alice's signature...")
     valid = bob.verify_message(signed, alice.did)
     print(f"  Valid: {valid}")

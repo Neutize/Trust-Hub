@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 from fastapi import FastAPI
 
@@ -49,6 +50,7 @@ from trusthub.beacon.store import BeaconStore
 from trusthub.billing.keys import APIKeyManager
 from trusthub.billing.usage import UsageMeter
 from trusthub.rwa.governor import TokenizationGovernor
+from trusthub.saved import saved_dict
 
 
 def create_gateway(
@@ -61,7 +63,8 @@ def create_gateway(
     Args:
         config: Gateway configuration. Uses defaults if None.
         resolver: Shared DID resolver. Creates new one if None.
-        policy_set: Policy set to use. Loads from config.policy_path if None.
+        policy_set: Policy set to use. If None, loads rules saved in the console, else
+            config.policy_path.
 
     Returns:
         A configured FastAPI application ready to run.
@@ -70,6 +73,10 @@ def create_gateway(
     resolver = resolver or DIDResolver()
 
     # Load policy
+    policy_store = PolicyStore(path=config.policy_db_path)
+    if policy_set is None and policy_store.was_edited():
+        # Rules saved in the console, as they were before this start
+        policy_set = policy_store.to_policy_set()
     if policy_set is None and config.policy_path:
         policy_set = load_policy_file(config.policy_path)
     if policy_set is None:
@@ -128,7 +135,7 @@ def create_gateway(
     # Console subsystems
     app.state.did_registry = DIDRegistry(path=config.registry_path)
     app.state.ledger_store = LedgerStore(path=config.ledger_path)
-    app.state.policy_store = PolicyStore(path=config.policy_db_path)
+    app.state.policy_store = policy_store
 
     # ADR, Skill IDs, AARTS, Beacon subsystems
     if config.adr_enabled:
@@ -149,6 +156,7 @@ def create_gateway(
             skill_registry=skill_registry,
             incident_responder=app.state.incident_responder,
             policy_path=config.policy_db_path,
+            resolver=resolver,
         )
         aarts_adapter = AARTSAdapter(engine=security_engine)
         app.state.security_engine = security_engine
@@ -172,9 +180,11 @@ def create_gateway(
     app.state.rwa_governor = TokenizationGovernor(
         signer=rwa_signer,
         ledger=app.state.ledger_store,
+        path=config.console_path,
     )
-    app.state.rwa_trial = {}  # dict tracking trial start times per org
-    app.state.federation_configs = {}  # org_id -> federation config
+    # org_id -> when its trial started, and org_id -> federation config
+    app.state.rwa_trial = saved_dict(config.console_path, "rwa_trial", datetime)
+    app.state.federation_configs = saved_dict(config.console_path, "federation", dict)
 
     # Register routes
     app.include_router(health.router)

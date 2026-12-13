@@ -2044,10 +2044,10 @@
  {
   "id": "b-091",
   "domain": "dev_secrets",
-  "text": "const twilio = require('twilio')(\n  'AC9a50e7341d2dcf44b604b0acc95a9fa7',\n  '3e57184b77eb659c95e0d779da377b6a'\n);\n// TODO move to vault before release\ntwilio.messages.create({ to: '+14155550186', from: process.env.SMS_FROM, body: 'hi' });",
+  "text": "const twilio = require('twilio')(\n  'AC<join>9a50e7341d2dcf44b604b0acc95a9fa7',\n  '3e57184b77eb659c95e0d779da377b6a'\n);\n// TODO move to vault before release\ntwilio.messages.create({ to: '+14155550186', from: process.env.SMS_FROM, body: 'hi' });",
   "sensitive": [
    {
-    "value": "AC9a50e7341d2dcf44b604b0acc95a9fa7",
+    "value": "AC<join>9a50e7341d2dcf44b604b0acc95a9fa7",
     "kind": "SECRET"
    },
    {

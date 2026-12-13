@@ -5,8 +5,8 @@ Deny-by-default: if the engine fails for any reason, the request is denied.
 
 from __future__ import annotations
 
-import fnmatch
 import logging
+import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -17,6 +17,7 @@ from trusthub.constants import (
     AARTS_DEFAULT_ON_ENGINE_FAILURE,
     AARTSDecision,
     BehaviorEventType,
+    EntityType,
     ResponseAction,
 )
 from trusthub.exceptions import AARTSEngineFailureError, AARTSPolicyViolationError
@@ -29,9 +30,14 @@ from trusthub.aarts.models import (
     AARTSResponse,
     RuntimeContext,
 )
+from trusthub.identity.resolver import DIDResolver
+from trusthub.policy.matching import allowed, blocked, check_text
 from trusthub.skillid.registry import SkillRegistry
 
 logger = logging.getLogger(__name__)
+
+# No spaces, control characters or "#key" ending: those could name the same identity twice
+_IDENTITY = re.compile(r"[!-\"$-~]{1,256}")
 
 
 class SecurityEngine:
@@ -55,12 +61,18 @@ class SecurityEngine:
         skill_registry: SkillRegistry | None = None,
         incident_responder: IncidentResponder | None = None,
         policy_path: Path | str | None = None,
+        resolver: DIDResolver | None = None,
     ) -> None:
         """With ``policy_path``, policies are kept in that SQLite file and survive a restart.
 
         If saved policies cannot be read, this raises: running without them would allow
         what they refuse.
+
+        With ``resolver``, a registered identity's type comes from its DID document, not from
+        the caller. Rules for agents also apply to an identity that is not registered, so
+        claiming to be something else does not avoid them.
         """
+        self._resolver = resolver
         self._policies = list(policies or [])
         self._policy_path = Path(policy_path) if policy_path else None
         if self._policy_path:
@@ -104,6 +116,15 @@ class SecurityEngine:
         On any internal error, returns DENY (deny-by-default).
         """
         try:
+            try:
+                request = self._verified(request)
+            except ValueError as e:
+                return AARTSResponse(
+                    request_id=request.request_id,
+                    decision=AARTSDecision.DENY,
+                    reason=str(e),
+                    engine_version=self._version,
+                )
             if self._responder:
                 return self._evaluate_and_record(request, self._responder)
             return self._evaluate_internal(request)
@@ -115,6 +136,20 @@ class SecurityEngine:
                 reason=f"Engine failure (deny-by-default): {e}",
                 engine_version=self._version,
             )
+
+    def _verified(self, request: AARTSRequest) -> AARTSRequest:
+        """Check the identity and resource text, and take the entity type from the resolver."""
+        ctx = request.context
+        if not _IDENTITY.fullmatch(ctx.identity_did):
+            raise ValueError("The identity must be one word of plain characters, without '#'")
+        check_text(ctx.resource)
+        if self._resolver and self._resolver.is_registered(ctx.identity_did):
+            document = self._resolver.resolve(ctx.identity_did)
+            if document.deactivated:
+                raise ValueError("The identity is deactivated")
+            ctx = ctx.model_copy(update={"entity_type": document.trust_hub.entity_type})
+            return request.model_copy(update={"context": ctx})
+        return request
 
     def _evaluate_and_record(
         self, request: AARTSRequest, responder: IncidentResponder
@@ -214,10 +249,10 @@ class SecurityEngine:
 
     def _active_policies(self, ctx: RuntimeContext) -> list[AARTSPolicy]:
         """Get policies applicable to this context."""
-        return [
-            p for p in self._policies
-            if p.enabled and ctx.entity_type in p.entity_types
-        ]
+        types = {ctx.entity_type}
+        if self._resolver and not self._resolver.is_registered(ctx.identity_did):
+            types.add(EntityType.AGENT)
+        return [p for p in self._policies if p.enabled and types.intersection(p.entity_types)]
 
     def _evaluate_policy(
         self, policy: AARTSPolicy, request: AARTSRequest
@@ -227,7 +262,7 @@ class SecurityEngine:
 
         # Check blocked resources
         for pattern in policy.blocked_resources:
-            if fnmatch.fnmatch(ctx.resource, pattern):
+            if blocked(ctx.resource, pattern):
                 return AARTSResponse(
                     request_id=request.request_id,
                     decision=AARTSDecision.DENY,
@@ -237,11 +272,7 @@ class SecurityEngine:
 
         # Check allowed resources (if not wildcard)
         if "*" not in policy.allowed_resources:
-            matched = any(
-                fnmatch.fnmatch(ctx.resource, pattern)
-                for pattern in policy.allowed_resources
-            )
-            if not matched:
+            if not allowed(ctx.resource, policy.allowed_resources):
                 return AARTSResponse(
                     request_id=request.request_id,
                     decision=AARTSDecision.DENY,

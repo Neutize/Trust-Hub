@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 class GatewayRequest(BaseModel):
     """Incoming request to the gateway proxy."""
 
-    agent_did: str
+    agent_did: str = Field(min_length=1, max_length=256)
     signature: str
     algorithm: str
     fingerprint: str

@@ -56,7 +56,7 @@ class TestCredentialExchange:
 
         # Present
         pres = holder.create_presentation(
-            [cred.id], signer=signer, keypair=keypair,
+            [cred.id], signer=signer, keypair=holder_agent._signing_keypair,
         )
         assert len(pres.verifiable_credential) == 1
 
@@ -78,7 +78,7 @@ class TestCredentialExchange:
         holder.store(cred2)
 
         pres = holder.create_presentation(
-            [cred1.id, cred2.id], signer=signer, keypair=keypair,
+            [cred1.id, cred2.id], signer=signer, keypair=holder_agent._signing_keypair,
         )
         assert len(pres.verifiable_credential) == 2
 

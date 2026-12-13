@@ -8,7 +8,9 @@ the public, multi-customer service:
 * the key decides the organization, never the request body, query or headers;
 * each organization gets its own gateway with its own database files, so no console
   route can reach another organization's data;
-* plan limits (requests, DIDs, skills, paid modules) are enforced per key;
+* plan limits (requests, DIDs, skills, paid modules) are enforced per organization;
+* an agent can have a key that only checks actions and reports events;
+* request size, saved data and loaded organizations are bounded;
 * changes to subscriptions need the service token shared with the console server.
 
 If the service token is not configured, the service-only routes stay closed.
@@ -20,6 +22,8 @@ import hashlib
 import hmac
 import re
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,7 +34,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from trusthub._version import __version__
 from trusthub.billing.keys import APIKeyManager
-from trusthub.billing.models import TIER_LIMITS, BillingTier, TierLimits
+from trusthub.billing.models import TIER_LIMITS, BillingTier, KeyScope, TierLimits
 from trusthub.billing.usage import UsageMeter
 from trusthub.gateway.config import GatewayConfig
 from trusthub.gateway.routes import health
@@ -58,6 +62,21 @@ PAID_MODULES: tuple[tuple[re.Pattern[str], str, str], ...] = (
 )
 
 
+# All a CHECK key can do. Enough for an agent to ask first and to say what it did.
+CHECK_ROUTES = frozenset({("POST", "/console/aarts/check"), ("POST", "/console/adr/events")})
+
+# Never refused for full storage: a customer must be able to stop an agent. They have own limits
+SAFETY_ROUTES = re.compile(r"^/console/(adr|aarts|policy)/")
+
+MAX_BODY = 32 * 1024
+MAX_EVENTS_BODY = 256 * 1024
+BILLING_REQUESTS_PER_MINUTE = 120
+_MB = 1024 * 1024
+MAX_STORED = {
+    BillingTier.FREE: 50 * _MB, BillingTier.PRO: 2_000 * _MB, BillingTier.ENTERPRISE: 20_000 * _MB,
+}
+
+
 @dataclass(frozen=True)
 class Principal:
     """Who is calling. ``is_service`` is the console server, not a customer."""
@@ -66,6 +85,8 @@ class Principal:
     key_id: str = ""
     tier: BillingTier = BillingTier.FREE
     is_service: bool = False
+    scope: KeyScope = KeyScope.FULL
+    identity_did: str | None = None
 
 
 class OrganizationGateways:
@@ -82,16 +103,43 @@ class OrganizationGateways:
         self._key_manager = key_manager
         self._usage_meter = usage_meter
         self._max_loaded = max_loaded
-        self._apps: dict[str, FastAPI] = {}
+        self._apps: dict[str, FastAPI] = {}  # least recently used first
+        self._in_use: dict[str, int] = {}
 
-    def get(self, org_id: str) -> FastAPI | None:
-        """Return the org's gateway, or None if this server is at capacity."""
-        app = self._apps.get(org_id)
-        if app is not None:
-            return app
-        if len(self._apps) >= self._max_loaded:
-            return None
+    @contextmanager
+    def use(self, org_id: str) -> Iterator[FastAPI | None]:
+        """The org's gateway while one request runs, or None if every slot is busy."""
+        app = self._apps.pop(org_id, None)
+        if app is None:
+            if len(self._apps) >= self._max_loaded and not self._unload_one():
+                yield None
+                return
+            app = self._load(org_id)
+        self._apps[org_id] = app
+        self._in_use[org_id] = self._in_use.get(org_id, 0) + 1
+        try:
+            yield app
+        finally:
+            self._in_use[org_id] -= 1
 
+    def _unload_one(self) -> bool:
+        """Close the one that was idle longest, those without a subscription first. Files stay."""
+        idle = [org for org in self._apps if not self._in_use.get(org)]
+        if not idle:
+            return False
+        org_id = next(
+            (org for org in idle if not self._key_manager.has_subscription(org)), idle[0]
+        )
+        state = self._apps.pop(org_id).state
+        self._in_use.pop(org_id, None)
+        for store in (state.behavior_monitor, state.skill_registry, state.beacon_store,
+                      state.incident_responder):
+            connection = getattr(store, "_conn", None)
+            if connection is not None:
+                connection.close()
+        return True
+
+    def _load(self, org_id: str) -> FastAPI:
         # Hashed, so no org id can ever point outside the data directory.
         folder = self._data_dir / "orgs" / hashlib.sha256(org_id.encode()).hexdigest()[:32]
         folder.mkdir(parents=True, exist_ok=True)
@@ -103,17 +151,18 @@ class OrganizationGateways:
             adr_path=folder / "adr.db",
             skill_registry_path=folder / "skillid.db",
             beacon_path=folder / "beacon.db",
+            console_path=folder / "console.db",
         )
         # DIDs live in the registry file; the resolver is in memory, so refill it.
         resolver = DIDResolver()
         registry = DIDRegistry(path=config.registry_path)
-        for did in registry.list_dids():
+        for did in registry.list_dids(include_deactivated=True):
             resolver.register(registry.get(did))
 
         app = create_gateway(config, resolver=resolver)
         app.state.key_manager = self._key_manager
         app.state.usage_meter = self._usage_meter
-        self._apps[org_id] = app
+        app.state.folder = folder
         return app
 
 
@@ -144,6 +193,12 @@ class HostedGateway:
             return
 
         method, path = scope["method"], scope["path"]
+        if any(ord(c) < 32 or ord(c) == 127 for c in path):
+            # The router ignores a final newline, so limits matched on the path would miss it
+            await _refuse(400, "Control characters are not allowed in an address.")(
+                scope, receive, send
+            )
+            return
         if (method, path) in PUBLIC_ROUTES:
             await self._billing_app(scope, receive, send)
             return
@@ -160,19 +215,46 @@ class HostedGateway:
 
         scope.setdefault("state", {})["principal"] = principal
 
+        if principal.scope == KeyScope.CHECK and (method, path) not in CHECK_ROUTES:
+            await _refuse(403, "This key can only check actions and report events.")(
+                scope, receive, send
+            )
+            return
+        limited = await _read_body(
+            receive, MAX_EVENTS_BODY if path == "/console/adr/events" else MAX_BODY
+        )
+        if limited is None:
+            await _refuse(413, "This request is too large.")(scope, receive, send)
+            return
+        receive = limited
+
         if path == BILLING_PREFIX or path.startswith(f"{BILLING_PREFIX}/"):
             # Billing stays reachable over the daily limit so a customer can upgrade.
+            if not principal.is_service and not self._usage_meter.check_rate_limit(
+                f"billing:{principal.org_id}", principal.tier, BILLING_REQUESTS_PER_MINUTE
+            ):
+                await _refuse(429, "Too many requests. Try again in a minute.")(
+                    scope, receive, send
+                )
+                return
             await self._billing_app(scope, receive, send)
             return
         if principal.is_service:
             await _refuse(403, "The service token is only for billing.")(scope, receive, send)
             return
 
-        app = self._organizations.get(principal.org_id)
-        if app is None:
-            await _refuse(503, "The service is at capacity. Try again later.")(scope, receive, send)
-            return
+        with self._organizations.use(principal.org_id) as app:
+            if app is None:
+                await _refuse(503, "The service is at capacity. Try again later.")(
+                    scope, receive, send
+                )
+                return
+            await self._serve(scope, receive, send, app, principal)
 
+    async def _serve(
+        self, scope: Scope, receive: Receive, send: Send, app: FastAPI, principal: Principal
+    ) -> None:
+        method, path = scope["method"], scope["path"]
         limits = TIER_LIMITS[principal.tier]
         refusal = self._check_plan(principal, limits, app, method, path)
         if refusal is not None:
@@ -205,32 +287,63 @@ class HostedGateway:
         key = self._key_manager.validate_key(token)
         if key is None:
             return None
-        return Principal(org_id=key.org_id, key_id=key.key_id, tier=key.tier)
+        return Principal(org_id=key.org_id, key_id=key.key_id, tier=key.tier,
+                         scope=key.scope, identity_did=key.identity_did)
 
     def _check_plan(
         self, principal: Principal, limits: TierLimits, app: FastAPI, method: str, path: str
     ) -> ASGIApp | None:
-        if not self._usage_meter.check_rate_limit(principal.key_id, principal.tier):
+        if not self._usage_meter.check_rate_limit(f"org:{principal.org_id}", principal.tier):
             return _refuse(
                 429, f"Limit reached: {limits.requests_per_minute} requests per minute."
             )
-        if not self._usage_meter.check_daily_limit(principal.key_id, principal.tier):
+        if not self._usage_meter.check_org_daily_limit(principal.org_id, principal.tier):
             return _refuse(429, f"Limit reached: {limits.requests_per_day} requests per day.")
         for pattern, field, name in PAID_MODULES:
             if pattern.match(path) and not getattr(limits, field):
                 return _refuse(402, f"{name} is part of the Pro plan.")
         route = (method, path)
-        if (
-            route == ("POST", "/console/identity/dids")
-            and app.state.did_registry.count() >= limits.max_dids
+        if method in ("POST", "PUT") and not SAFETY_ROUTES.match(path):
+            stored = sum(f.stat().st_size for f in app.state.folder.iterdir() if f.is_file())
+            if stored >= MAX_STORED[principal.tier]:
+                return _refuse(402, "Your plan's storage is full. Contact us to keep adding.")
+        registry, skills = app.state.did_registry, app.state.skill_registry
+        # The second limit stops a create-and-deactivate loop
+        if route == ("POST", "/console/identity/dids") and (
+            registry.count() >= limits.max_dids
+            or registry.count(include_deactivated=True) >= limits.max_dids * 4
         ):
             return _refuse(402, f"Your plan includes {limits.max_dids} DIDs.")
-        if (
-            route == ("POST", "/console/skillid/skills")
-            and len(app.state.skill_registry.list_all()) >= limits.max_skills
+        if route == ("POST", "/console/skillid/skills") and (
+            len(skills.list_all()) >= limits.max_skills
+            or len(skills.list_all(include_revoked=True)) >= limits.max_skills * 4
         ):
             return _refuse(402, f"Your plan includes {limits.max_skills} skills.")
         return None
+
+
+async def _read_body(receive: Receive, limit: int) -> Receive | None:
+    """Read the whole request, then hand it on. None if it is over ``limit`` bytes."""
+    parts, size, more = [], 0, True
+    while more:
+        message = await receive()
+        if message["type"] != "http.request":
+            return _once(message, receive)
+        parts.append(message.get("body", b""))
+        size += len(parts[-1])
+        if size > limit:
+            return None
+        more = message.get("more_body", False)
+    return _once({"type": "http.request", "body": b"".join(parts), "more_body": False}, receive)
+
+
+def _once(message: Message, receive: Receive) -> Receive:
+    waiting = [message]
+
+    async def replay() -> Message:
+        return waiting.pop() if waiting else await receive()
+
+    return replay
 
 
 def _refuse(status: int, detail: str) -> ASGIApp:

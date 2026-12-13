@@ -6,29 +6,45 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from trusthub.constants import EntityType
+from trusthub.gateway.routes.console.models import (
+    Globs,
+    Name,
+    Pattern,
+    Patterns,
+    Value,
+    require_own_identity,
+)
+
+# Every check reads all of these, so they bound how long one check can take
+MAX_POLICIES = 100
+MAX_PATTERNS = 500
+MAX_QUESTION_MARKS = 25
 
 router = APIRouter(prefix="/console/aarts", tags=["console-aarts"])
 
 
 class AARTSCheckRequest(BaseModel):
-    identity_did: str
-    entity_type: str
-    resource: str
-    action: str
-    skill_ids: list[str] = Field(default_factory=list)
-    session_id: str | None = None
+    identity_did: Pattern
+    entity_type: EntityType
+    resource: Value
+    action: Name
+    skill_ids: list[Pattern] = Field(default_factory=list, max_length=20)
+    session_id: Name | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
 
 
 class AddPolicyRequest(BaseModel):
-    name: str
-    description: str = ""
-    entity_types: list[str] = Field(default_factory=lambda: ["agent", "human", "orchestrator"])
-    required_skill_ids: list[str] = Field(default_factory=list)
-    blocked_skill_ids: list[str] = Field(default_factory=list)
-    max_anomaly_score: float = 0.7
-    allowed_resources: list[str] = Field(default_factory=lambda: ["*"])
-    blocked_resources: list[str] = Field(default_factory=list)
+    name: Name
+    description: Value = ""
+    entity_types: list[EntityType] = Field(
+        default_factory=lambda: [EntityType.AGENT, EntityType.HUMAN, EntityType.ORCHESTRATOR],
+        min_length=1, max_length=10,
+    )
+    required_skill_ids: Patterns = Field(default_factory=list)
+    blocked_skill_ids: Patterns = Field(default_factory=list)
+    max_anomaly_score: float = Field(default=0.7, ge=0, le=1)
+    allowed_resources: Globs = Field(default_factory=lambda: ["*"])
+    blocked_resources: Globs = Field(default_factory=list)
     require_verified_skills: bool = False
 
 
@@ -38,9 +54,10 @@ async def aarts_check(request: Request, body: AARTSCheckRequest):
     adapter = request.app.state.aarts_adapter
     if not adapter:
         raise HTTPException(status_code=503, detail="AARTS is not enabled")
+    require_own_identity(request, body.identity_did)
     response = adapter.check_request(
         identity_did=body.identity_did,
-        entity_type=EntityType(body.entity_type),
+        entity_type=body.entity_type,
         resource=body.resource,
         action=body.action,
         skill_ids=body.skill_ids,
@@ -71,10 +88,26 @@ async def add_policy(request: Request, body: AddPolicyRequest):
     engine = request.app.state.security_engine
     if not engine:
         raise HTTPException(status_code=503, detail="AARTS is not enabled")
+    if len(engine.get_policies()) >= MAX_POLICIES:
+        raise HTTPException(status_code=409, detail=f"At most {MAX_POLICIES} policies")
+    texts = [
+        text for p in (*engine.get_policies(), body)
+        for text in (*p.allowed_resources, *p.blocked_resources, *p.required_skill_ids,
+                     *p.blocked_skill_ids)
+        if text != "*"
+    ]
+    if len(texts) > MAX_PATTERNS:
+        raise HTTPException(
+            status_code=409, detail=f"At most {MAX_PATTERNS} resources and skills in all policies"
+        )
+    if sum("?" in text for text in texts) > MAX_QUESTION_MARKS:
+        raise HTTPException(
+            status_code=409, detail=f"At most {MAX_QUESTION_MARKS} patterns with ?. Use * instead"
+        )
     policy = AARTSPolicy(
         name=body.name,
         description=body.description,
-        entity_types=[EntityType(t) for t in body.entity_types],
+        entity_types=body.entity_types,
         required_skill_ids=body.required_skill_ids,
         blocked_skill_ids=body.blocked_skill_ids,
         max_anomaly_score=body.max_anomaly_score,

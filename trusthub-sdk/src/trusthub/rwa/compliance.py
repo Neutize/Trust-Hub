@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from trusthub.policy.engine import PolicyEngine
@@ -14,6 +15,7 @@ from trusthub.rwa.models import (
     TransferRequest,
 )
 from trusthub.rwa.registry import JurisdictionRegistry
+from trusthub.saved import saved_dict
 
 
 class ComplianceEngine:
@@ -28,10 +30,14 @@ class ComplianceEngine:
         self,
         registry: JurisdictionRegistry,
         policy_engine: PolicyEngine | None = None,
+        path: Path | None = None,
     ) -> None:
         self._registry = registry
         self._policy_engine = policy_engine
-        self._rules: dict[str, list[ComplianceRule]] = {}  # jurisdiction -> rules
+        # jurisdiction -> rules
+        self._rules: dict[str, list[ComplianceRule]] = saved_dict(
+            path, "rules", list[ComplianceRule]
+        )
 
     def add_rule(self, jurisdiction: str, rule: ComplianceRule) -> None:
         """Add a compliance rule for a jurisdiction.
@@ -40,9 +46,7 @@ class ComplianceEngine:
             jurisdiction: The jurisdiction code the rule applies to.
             rule: The compliance rule to add.
         """
-        if jurisdiction not in self._rules:
-            self._rules[jurisdiction] = []
-        self._rules[jurisdiction].append(rule)
+        self._rules[jurisdiction] = [*self._rules.get(jurisdiction, []), rule]
 
     def evaluate_credential(
         self, credential: PropertyCredential

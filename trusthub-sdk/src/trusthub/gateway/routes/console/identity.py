@@ -61,6 +61,7 @@ async def create_did(request: Request, body: CreateDIDRequest):
             capabilities=body.capabilities,
             security_level=body.security_level,
             resolver=resolver,
+            audit_path=request.app.state.config.audit_path,
         )
         registry.store(agent.did_document)
         return {
@@ -78,6 +79,8 @@ async def deactivate_did(request: Request, did: str):
     registry = request.app.state.did_registry
     try:
         registry.deactivate(did)
+        if request.app.state.resolver.is_registered(did):
+            request.app.state.resolver.deactivate(did)
         return {"status": "deactivated", "did": did}
     except Exception:
         raise HTTPException(status_code=404, detail=f"DID not found: {did}")

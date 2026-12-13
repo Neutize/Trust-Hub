@@ -2,8 +2,20 @@
 
 from __future__ import annotations
 
+import re
+from urllib.parse import unquote
+
 from trusthub.exceptions import UpstreamServiceError
 from trusthub.gateway.config import ServiceRegistration
+
+
+METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"})
+# Others can change who the service thinks is calling, or which address it answers for
+PASSED_HEADERS = frozenset({
+    "accept", "accept-language", "authorization", "content-language", "content-type",
+    "idempotency-key", "if-match", "if-modified-since", "if-none-match", "if-unmodified-since",
+    "range", "traceparent", "tracestate", "user-agent", "x-request-id",
+})
 
 
 class ProxyResult:
@@ -70,6 +82,18 @@ class ProxyClient:
         service = self._services.get(service_name)
         if service is None:
             raise UpstreamServiceError(f"Unknown service: {service_name}")
+
+        if method.upper() not in METHODS:
+            raise UpstreamServiceError(f"Method not allowed: {method[:16]}")
+        # The path may not leave the service's own address, however it is encoded
+        decoded = unquote(unquote(path))
+        if (
+            any(part.split(";")[0] == ".." for part in re.split(r"[/\\]", decoded))
+            or re.search(r"[?#\\\x00-\x20\x7f]", path + decoded)
+        ):
+            raise UpstreamServiceError("This path is not allowed")
+        passed = PASSED_HEADERS | {h.lower() for h in service.forward_headers}
+        headers = {k: v for k, v in (headers or {}).items() if k.lower() in passed}
 
         url = service.url.rstrip("/")
         if path:

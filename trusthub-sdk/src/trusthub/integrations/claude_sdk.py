@@ -1,7 +1,7 @@
 """Claude Agent SDK integration — tool wrapper for Trust Hub identity and audit.
 
 Wraps Claude Agent SDK tool calls with PQC identity verification,
-signed actions, and tamper-proof audit logging.
+signed actions, and tamper-evident audit logging.
 
 Usage:
     from trusthub.integrations.claude_sdk import TrustHubToolWrapper
@@ -33,7 +33,7 @@ class TrustHubToolWrapper:
 
     Every tool invocation is:
     1. Signed with the agent's PQC private key (non-repudiation)
-    2. Logged to the tamper-proof audit chain
+    2. Logged to the tamper-evident audit chain
     3. Result is recorded for compliance
     """
 

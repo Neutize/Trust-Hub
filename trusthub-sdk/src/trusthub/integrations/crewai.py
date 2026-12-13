@@ -1,7 +1,7 @@
 """CrewAI integration — callback handler for Trust Hub identity and audit.
 
 Wraps CrewAI agents and crews with PQC identity verification and
-tamper-proof audit logging. Uses duck-typing to avoid hard dependency on crewai.
+tamper-evident audit logging. Uses duck-typing to avoid hard dependency on crewai.
 
 Usage:
     from trusthub.integrations.crewai import TrustHubCrewAIHandler

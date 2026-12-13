@@ -1,7 +1,7 @@
 """LangChain integration — callback handler for Trust Hub identity and audit.
 
 Wraps any LangChain agent/chain with PQC identity verification and
-tamper-proof audit logging via TrustAgent.
+tamper-evident audit logging via TrustAgent.
 
 Usage:
     from trusthub.integrations.langchain import TrustHubCallbackHandler

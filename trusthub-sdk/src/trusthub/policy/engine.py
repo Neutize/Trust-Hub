@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import fnmatch
 
 from trusthub.constants import PolicyEffect
 from trusthub.exceptions import PolicyDeniedError
 from trusthub.identity.resolver import DIDResolver
+from trusthub.policy.matching import matches
 from trusthub.policy.models import PolicyDecision, PolicyRule, PolicySet, RoleBinding
 
 
@@ -110,7 +110,7 @@ class PolicyEngine:
         agent_caps = self._resolve_capabilities(agent_did)
         for req in required:
             if not any(
-                fnmatch.fnmatch(req, cap) or fnmatch.fnmatch(cap, req)
+                matches(req, cap) or matches(cap, req)
                 for cap in agent_caps
             ):
                 return False
@@ -169,7 +169,7 @@ class PolicyEngine:
             return agent_entity_type == entity
 
         # DID pattern (exact or glob)
-        return fnmatch.fnmatch(agent_did, pattern)
+        return matches(agent_did, pattern)
 
     def _matches_subject_pattern(
         self,
@@ -183,11 +183,9 @@ class PolicyEngine:
         if pattern.startswith("entity:"):
             entity = pattern[7:]
             return agent_entity_type == entity
-        return fnmatch.fnmatch(agent_did, pattern)
+        return matches(agent_did, pattern)
 
     @staticmethod
     def _matches_pattern(pattern: str, value: str) -> bool:
         """Match a glob pattern against a value."""
-        if pattern == "*":
-            return True
-        return fnmatch.fnmatch(value, pattern)
+        return matches(value, pattern)

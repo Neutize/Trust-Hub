@@ -10,15 +10,18 @@ import time
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-from trusthub.billing.models import BillingTier, TIER_LIMITS, FREE_TRIAL_DAYS
+from trusthub.billing.models import BillingTier, KeyScope, TIER_LIMITS, FREE_TRIAL_DAYS
+from trusthub.gateway.routes.console.models import Identity
 
 router = APIRouter(prefix="/console/billing", tags=["billing"])
 
 LOCAL_ORG = "default"
 SIGNUPS_PER_CLIENT_PER_HOUR = 5
 SIGNUPS_PER_HOUR = 60
+MAX_LISTED_KEYS = 1_000
+MAX_FULL_KEYS = 20
 
 
 # ── Access ──────────────────────────────────────────────────────────────────
@@ -50,8 +53,16 @@ def _require_service(request: Request) -> None:
 
 class CreateKeyRequest(BaseModel):
     org_id: str | None = None
-    name: str = "Default"
+    name: str = Field(default="Default", max_length=64)
     start_trial: bool = False
+    scope: KeyScope = KeyScope.FULL
+    identity_did: Identity | None = None
+
+    @model_validator(mode="after")
+    def _agent_key_has_an_identity(self) -> CreateKeyRequest:
+        if (self.scope == KeyScope.CHECK) != (self.identity_did is not None):
+            raise ValueError("a check key, and only a check key, needs identity_did")
+        return self
 
 
 class SignupRequest(BaseModel):
@@ -130,10 +141,17 @@ async def get_session(request: Request):
 async def create_api_key(request: Request, body: CreateKeyRequest):
     """Create a new API key for an organization."""
     key_mgr = request.app.state.key_manager
+    org_id = _org_for(request, body.org_id)
+    limit = MAX_FULL_KEYS
+    if body.scope == KeyScope.CHECK:  # one for each identity
+        limit = TIER_LIMITS[key_mgr.effective_tier(org_id)].max_dids
+    if key_mgr.count_active_keys(org_id, body.scope) >= limit:
+        raise HTTPException(
+            status_code=409, detail=f"At most {limit} active keys of this kind. Revoke one first."
+        )
     raw_key, key_record = key_mgr.create_key(
-        org_id=_org_for(request, body.org_id),
-        name=body.name,
-        start_trial=body.start_trial,
+        org_id=org_id, name=body.name, start_trial=body.start_trial, scope=body.scope,
+        identity_did=body.identity_did,
     )
     return {
         "api_key": raw_key,  # Only returned once!
@@ -142,6 +160,8 @@ async def create_api_key(request: Request, body: CreateKeyRequest):
         "org_id": key_record.org_id,
         "tier": key_record.tier.value,
         "name": key_record.name,
+        "scope": key_record.scope.value,
+        "identity_did": key_record.identity_did,
         "created_at": key_record.created_at.isoformat(),
         "trial_ends_at": key_record.trial_ends_at.isoformat() if key_record.trial_ends_at else None,
         "warning": "Store this API key securely — it cannot be retrieved again.",
@@ -152,7 +172,7 @@ async def create_api_key(request: Request, body: CreateKeyRequest):
 async def list_api_keys(request: Request, org_id: str | None = None):
     """List API keys for an organization (masked)."""
     key_mgr = request.app.state.key_manager
-    keys = key_mgr.get_keys_for_org(_org_for(request, org_id))
+    keys = key_mgr.get_keys_for_org(_org_for(request, org_id), limit=MAX_LISTED_KEYS)
     return {
         "keys": [
             {
@@ -161,6 +181,8 @@ async def list_api_keys(request: Request, org_id: str | None = None):
                 "org_id": k.org_id,
                 "tier": k.tier.value,
                 "name": k.name,
+                "scope": k.scope.value,
+                "identity_did": k.identity_did,
                 "created_at": k.created_at.isoformat(),
                 "last_used_at": k.last_used_at.isoformat() if k.last_used_at else None,
                 "revoked": k.revoked,
@@ -181,11 +203,14 @@ async def revoke_api_key(request: Request, key_id: str):
         # Another org's key looks the same as one that does not exist.
         if key is None or key.org_id != _org_for(request, None):
             return {"status": "not_found", "message": "Key not found or already revoked"}
-        active = [k for k in key_mgr.get_keys_for_org(key.org_id) if not k.revoked]
-        if [k.key_id for k in active] == [key_id]:
+        if (
+            key.scope == KeyScope.FULL
+            and not key.revoked
+            and key_mgr.count_active_keys(key.org_id, KeyScope.FULL) == 1
+        ):
             raise HTTPException(
                 status_code=409,
-                detail="This is your only key. Create another one before revoking it.",
+                detail="This is your only full key. Create another one before revoking it.",
             )
     success = key_mgr.revoke_key(key_id)
     if not success:

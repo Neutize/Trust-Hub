@@ -7,19 +7,27 @@ window) before proceeding.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from trusthub.billing.models import BillingTier, FREE_TRIAL_DAYS
+from trusthub.gateway.routes.console.models import Name, Pattern, Value
 from trusthub.rwa.models import (
     AssetType,
     ComplianceRule,
     GovernanceStatus,
     JurisdictionConfig,
 )
+
+ShortList = Annotated[list[Name], Field(max_length=20)]
+
+# All of it is kept in memory. Each change adds one record, so this bounds the rest too
+MAX_RECORDS = {BillingTier.FREE: 500, BillingTier.PRO: 5_000, BillingTier.ENTERPRISE: 50_000}
+MAX_RULES_PER_JURISDICTION = 100
 
 router = APIRouter(prefix="/console/rwa", tags=["console-rwa"])
 
@@ -87,76 +95,94 @@ def _require_rwa(request: Request) -> dict:
     governor = getattr(request.app.state, "rwa_governor", None)
     if governor is None:
         raise HTTPException(status_code=503, detail="RWA module is not enabled")
-    return _check_rwa_access(request)
+    access = _check_rwa_access(request)
+    principal = getattr(request.state, "principal", None)
+    if (
+        principal is not None
+        and request.method == "POST"
+        and not request.url.path.endswith("/check")
+        and governor.record_count >= MAX_RECORDS[principal.tier]
+    ):
+        raise HTTPException(
+            status_code=402, detail=f"Your plan includes {MAX_RECORDS[principal.tier]} RWA records."
+        )
+    return access
 
 
 # ── Request Models ─────────────────────────────────────────────────────────
 
 
 class RegisterJurisdictionRequest(BaseModel):
-    jurisdiction_code: str
-    name: str
-    regulatory_body: str
-    regulatory_body_did: str
-    recognized_asset_types: list[str] = Field(default_factory=list)
-    required_credentials: list[str] = Field(default_factory=list)
-    aml_framework: str = ""
+    jurisdiction_code: Name
+    name: Name
+    regulatory_body: Name
+    regulatory_body_did: Pattern
+    recognized_asset_types: list[AssetType] = Field(default_factory=list, max_length=20)
+    required_credentials: ShortList = Field(default_factory=list)
+    aml_framework: Name = ""
 
 
 class EstablishTrustRequest(BaseModel):
-    source_jurisdiction: str
-    target_jurisdiction: str
-    trust_level: str = "mutual"  # "mutual", "one-way", "provisional"
-    recognized_credentials: list[str] = Field(default_factory=list)
+    source_jurisdiction: Name
+    target_jurisdiction: Name
+    trust_level: Name = "mutual"  # "mutual", "one-way", "provisional"
+    recognized_credentials: ShortList = Field(default_factory=list)
 
 
 class IssueCredentialRequest(BaseModel):
-    issuer_did: str
-    subject_did: str
-    asset_type: str
-    jurisdiction: str
-    asset_identifier: str
-    asset_description: str = ""
-    valuation: float | None = None
-    valuation_currency: str = "USD"
+    issuer_did: Pattern
+    subject_did: Pattern
+    asset_type: AssetType
+    jurisdiction: Name
+    asset_identifier: Pattern
+    asset_description: Value = ""
+    valuation: float | None = Field(default=None, allow_inf_nan=False)
+    valuation_currency: Name = "USD"
 
 
 class SubmitAttestationRequest(BaseModel):
-    regulator_did: str
-    subject_did: str
-    credential_id: str
-    jurisdiction: str
-    attestation_type: str = "regulatory_approved"
-    requirements_met: list[str] = Field(default_factory=list)
+    regulator_did: Pattern
+    subject_did: Pattern
+    credential_id: Name
+    jurisdiction: Name
+    attestation_type: Name = "regulatory_approved"
+    requirements_met: ShortList = Field(default_factory=list)
 
 
 class TokenizeRequest(BaseModel):
-    owner_did: str
-    credential_id: str
-    token_standard: str = "ERC-3643"
-    chain_id: str = ""
-    contract_address: str = ""
+    owner_did: Pattern
+    credential_id: Name
+    token_standard: Name = "ERC-3643"
+    chain_id: Name = ""
+    contract_address: Pattern = ""
 
 
 class TransferRequestBody(BaseModel):
-    asset_credential_id: str
-    sender_did: str
-    receiver_did: str
-    source_jurisdiction: str
-    target_jurisdiction: str
+    asset_credential_id: Name
+    sender_did: Pattern
+    receiver_did: Pattern
+    source_jurisdiction: Name
+    target_jurisdiction: Name
 
 
 class AddComplianceRuleRequest(BaseModel):
-    jurisdiction: str
-    rule_type: str
-    description: str = ""
+    jurisdiction: Name
+    rule_type: Name
+    description: Value = ""
     parameters: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("parameters")
+    @classmethod
+    def _small(cls, value: dict[str, Any]) -> dict[str, Any]:
+        if len(json.dumps(value, allow_nan=False)) > 2048:
+            raise ValueError("parameters may have 2048 characters")
+        return value
 
 
 class ComplianceCheckRequest(BaseModel):
-    credential_id: str
-    source_jurisdiction: str
-    target_jurisdiction: str
+    credential_id: Name
+    source_jurisdiction: Name
+    target_jurisdiction: Name
 
 
 # ── Subscription Status ────────────────────────────────────────────────────
@@ -199,13 +225,12 @@ async def register_jurisdiction(request: Request, body: RegisterJurisdictionRequ
     _require_rwa(request)
     governor = request.app.state.rwa_governor
 
-    asset_types = [AssetType(t) for t in body.recognized_asset_types]
     config = JurisdictionConfig(
         jurisdiction_code=body.jurisdiction_code,
         name=body.name,
         regulatory_body=body.regulatory_body,
         regulatory_body_did=body.regulatory_body_did,
-        recognized_asset_types=asset_types,
+        recognized_asset_types=body.recognized_asset_types,
         required_credentials=body.required_credentials,
         aml_framework=body.aml_framework,
     )
@@ -307,7 +332,7 @@ async def issue_credential(request: Request, body: IssueCredentialRequest):
         credential = governor.issue_property_credential(
             issuer_did=body.issuer_did,
             subject_did=body.subject_did,
-            asset_type=AssetType(body.asset_type),
+            asset_type=body.asset_type,
             jurisdiction=body.jurisdiction,
             asset_identifier=body.asset_identifier,
             asset_description=body.asset_description,
@@ -527,6 +552,10 @@ async def add_compliance_rule(request: Request, body: AddComplianceRuleRequest):
             detail=f"Jurisdiction '{body.jurisdiction}' not found",
         )
 
+    if len(governor.compliance._rules.get(body.jurisdiction, [])) >= MAX_RULES_PER_JURISDICTION:
+        raise HTTPException(
+            status_code=409, detail=f"At most {MAX_RULES_PER_JURISDICTION} rules per jurisdiction"
+        )
     rule = ComplianceRule(
         jurisdiction=body.jurisdiction,
         rule_type=body.rule_type,

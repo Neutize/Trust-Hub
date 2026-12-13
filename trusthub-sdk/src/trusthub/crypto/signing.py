@@ -49,6 +49,18 @@ def _sign_with_expanded_key(level: MLDSALevel, secret_key: bytes, message: bytes
     return bytes(impl.sign(secret_key, message))
 
 
+_LEVEL_BY_KEY_SIZE = {
+    1312: MLDSALevel.LEVEL_2, 1952: MLDSALevel.LEVEL_3, 2592: MLDSALevel.LEVEL_5,
+}
+
+
+def verifier_for(public_key: bytes) -> PQCSigner:
+    """The right verifier for a key, whatever security level its owner chose."""
+    if len(public_key) not in _LEVEL_BY_KEY_SIZE:
+        raise InvalidSignatureError("This is not an ML-DSA public key")
+    return PQCSigner(_LEVEL_BY_KEY_SIZE[len(public_key)])
+
+
 class PQCSigner:
     """ML-DSA sign and verify operations."""
 

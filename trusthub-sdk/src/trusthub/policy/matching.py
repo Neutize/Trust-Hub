@@ -1,0 +1,167 @@
+"""Wildcard matching for policies: the same on every system, and bounded in time."""
+
+from __future__ import annotations
+
+import posixpath
+import re
+import unicodedata
+from collections.abc import Iterable
+from fnmatch import translate
+from functools import lru_cache
+from urllib.parse import unquote
+
+MAX_VALUE = 1024
+MAX_PATTERN = 1024
+
+_UNPRINTABLE = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def matches(value: str, pattern: str) -> bool:
+    """Whether ``value`` fits a pattern with ``*``, ``?`` and ``[...]``, case included.
+
+    Raises ValueError for very long input.
+    """
+    if pattern == "*" or value == pattern:
+        return True
+    if len(value) > MAX_VALUE or len(pattern) > MAX_PATTERN:
+        raise ValueError(f"Too long to check against a policy: at most {MAX_VALUE} characters")
+    if "?" in pattern or "[" in pattern:
+        return _matches_any_wildcard(value, pattern)
+    first, *middle, last = pattern.split("*") if "*" in pattern else (pattern, None)
+    if last is None or len(value) < len(first) + len(last):
+        return False
+    if not (value.startswith(first) and value.endswith(last)):
+        return False
+    at, end = len(first), len(value) - len(last)
+    for part in middle:
+        found = value.find(part, at, end)
+        if found < 0:
+            return False
+        at = found + len(part)
+    return True
+
+
+def _matches_any_wildcard(value: str, pattern: str) -> bool:
+    """One step per character. A regular expression can take minutes on a crafted pattern."""
+    # Bit n of ``state`` is set while the first n parts of the pattern fit the text so far
+    fits, any_character, classes, stars, end = _compile(pattern)
+    distinct = "".join(set(value))
+    accepts = {c: fits.get(c, 0) | any_character for c in distinct}
+    for regex, bit in classes:
+        for c in regex.findall(distinct):
+            accepts[c] |= bit
+    state = 1 | (stars & 1) << 1
+    for c in value:
+        state = (state & accepts[c]) << 1 | state & stars
+        state |= (state & stars) << 1
+        if not state:
+            return False
+    return bool(state & end)
+
+
+@lru_cache(maxsize=2048)
+def _compile(pattern: str) -> tuple[dict[str, int], int, list[tuple[re.Pattern[str], int]], int, int]:
+    pattern = re.sub(r"\*+", "*", pattern)
+    fits: dict[str, int] = {}
+    classes = []
+    any_character = stars = at = 0
+    bit = 1
+    while at < len(pattern):
+        c = pattern[at]
+        close = -1
+        if c == "[":
+            start = at + 1 + (pattern[at + 1:at + 2] == "!")
+            close = pattern.find("]", start + 1)
+        if close > 0:
+            regex = translate(pattern[at:close + 1])
+            classes.append((re.compile(regex[:regex.rindex(")") + 1]), bit))
+            at = close
+        elif c == "*":
+            stars |= bit
+        elif c == "?":
+            any_character |= bit
+        else:
+            fits[c] = fits.get(c, 0) | bit
+        bit <<= 1
+        at += 1
+    return fits, any_character, classes, stars, bit
+
+
+def check_text(resource: str) -> None:
+    """Raise ValueError for a resource that cannot be compared safely."""
+    if len(resource) > MAX_VALUE:
+        raise ValueError(f"The resource is too long: at most {MAX_VALUE} characters")
+    if _UNPRINTABLE.search(resource) or _UNPRINTABLE.search(_decoded(resource)):
+        raise ValueError(
+            "The resource has a line break or control character. Name what is used, such as"
+            " 'db:customers', not the whole command"
+        )
+
+
+def _decoded(text: str) -> str:
+    for _ in range(10):  # %252F is %2F is /
+        text, before = unquote(text), text
+        if text == before:
+            break
+    return text
+
+
+@lru_cache(maxsize=4096)
+def _plain(text: str, *, is_pattern: bool = False) -> str:
+    """One way to write what many addresses mean: no ``..``, ``//``, ``%2F`` or ``\\``."""
+    # What follows "?" belongs to the question, not the path. In a pattern it is a wildcard
+    question = None if is_pattern else re.search(r"[?#]", text)
+    rest = text[question.start():] if question else ""
+    path = _decoded(text[:question.start()] if question else text).replace("\\", "/")
+    path = re.sub(r"^(https?|wss?|ftp):/+", r"\1://", path, flags=re.IGNORECASE)
+    path = re.sub(r"^file:/(?!/)", "file:///", path, flags=re.IGNORECASE)
+    scheme, mark, after = path.partition("://")
+    start = ""
+    if mark:
+        host, slash, path = after.partition("/")
+        host = re.sub(r":(80|443)$", "", host.rpartition("@")[2]).rstrip(".")
+        start, path = scheme + mark + host, slash + path
+    if "/" in path:
+        path = re.sub(r"/+", "/", re.sub(r";[^/]*", "", path))
+        tail = "/" if path.endswith("/") else ""
+        path = posixpath.normpath(path)
+        path += tail if not path.endswith("/") else ""
+    return start + path + rest
+
+
+@lru_cache(maxsize=512)
+def _refusal_spellings(resource: str) -> tuple[str, ...]:
+    # NFKC turns look-alikes such as full-width letters into the ordinary ones
+    plain = unicodedata.normalize("NFKC", _plain(resource))
+    path = re.split(r"[?#]", plain)[0]
+    spellings = {resource, plain, path}
+    if path.startswith("file:///"):
+        spellings.add(path[len("file://"):])
+    elif "://" not in path and "/" in path:
+        spellings.add(posixpath.normpath("/" + path.lstrip("/")))
+    spellings |= {s.rstrip("/") for s in spellings if len(s) > 1}
+    return tuple({s.casefold() for s in spellings})
+
+
+@lru_cache(maxsize=4096)
+def _refusal_patterns(pattern: str) -> tuple[str, ...]:
+    return tuple({pattern.casefold(), _plain(pattern, is_pattern=True).casefold()})
+
+
+def blocked(resource: str, pattern: str) -> bool:
+    """For refusals: any common spelling, upper or lower case.
+
+    This is a safety net. No list of spellings is complete, so prefer naming what is allowed.
+    """
+    return any(
+        matches(s, p) for p in _refusal_patterns(pattern) for s in _refusal_spellings(resource)
+    )
+
+
+def allowed(resource: str, patterns: Iterable[str]) -> bool:
+    """For permission: it has to fit both as written and in its plain form."""
+    patterns = list(patterns)
+    plain = _plain(resource)
+    return any(matches(resource, p) for p in patterns) and (
+        plain == resource or any(matches(plain, _plain(p, is_pattern=True)) for p in patterns)
+    )
