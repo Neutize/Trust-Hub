@@ -10,9 +10,11 @@
     "build:console": "pnpm --filter trusthub-console build",
     "build:site": "pnpm --filter trusthub-site build",
     "build:docs": "pnpm --filter trusthub-docs build",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "test:console": "vitest run --root trusthub-console"
   },
   "devDependencies": {
-    "turbo": "^2.4"
+    "turbo": "^2.4",
+    "vitest": "^5.1.2"
   }
 }
