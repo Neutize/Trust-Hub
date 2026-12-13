@@ -8,7 +8,7 @@ const columns = [
     links: [
       ["Console", CONSOLE_URL],
       ["Pricing", "/#pricing"],
-      ["Try it", "/try"],
+      ["Trust Bot", "/try"],
       ["Test results", "/tests"],
       ["Security model", `${DOCS_URL}/docs/security-model`],
       ["Architecture", `${DOCS_URL}/docs/architecture-overview`],

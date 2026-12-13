@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   useAPIKeys,
   useCreateAPIKey,
@@ -17,6 +18,7 @@ import {
   useUsage,
 } from "@/lib/hooks/use-billing";
 import { CONTACT_EMAIL, SALES_URL } from "@/lib/contact";
+import type { KeyScope } from "@/lib/types/billing";
 
 const PAID_STATUSES = ["active", "trialing", "past_due"];
 
@@ -53,6 +55,8 @@ export default function BillingPage() {
   const revokeKey = useRevokeAPIKey();
 
   const [newKeyName, setNewKeyName] = useState("");
+  const [newKeyScope, setNewKeyScope] = useState<KeyScope>("check");
+  const [newKeyIdentity, setNewKeyIdentity] = useState("");
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -71,7 +75,8 @@ export default function BillingPage() {
 
   const handleCreateKey = () =>
     createKey.mutate(
-      { orgId, name: newKeyName || "Default" },
+      { orgId, name: newKeyName || "Default", scope: newKeyScope,
+        identityDid: newKeyScope === "check" ? newKeyIdentity.trim() : undefined },
       {
         onSuccess: (data) => {
           setCreatedKey(data.api_key);
@@ -212,17 +217,42 @@ export default function BillingPage() {
             </div>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
             <Input
+              maxLength={64}
               aria-label="Key name"
               placeholder="Key name (for example Production)"
               value={newKeyName}
               onChange={(e) => setNewKeyName(e.target.value)}
             />
-            <Button onClick={handleCreateKey} disabled={!orgId || createKey.isPending}>
+            <Select
+              aria-label="What the key can do"
+              value={newKeyScope}
+              onChange={(e) => setNewKeyScope(e.target.value as KeyScope)}
+            >
+              <option value="check">For an agent: check actions and report events only</option>
+              <option value="full">Full access: change rules, keys and quarantines</option>
+            </Select>
+            {newKeyScope === "check" && (
+              <Input
+                aria-label="The agent's identity"
+                placeholder="Agent identity (did:trusthub:...)"
+                maxLength={256}
+                value={newKeyIdentity}
+                onChange={(e) => setNewKeyIdentity(e.target.value)}
+              />
+            )}
+            <Button onClick={handleCreateKey} disabled={!orgId || createKey.isPending || (newKeyScope === "check" && !newKeyIdentity.trim())}>
               <Plus className="w-4 h-4" /> Create key
             </Button>
           </div>
+          <p className="text-sm text-muted-foreground">
+            Give each agent its own key. It can only speak for that agent, and cannot change rules.
+            Never give an agent a full key.
+          </p>
+          {createKey.error && (
+            <p role="alert" className="text-sm text-destructive">{createKey.error.message}</p>
+          )}
 
           {keysLoading && <p className="text-sm text-muted-foreground">Loading keys...</p>}
           {keysData?.keys.map((key) => (
@@ -232,12 +262,20 @@ export default function BillingPage() {
             >
               <div>
                 <span className="text-sm font-medium">{key.name}</span>
+                <Badge variant="outline" className="ml-2">
+                  {key.scope === "check" ? "Agent" : "Full access"}
+                </Badge>
                 {key.revoked && <Badge variant="destructive" className="ml-2">Revoked</Badge>}
                 <code className="block text-xs text-muted-foreground">{key.key_prefix}</code>
+                {key.identity_did && (
+                  <span className="block break-all text-xs text-muted-foreground">{key.identity_did}</span>
+                )}
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 {key.last_used_at && <span>Last used {formatDay(key.last_used_at)}</span>}
-                {!key.revoked && keysData.keys.filter((k) => !k.revoked).length > 1 && (
+                {!key.revoked &&
+                  (key.scope === "check" ||
+                    keysData.keys.filter((k) => !k.revoked && k.scope === "full").length > 1) && (
                   <Button
                     size="icon"
                     variant="ghost"

@@ -10,6 +10,7 @@ import {
   getUsage,
   getPricing,
 } from "../api/billing";
+import type { KeyScope } from "../types/billing";
 
 export function useSession(refetchInterval: number | false = false) {
   return useQuery({
@@ -30,8 +31,18 @@ export function useAPIKeys(orgId: string) {
 export function useCreateAPIKey() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ orgId, name, startTrial }: { orgId: string; name: string; startTrial?: boolean }) =>
-      createAPIKey(orgId, name, startTrial),
+    mutationFn: ({
+      orgId,
+      name,
+      scope,
+      identityDid,
+    }: {
+      orgId: string;
+      name: string;
+      scope: KeyScope;
+      identityDid?: string;
+    }) =>
+      createAPIKey(orgId, name, scope, identityDid),
     onSuccess: (_, variables) => {
       qc.invalidateQueries({ queryKey: ["billing", "keys", variables.orgId] });
     },

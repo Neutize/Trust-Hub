@@ -13,7 +13,7 @@ const SAMPLES = [
 
 type Turn = { pieces: Piece[]; reply: Reply; hidden: number };
 
-export function TrustBot({ entries }: { entries: Entry[] }) {
+export function TrustBot({ entries, focus }: { entries: Entry[]; focus?: boolean }) {
   const bot = useMemo(() => createBot(entries), [entries]);
   const vault = useRef<Vault | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -39,9 +39,9 @@ export function TrustBot({ entries }: { entries: Entry[] }) {
   return (
     <div className="bot">
       <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <label htmlFor="message">Type a question, or something private you have made up</label>
+        <label htmlFor="bot-message">Type a question, or something private you have made up</label>
         <textarea
-          id="message" rows={3} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)}
+          id="bot-message" rows={3} autoFocus={focus} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); }
           }}

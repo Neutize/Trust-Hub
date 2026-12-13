@@ -1,9 +1,14 @@
+/** "check" keys are for agents: they can ask for a decision and report events, nothing else. */
+export type KeyScope = "full" | "check";
+
 export interface APIKey {
   key_id: string;
   key_prefix: string;
   org_id: string;
   tier: string;
   name: string;
+  scope: KeyScope;
+  identity_did: string | null;
   created_at: string;
   last_used_at: string | null;
   revoked: boolean;
@@ -17,6 +22,8 @@ export interface CreateKeyResponse {
   org_id: string;
   tier: string;
   name: string;
+  scope: KeyScope;
+  identity_did: string | null;
   created_at: string;
   trial_ends_at: string | null;
   warning: string;

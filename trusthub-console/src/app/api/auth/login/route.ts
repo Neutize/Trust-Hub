@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await loadSession(apiKey);
     if (!session) {
-      return NextResponse.json({ error: "That key is not valid." }, { status: 401 });
+      return NextResponse.json({ error: "That key cannot sign in. Use a full-access key that is not revoked." }, { status: 401 });
     }
     const res = NextResponse.json({ org_id: session.org_id });
     setSessionCookie(res, apiKey);

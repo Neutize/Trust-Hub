@@ -49,19 +49,20 @@ pip install "./trusthub-sdk[dev]"`}</Code>
     <>
       <H1>Quickstart</H1>
       <P>Create two agents with post-quantum identity and exchange signed messages.</P>
-      <Code>{`from trusthub import TrustAgent
+      <Code>{`from trusthub import DIDResolver, TrustAgent
 
 # Create agents with ML-DSA-65 identity
-alice = TrustAgent.create(org="acme", entity_type="agent")
-bob = TrustAgent.create(org="acme", entity_type="human")
+# A shared resolver lets each one look up the other's public key
+resolver = DIDResolver()
+alice = TrustAgent.create(org="acme", entity_type="agent", resolver=resolver)
+bob = TrustAgent.create(org="acme", entity_type="human", resolver=resolver)
 
 # Sign a message
 signed = alice.sign_message(b"Transfer $500 to account XYZ")
 print(f"DID: {alice.did}")
 print(f"Algorithm: {signed.algorithm}")  # ML-DSA-65
 
-# Verify (Bob needs Alice's DID document)
-bob._resolver.register(alice.did_document)
+# Verify
 assert bob.verify_message(signed, alice.did)
 print("Verified!")`}</Code>
       <H2>Trust Scoring</H2>
@@ -708,14 +709,15 @@ score = scorer.compute_cross_org_score(subject_did, org_trust_factor=0.8)`}</Cod
   "credential-issuer": (
     <>
       <H1>CredentialIssuer API</H1>
-      <Code>{`issuer = CredentialIssuer(signer=signer, keypair=keypair)
+      <Code>{`# Signs with the issuing identity's own key
+issuer = admin.credential_issuer()
 
 # Issue single credential
 cred = issuer.issue(
     issuer_did, subject_did,
     credential_types=["AgentCapability"],
     claims={"capability": "tool:search"},
-    expiration_seconds=86400,
+    ttl_seconds=86400,
 )
 
 # Batch issue
@@ -730,8 +732,10 @@ creds = issuer.batch_issue([...credential_specs])`}</Code>
 # Verify credential
 is_valid = verifier.verify(credential)
 
-# Verify presentation
-is_valid = verifier.verify_presentation(presentation)`}</Code>
+# Verify a presentation: signed by its holder, and issued to that holder
+result = verifier.verify_presentation(presentation)
+if not result["valid"]:
+    raise PermissionError(result)`}</Code>
     </>
   ),
   "policy-engine-api": (
@@ -923,7 +927,7 @@ stats = store.get_stats()`}</Code>
       <Code>{`https://api.universaltrusthub.com/console/   # hosted
 http://localhost:8700/console/               # your own gateway`}</Code>
       <H2>Authentication</H2>
-      <P>The hosted gateway needs an API key on every request except <code>/health</code>, <code>/ready</code> and <code>/console/billing/pricing</code>. Send it as <code>Authorization: Bearer th_live_...</code> or <code>X-API-Key: th_live_...</code>. The key decides the organization, and each organization has its own separate data. Create an organization and its first key on the <a href="https://console.universaltrusthub.com/login">console sign-in page</a>.</P>
+      <P>The hosted gateway needs an API key on every request except <code>/health</code>, <code>/ready</code> and <code>/console/billing/pricing</code>. Send it as <code>Authorization: Bearer th_live_...</code> or <code>X-API-Key: th_live_...</code>. The key decides the organization, and each organization has its own separate data. Create an organization and its first key on the <a href="https://console.universaltrusthub.com/login">console sign-in page</a>. Give agents a key that can <a href="/docs/billing-endpoints">only check and report</a>.</P>
       <P>A gateway started with <code>TRUSTHUB_GATEWAY_MODE=local</code> has no sign-in. Run it only on your own machine.</P>
       <H2>Endpoint Groups</H2>
       <Table headers={["Group", "Prefix", "Description"]} rows={[
@@ -1106,7 +1110,8 @@ http://localhost:8700/console/               # your own gateway`}</Code>
       <H1>Credential Exchange Guide</H1>
       <P>This guide walks through the full lifecycle of W3C Verifiable Credentials in Trust Hub.</P>
       <H2>1. Setup</H2>
-      <Code>{`from trusthub import TrustAgent, CredentialIssuer, CredentialVerifier, CredentialHolder
+      <Code>{`from trusthub import CredentialVerifier, DIDResolver, TrustAgent
+from trusthub.constants import MLDSALevel
 from trusthub.crypto.signing import PQCSigner
 
 resolver = DIDResolver()
@@ -1115,26 +1120,19 @@ agent = TrustAgent.create(org="acme", entity_type="agent", resolver=resolver)
 
 signer = PQCSigner(MLDSALevel.LEVEL_3)`}</Code>
       <H2>2. Issue</H2>
-      <Code>{`issuer = CredentialIssuer(signer=signer, keypair=admin._signing_keypair)
-credential = issuer.issue(
+      <Code>{`credential = admin.credential_issuer().issue(
     issuer_did=admin.did,
     subject_did=agent.did,
     credential_types=["AgentCapability"],
     claims={"capability": "tool:search"},
 )`}</Code>
-      <H2>3. Hold & Present</H2>
-      <Code>{`holder = CredentialHolder(holder_did=agent.did)
-holder.store(credential)
-
-presentation = holder.create_presentation(
-    credential_ids=[credential.id],
-    signer=signer,
-    keypair=agent._signing_keypair,
-)`}</Code>
+      <H2>3. Present</H2>
+      <Code>{`presentation = agent.present([credential])  # signed by the agent`}</Code>
       <H2>4. Verify</H2>
       <Code>{`verifier = CredentialVerifier(resolver=resolver, signer=signer)
 assert verifier.verify(credential)
-print("Credential verified!")`}</Code>
+assert verifier.verify_presentation(presentation)["valid"]`}</Code>
+      <P>A presentation is refused if its holder did not sign it, or if a credential in it was issued to someone else. It does not show when it was made, so a captured one can be shown again.</P>
     </>
   ),
   "federation-setup": (
@@ -2168,8 +2166,17 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
       <H2>Authentication</H2>
       <P>Every billing endpoint except pricing needs a valid API key, and a key only works for its own organization. Keys are stored as SHA-256 hashes and checked for revocation and expiration. Each organization gets one 14-day trial; when it ends, the organization moves to the free tier unless it has a paid plan.</P>
 
+      <H2>Keys for Agents</H2>
+      <P>Give each agent its own key. It works only for <code>POST /console/aarts/check</code> and <code>POST /console/adr/events</code>, and only for the identity you name. A full key can change rules and lift a quarantine, so never give one to an agent.</P>
+      <Code>{`POST /console/billing/keys
+{
+  "name": "Intake agent",
+  "scope": "check",
+  "identity_did": "did:trusthub:acme:5f2c..."
+}`}</Code>
+
       <H2>Rate Limiting</H2>
-      <P>Usage is enforced at two levels: a one-minute window and a daily count, both per key. Limits vary by tier:</P>
+      <P>Usage is enforced at two levels: a one-minute window and a daily count, shared by all keys of an organization. An organization can have 20 full keys, and as many agent keys as its plan has DIDs. Limits vary by tier:</P>
       <Table headers={["Tier", "Requests/Day", "Requests/Min", "Max DIDs", "Max Skills"]} rows={[
         ["Community (Free)", "1,000", "30", "25", "10"],
         ["Pro ($99/mo)", "50,000", "120", "500", "100"],
@@ -2188,6 +2195,14 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
         <li><strong>Agent Skill</strong> that shows coding agents how to add Trust Vault to an app and prove it with a leak test</li>
         <li>Fixed: opening a ledger, key store or registry with a plain text path crashed</li>
         <li>Fixed: runtime safety policies on the hosted service were lost when it restarted. They are now saved. If you added any before this release, check that they are still listed</li>
+        <li>Fixed: the credential verifier did not check who signed a presentation, so a copied credential could be shown by someone else. Both the signature and the holder are now checked, and unsigned presentations are refused</li>
+        <li><strong>Keys for agents</strong> that can only check actions and report events, for one named identity. Before, the key an agent needed for checks could also lift its own quarantine, so please replace keys your agents hold</li>
+        <li>Fixed: a restart ignored saved access rules until the next edit, and deactivated identities kept working</li>
+        <li>Fixed: writing a blocked resource or a quarantined identity another way, such as <code>//payroll</code>, avoided the check. The entity type now comes from the registered identity, not the caller</li>
+        <li>Fixed: federation and RWA settings on the hosted service were lost when it restarted. They are now saved. If you set any before this release, please enter them again</li>
+        <li>Changed: credentials from or shown by a deactivated identity are refused</li>
+        <li>Changed: plan limits count per organization, not per key. Requests can be 32 KB, or 256 KB for event reports, and policies have limits on length and number. Resources in a check must be one line of text</li>
+        <li>Changed: new IDs and credentials name universaltrusthub.com in their context, not trusthub.dev. Old ones still verify</li>
         <li><strong>Threat detection works in the hosted console.</strong> Runtime checks feed it, your own systems can report events, and incidents survive a restart</li>
         <li>ML-DSA and ML-KEM-768 and 1024 now run in OpenSSL. Older keys and signatures keep working</li>
         <li>Fixed: ledger verification did not notice when the body of an entry was edited. It now does</li>

@@ -21,7 +21,8 @@ export function sessionKey(req: NextRequest): string {
 export async function loadSession(apiKey: string): Promise<Session | null> {
   if (!apiKey) return null;
   const res = await callGateway("/console/billing/session", { token: apiKey });
-  if (res.status === 401) return null;
+  // 403: a key for agents, which cannot sign in here
+  if (res.status === 401 || res.status === 403) return null;
   if (!res.ok) throw new Error(`Gateway answered ${res.status} for the session`);
   return (await res.json()) as Session;
 }

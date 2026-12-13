@@ -3,7 +3,7 @@ import { CONSOLE_URL, DOCS_URL } from "@/lib/site";
 const links = [
   { label: "How it works", href: "/#how" },
   { label: "Products", href: "/#products" },
-  { label: "Try it", href: "/try" },
+  { label: "Trust Bot", href: "/try" },
   { label: "Test results", href: "/tests" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Guides", href: "/guides" },

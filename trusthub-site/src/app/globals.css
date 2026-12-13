@@ -175,3 +175,16 @@ pre { overflow-x: auto; background: var(--cover-deep); color: #fbeff2; border-ra
 .bot .status p { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bot .swap code { white-space: normal; }
 .reply { margin-top: 16px; max-width: 78ch; }
+
+/* Trust Bot on every page */
+.ask { position: fixed; right: 20px; bottom: 20px; z-index: 30; border: 1.5px solid #fff; box-shadow: 0 4px 18px #1f121659; }
+.chat { position: fixed; inset: auto 20px 20px auto; z-index: 40; width: min(440px, calc(100vw - 24px)); max-height: min(680px, calc(100dvh - 40px)); margin: 0; padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 12px 40px #1f121659; overflow: hidden; }
+.chat[open] { display: flex; flex-direction: column; }
+.chat header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: var(--cover); color: #fff; }
+.chat header h2 { font-size: 1.125rem; }
+.chat header button { min-height: 44px; padding: 0 8px; cursor: pointer; text-decoration: underline; }
+.chat header button:focus-visible { outline: 3px solid #fff; }
+.chat > div { padding: 18px 20px; overflow-y: auto; }
+.chat > div > p { margin-bottom: 18px; font-size: 0.9375rem; }
+.chat .swap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (max-width: 480px) { .chat { inset: auto 12px 12px auto; } .ask { right: 12px; bottom: 12px; } }

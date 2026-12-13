@@ -2,6 +2,7 @@ import { apiClient } from "../api-client";
 import type {
   APIKey,
   CreateKeyResponse,
+  KeyScope,
   SessionInfo,
   SubscriptionInfo,
   UsageData,
@@ -15,12 +16,14 @@ export async function getSession(): Promise<SessionInfo> {
 export async function createAPIKey(
   orgId: string,
   name: string = "Default",
-  startTrial: boolean = false
+  scope: KeyScope = "full",
+  identityDid?: string
 ): Promise<CreateKeyResponse> {
   return apiClient.post("/console/billing/keys", {
     org_id: orgId,
     name,
-    start_trial: startTrial,
+    scope,
+    identity_did: identityDid,
   });
 }
 
