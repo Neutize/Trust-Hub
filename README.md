@@ -88,8 +88,9 @@ python skills/trust-hub/scripts/leak_test.py --plant "219-09-9999" -- python you
 
 ## License
 
-`trusthub-sdk`, with its benchmarks and examples, is under [Apache 2.0](trusthub-sdk/LICENSE). The
-console and the websites are here to read. They have no open-source license yet.
+`trusthub-sdk`, with its benchmarks and examples, is under [Apache 2.0](trusthub-sdk/LICENSE). So is
+the skill in `skills/trust-hub` ([license](skills/trust-hub/LICENSE)). The console and the websites
+are here to read. They have no open-source license yet.
 
 ## Status
 

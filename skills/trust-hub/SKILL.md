@@ -1,5 +1,6 @@
 ---
 name: trust-hub
+license: Apache-2.0
 description: Keep sensitive data out of AI model calls and keep AI agents under control, using the Trust Hub Python SDK (Trust Vault, policies, threat detection, signed audit log). Use this whenever someone builds or changes an app, chatbot, RAG pipeline or agent that sends text to an LLM (OpenAI, Anthropic, Bedrock, Ollama, LangChain, any provider) and that text can contain SSNs, card or bank numbers, passports, birth dates, patient records, customer or vendor names, legal matters or passwords, even if nobody says "Trust Hub". Also use it for requests about redacting, masking, anonymizing or tokenizing PII, PHI or PCI data before an API call, human approval before an agent acts, stopping or quarantining a rogue agent, or proving what an agent did.
 ---
 
