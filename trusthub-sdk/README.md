@@ -1,7 +1,7 @@
 # Trust Hub SDK
 
 Give AI agents an identity, hide private data from models, check each action against your policy,
-and keep signed records. Python 3.10 or newer.
+and keep records that show edits. Python 3.10 or newer.
 
 > **Security status.** Early software (0.1), with no outside security audit. ML-DSA and ML-KEM run
 > in OpenSSL, through the `cryptography` package. That build is not a FIPS 140-3 validated module.
@@ -107,8 +107,8 @@ trusthub console identity list
 | `vault` | Trust Vault: hides sensitive values and restores them by policy |
 | `policy`, `aarts` | Access rules, and checks on each action. If a check cannot run, the answer is no |
 | `adr`, `beacon` | Threat detection, quarantine, signed threat alerts |
-| `ledger`, `audit` | Hash-chained records with Merkle proofs. Edits show |
-| `skillid` | Fingerprints for tools, so a swapped tool is noticed |
+| `ledger`, `audit` | Hash-chained records with Merkle proofs. Vault events are signed as well |
+| `skillid` | Fingerprints for tools, so a tool whose description or inputs changed is noticed |
 | `gateway`, `billing` | HTTP service, API keys, usage limits |
 | `rwa` | Records and rules for tokenized assets across borders |
 | `integrations`, `cli` | LangChain, Claude, AutoGen and CrewAI wrappers, command line |

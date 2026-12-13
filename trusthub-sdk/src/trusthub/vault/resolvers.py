@@ -480,14 +480,13 @@ class Phrases:
                 found = next(
                     (v for v in self._by_start.get(folded[start:start + length], ())
                      if len(v[:3]) == length and folded.startswith(v, start)
-                     and not (folded[start + len(v):start + len(v) + 1].isalnum()
-                              or folded.startswith("_", start + len(v)))), None)
+                     and not folded[start + len(v):start + len(v) + 1].isalnum()), None)
                 if found:
                     yield start, start + len(found), found
                     break
 
 
-_VALUE_START = re.compile(r"(?<!\w)(?=\S)")
+_VALUE_START = re.compile(r"(?<![^\W_])(?=\S)")  # "_" joins words, as in rosa_lindqvist
 
 
 def _fold(text: str) -> str:

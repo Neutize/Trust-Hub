@@ -10,6 +10,7 @@ import hashlib
 import json
 import sqlite3
 import uuid
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -45,23 +46,17 @@ class AuditLogger:
                     sequence INTEGER NOT NULL
                 )
             """)
+            conn.execute("CREATE INDEX IF NOT EXISTS audit_sequence ON audit_log (sequence)")
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(str(self._path))
+        return sqlite3.connect(str(self._path), timeout=30)
 
-    def _get_last_hash(self) -> str:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT entry_hash FROM audit_log ORDER BY sequence DESC LIMIT 1"
-            ).fetchone()
-        return row[0] if row else GENESIS_HASH
-
-    def _get_next_sequence(self) -> int:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT MAX(sequence) FROM audit_log"
-            ).fetchone()
-        return (row[0] or 0) + 1
+    @staticmethod
+    def _last(conn: sqlite3.Connection) -> tuple[str, int]:
+        row = conn.execute(
+            "SELECT entry_hash, sequence FROM audit_log ORDER BY sequence DESC LIMIT 1"
+        ).fetchone()
+        return row or (GENESIS_HASH, 0)
 
     @staticmethod
     def _compute_entry_hash(previous_hash: str, entry_bytes: bytes) -> str:
@@ -97,45 +92,39 @@ class AuditLogger:
         """
         entry_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc)
-        previous_hash = self._get_last_hash()
         action_hash = self._compute_action_hash(
             action_payload or action.encode("utf-8")
         )
-        sequence = self._get_next_sequence()
-
-        # Compute entry hash from canonical representation
-        canonical = json.dumps(
-            {
-                "entry_id": entry_id,
-                "timestamp": now.isoformat(),
-                "agent_did": agent_did,
-                "peer_did": peer_did,
-                "action": action,
-                "action_hash": action_hash,
-                "result": result,
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-
-        entry_hash = self._compute_entry_hash(previous_hash, canonical)
-
-        entry = AuditEntry(
-            entry_id=entry_id,
-            timestamp=now,
-            agent_did=agent_did,
-            peer_did=peer_did,
-            action=action,
-            action_hash=action_hash,
-            result=result,
-            previous_hash=previous_hash,
-            entry_hash=entry_hash,
-            metadata=metadata,
-        )
 
         meta_json = json.dumps(metadata) if metadata else None
+        facts = {
+            "entry_id": entry_id,
+            "timestamp": now.isoformat(),
+            "agent_did": agent_did,
+            "peer_did": peer_did,
+            "action": action,
+            "action_hash": action_hash,
+            "result": result,
+        }
+        if meta_json:
+            facts["metadata_json"] = meta_json
+        canonical = json.dumps(facts, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")  # two writers must not continue from the same entry
+            previous_hash, last = self._last(conn)
+            entry = AuditEntry(
+                entry_id=entry_id,
+                timestamp=now,
+                agent_did=agent_did,
+                peer_did=peer_did,
+                action=action,
+                action_hash=action_hash,
+                result=result,
+                previous_hash=previous_hash,
+                entry_hash=self._compute_entry_hash(previous_hash, canonical),
+                metadata=metadata,
+            )
             conn.execute(
                 """
                 INSERT INTO audit_log
@@ -154,7 +143,7 @@ class AuditLogger:
                     entry.previous_hash,
                     entry.entry_hash,
                     meta_json,
-                    sequence,
+                    last + 1,
                 ),
             )
 

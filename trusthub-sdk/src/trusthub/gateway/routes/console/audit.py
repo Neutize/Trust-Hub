@@ -65,11 +65,12 @@ async def get_entry(request: Request, entry_id: str):
 async def verify_chain(request: Request):
     """Verify audit chain integrity."""
     from trusthub.audit.integrity import verify_audit_chain
+    from trusthub.exceptions import ChainIntegrityError
     config = request.app.state.config
     try:
         valid, count = verify_audit_chain(path=config.audit_path)
         return {"valid": valid, "count": count}
-    except Exception as e:
+    except ChainIntegrityError as e:
         return {"valid": False, "error": str(e)}
 
 

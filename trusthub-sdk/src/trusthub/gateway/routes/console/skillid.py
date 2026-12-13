@@ -126,6 +126,7 @@ async def revoke_skill(request: Request, skill_id: str, body: RevokeSkillRequest
 @router.post("/skills/verify")
 async def verify_skill(request: Request, body: RegisterSkillRequest):
     """Verify a skill against the registry."""
+    from trusthub.exceptions import SkillNotFoundError, SkillTamperingError
     from trusthub.skillid.models import SkillDefinition, SkillParameter
 
     params = [SkillParameter(**p) for p in body.parameters]
@@ -142,5 +143,5 @@ async def verify_skill(request: Request, body: RegisterSkillRequest):
     try:
         fp = registry.verify_skill(definition)
         return {"verified": True, "skill_id": fp.skill_id}
-    except Exception as e:
+    except (SkillNotFoundError, SkillTamperingError) as e:
         return {"verified": False, "error": str(e)}

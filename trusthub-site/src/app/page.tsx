@@ -9,7 +9,7 @@ import { CONTACT_EMAIL, contactUrl } from "@/lib/contact";
 import { guides } from "@/lib/guides";
 import { audiences, faqs, groups, news, steps } from "@/lib/home";
 import { agentTests } from "@/lib/results";
-import { CONSOLE_URL, DOCS_URL, SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
+import { CONSOLE_URL, DOCS_URL, REPO_URL, SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -28,7 +28,7 @@ const plans = [
   },
   {
     name: "Enterprise", price: "By quote", per: "", text: "For governments and larger organizations", main: false,
-    items: ["10,000 agent IDs", "500,000 API requests a day", "Self-hosted deployment option", "Custom integrations", "Priority support"],
+    items: ["10,000 agent IDs", "500,000 API requests a day", "Help running it on your own servers", "Custom integrations", "Priority support"],
     cta: "Talk to us", href: contactUrl("plan"),
   },
 ];
@@ -206,9 +206,9 @@ export default function Home() {
             <div>
               <h2>An agent with an ID, in a few lines of Python</h2>
               <p className="soft" style={{ margin: "16px 0 20px" }}>
-                The SDK is licensed under Apache 2.0 and available on request.
+                The SDK is open source under Apache 2.0. Read it, run our tests and improve it.
               </p>
-              <a className="link" href={contactUrl("sdk")}>Request the SDK</a>
+              <a className="link" href={REPO_URL}>Get the code on GitHub</a>
             </div>
             <pre><code>{code}</code></pre>
           </div>
@@ -247,7 +247,7 @@ export default function Home() {
                 scenarios behind our results, and 240 labelled documents. Please do not test against
                 this website or our customers.
               </p>
-              <a className="btn" href={contactUrl("kit")}>Ask for the test kit</a>
+              <a className="btn" href={`${REPO_URL}/blob/main/CHALLENGE.md`}>Get the test kit</a>
             </div>
           </div>
         </section>

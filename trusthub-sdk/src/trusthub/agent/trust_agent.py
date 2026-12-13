@@ -215,6 +215,10 @@ class TrustAgent:
 
         return signed
 
+    def sign_quietly(self, message: bytes) -> bytes:
+        """Sign without an audit entry, for records that are themselves kept in the ledger."""
+        return self._signer.sign_message(message, self._signing_keypair).signature
+
     def verify_message(self, signed_message: SignedMessage, peer_did: str) -> bool:
         """Verify a signed message from another agent.
 

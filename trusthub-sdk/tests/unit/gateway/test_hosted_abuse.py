@@ -304,3 +304,12 @@ async def test_a_command_as_a_resource_gets_a_clear_answer(client):
         "identity_did": DID, "entity_type": "agent", "action": "run", "resource": "SELECT 1;\n--"})
     assert r.json()["decision"] == "deny"
     assert "line break" in r.json()["reason"] and "failure" not in r.json()["reason"]
+
+
+async def test_json_that_cannot_be_saved_is_refused(client):
+    key = {**await _key(client, "acme"), "content-type": "application/json"}
+    deep = '{"a":' + "[" * 40 + "]" * 40 + "}"
+    for body in ('{"name":"\\ud800"}', deep, "[" * 20_000):
+        r = await client.post("/console/policy/roles", headers=key, content=body)
+        assert r.status_code == 400, body[:20]
+    assert (await client.get("/console/policy/roles", headers=key)).status_code == 200

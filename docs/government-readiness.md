@@ -14,7 +14,7 @@ so check the original before relying on this table.
 | Human approval for high-impact actions | Signed approval of one exact text, once, by one or two people | You decide which actions need it |
 | Careful handling of sensitive data | Values are hidden before the model call | Detection is not complete: see the [results](https://www.universaltrusthub.com/tests) |
 | Monitoring that does not rely on the agent | Threat detection and quarantine | Misses slow, quiet misuse: 0 of 18 in our test |
-| Audit records | Signed, hash-chained ledger that shows edits | Audit-log notes are not covered by the hash |
+| Audit records | Vault events are signed, so editing, moving or removing one shows. Other records are hash-chained | Cutting off the newest entries shows only if you keep the Merkle root elsewhere. Hash-chained records without a signature can be rebuilt by someone who controls the server |
 | Defenses against prompt injection | Limits the harm. It does not detect every injection | The model can still be fooled |
 
 NIST's cybersecurity center is also [planning a practice guide on agent identity and

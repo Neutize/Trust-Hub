@@ -106,21 +106,38 @@ def _decoded(text: str) -> str:
     return text
 
 
+_WEB = re.compile(r"\s*(https?|wss?|ftp):", re.IGNORECASE)
+_FULL_STOPS = str.maketrans(dict.fromkeys("\u3002\uff0e\uff61", "."))  # browsers read them as "."
+
+
+def _host(host: str) -> str:
+    """The host name a program would really look up."""
+    host = re.sub(r":0*(80|443)$", "", host.rpartition("@")[2].translate(_FULL_STOPS)).rstrip(".")
+    labels = []
+    for label in host.split("."):
+        try:
+            labels.append(label if label.isascii() else label.encode("idna").decode("ascii"))
+        except UnicodeError:
+            labels.append(label)
+    return ".".join(labels)
+
+
 @lru_cache(maxsize=4096)
 def _plain(text: str, *, is_pattern: bool = False) -> str:
     """One way to write what many addresses mean: no ``..``, ``//``, ``%2F`` or ``\\``."""
-    # What follows "?" belongs to the question, not the path. In a pattern it is a wildcard
-    question = None if is_pattern else re.search(r"[?#]", text)
+    # In a web address, what follows "?" belongs to the question, not the path. In a file
+    # name it is part of the path, and in a pattern it is a wildcard
+    is_web = not is_pattern and _WEB.match(text)
+    question = re.search(r"[?#]", text) if is_web else None
     rest = text[question.start():] if question else ""
     path = _decoded(text[:question.start()] if question else text).replace("\\", "/")
     path = re.sub(r"^(https?|wss?|ftp):/+", r"\1://", path, flags=re.IGNORECASE)
-    path = re.sub(r"^file:/(?!/)", "file:///", path, flags=re.IGNORECASE)
+    path = re.sub(r"^file:(/(?!/)|//localhost/)", "file:///", path, flags=re.IGNORECASE)
     scheme, mark, after = path.partition("://")
     start = ""
     if mark:
         host, slash, path = after.partition("/")
-        host = re.sub(r":(80|443)$", "", host.rpartition("@")[2]).rstrip(".")
-        start, path = scheme + mark + host, slash + path
+        start, path = scheme + mark + _host(host), slash + path
     if "/" in path:
         path = re.sub(r"/+", "/", re.sub(r";[^/]*", "", path))
         tail = "/" if path.endswith("/") else ""
@@ -131,14 +148,16 @@ def _plain(text: str, *, is_pattern: bool = False) -> str:
 
 @lru_cache(maxsize=512)
 def _refusal_spellings(resource: str) -> tuple[str, ...]:
-    # NFKC turns look-alikes such as full-width letters into the ordinary ones
-    plain = unicodedata.normalize("NFKC", _plain(resource))
-    path = re.split(r"[?#]", plain)[0]
+    # Letters nobody can see, and look-alikes such as full-width letters
+    seen = "".join(c for c in resource if unicodedata.category(c) != "Cf")
+    seen = unicodedata.normalize("NFKC", seen).strip()
+    plain, path = _plain(seen), _plain(re.split(r"[?#]", seen)[0])
     spellings = {resource, plain, path}
-    if path.startswith("file:///"):
-        spellings.add(path[len("file://"):])
-    elif "://" not in path and "/" in path:
-        spellings.add(posixpath.normpath("/" + path.lstrip("/")))
+    for text in (plain, path):
+        if text.startswith("file:///"):
+            spellings.add(text[len("file://"):])
+        elif "://" not in text and "/" in text:
+            spellings.add(posixpath.normpath("/" + text.lstrip("/")))
     spellings |= {s.rstrip("/") for s in spellings if len(s) > 1}
     return tuple({s.casefold() for s in spellings})
 
@@ -162,6 +181,23 @@ def allowed(resource: str, patterns: Iterable[str]) -> bool:
     """For permission: it has to fit both as written and in its plain form."""
     patterns = list(patterns)
     plain = _plain(resource)
-    return any(matches(resource, p) for p in patterns) and (
-        plain == resource or any(matches(plain, _plain(p, is_pattern=True)) for p in patterns)
+    return any(matches(resource, p) for p in patterns) and any(
+        _fits(plain, _plain(p, is_pattern=True)) for p in patterns
+    )
+
+
+def _fits(resource: str, pattern: str) -> bool:
+    """As ``matches``, but a ``*`` in a host name stays inside the host name."""
+    scheme, mark, rest = resource.partition("://")
+    pattern_scheme, pattern_mark, pattern_rest = pattern.partition("://")
+    if not (mark and pattern_mark):
+        return matches(resource, pattern)
+    host = re.split(r"[/?#]", rest, maxsplit=1)[0]
+    pattern_host, slash, pattern_path = pattern_rest.partition("/")
+    if not slash and pattern_host.endswith("*"):
+        pattern_path = "*"
+    return (
+        matches(scheme, pattern_scheme)
+        and matches(host, pattern_host)
+        and matches(rest[len(host):], slash + pattern_path)
     )

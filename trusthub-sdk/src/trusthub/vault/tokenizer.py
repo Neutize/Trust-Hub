@@ -22,9 +22,15 @@ from trusthub.vault.resolvers import (
 )
 from trusthub.vault.tokens import TOKEN, TokenVault
 
-# A value seen in a marked field is also replaced wherever else it appears. Very short
-# values are left out: replacing every "10" would wreck the text around it.
+# A value seen once is replaced wherever else it appears as a whole word
 _MIN_REPEAT_LENGTH = 4
+
+
+def _short_but_telling(kind: str, value: str) -> bool:
+    """A short name or code, such as "Bo" or a PIN. Replacing every "10" would wreck the text."""
+    if kind in GENERIC_KINDS or kind == "AMOUNT" or len(value) >= _MIN_REPEAT_LENGTH:
+        return False
+    return len(value) == 3 if value.isdigit() else len(value) > 1 and value.isalnum()
 
 
 # Hides too much rather than too little: the real values come back in the answer
@@ -216,6 +222,15 @@ class SemanticTokenizer:
         kinds = {_fold(v): k for k, v in values if len(v) >= _MIN_REPEAT_LENGTH}
         for start, end, value in Phrases(kinds).find(text):
             yield Finding(start, end, kinds[value], "seen-before")
+        short = {v: k for k, v in values if _short_but_telling(k, v)}
+        for start, end, _ in Phrases(short).find(text):
+            if kind := short.get(text[start:end]):  # "Bo" but not "bo", which may be a word
+                yield Finding(start, end, kind, "seen-before")
+        for value in {v for k, v in values if k == "SECRET" and len(v) >= _MIN_REPEAT_LENGTH}:
+            at = text.find(value)
+            while at != -1:  # also in the middle of a word, as in "login -phunter2"
+                yield Finding(at, at + len(value), "SECRET", "seen-before")
+                at = text.find(value, at + len(value))
         parts = {
             part for kind, value in values if kind == "PERSON" and " " in value.strip()
             for part in NAME_PART.findall(value)

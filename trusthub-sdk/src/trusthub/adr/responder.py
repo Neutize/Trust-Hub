@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from trusthub.constants import ResponseAction, ThreatSeverity
-from trusthub.adr.detector import BehaviorMonitor
+from trusthub.adr.detector import BehaviorMonitor, one_at_a_time
 from trusthub.adr.models import BehaviorEvent, IncidentRecord, ThreatAlert
 
 
@@ -21,6 +21,7 @@ class IncidentResponder:
     def __init__(self, monitor: BehaviorMonitor) -> None:
         self._monitor = monitor
         self._conn = monitor._conn
+        self._lock = monitor._lock
         self._conn.executescript("""
             CREATE TABLE IF NOT EXISTS incidents (
                 incident_id TEXT PRIMARY KEY,
@@ -37,6 +38,7 @@ class IncidentResponder:
     def monitor(self) -> BehaviorMonitor:
         return self._monitor
 
+    @one_at_a_time
     def observe(self, event: BehaviorEvent, can_block: bool = False) -> IncidentRecord | None:
         """Record an event, detect threats and respond. This is the usual entry point.
 
@@ -54,6 +56,7 @@ class IncidentResponder:
             return None
         return self.auto_respond(alert, can_block=can_block)
 
+    @one_at_a_time
     def respond(self, alert: ThreatAlert) -> IncidentRecord:
         """Execute the recommended response action for a threat alert.
 
@@ -85,6 +88,7 @@ class IncidentResponder:
         self._save(incident)
         return incident
 
+    @one_at_a_time
     def auto_respond(self, alert: ThreatAlert, can_block: bool = True) -> IncidentRecord:
         """Automatically determine and execute the best response.
 
@@ -120,6 +124,7 @@ class IncidentResponder:
 
         return self.respond(alert)
 
+    @one_at_a_time
     def get_incidents(
         self,
         identity_did: str | None = None,
@@ -136,12 +141,14 @@ class IncidentResponder:
         ).fetchall()
         return [IncidentRecord.model_validate_json(r["record_json"]) for r in rows]
 
+    @one_at_a_time
     def count_unresolved(self) -> int:
         """How many incidents still need a person to look at them."""
         return self._conn.execute(
             "SELECT COUNT(*) FROM incidents WHERE resolved = 0"
         ).fetchone()[0]
 
+    @one_at_a_time
     def resolve_incident(
         self,
         incident_id: str,

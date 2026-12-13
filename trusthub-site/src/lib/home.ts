@@ -116,7 +116,7 @@ export const faqs = [
   },
   {
     q: "Can we run it on our own servers?",
-    a: "Yes. The gateway runs as a container on your own infrastructure. Self-hosting is part of the Enterprise plan and is arranged with us by email.",
+    a: "Yes. The gateway is open source and runs as a container on your own infrastructure. Our help with setting it up and running it is part of the Enterprise plan.",
   },
   {
     q: "Is it FIPS validated, FedRAMP authorized or SOC 2 audited?",

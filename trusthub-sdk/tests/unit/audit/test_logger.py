@@ -1,5 +1,8 @@
 """Tests for audit logging."""
 
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from trusthub.audit.integrity import verify_audit_chain
@@ -86,3 +89,23 @@ class TestAuditIntegrity:
 
         with pytest.raises(ChainIntegrityError):
             verify_audit_chain(path=db_path)
+
+
+def test_editing_the_details_of_an_entry_shows(tmp_path):
+    path = tmp_path / "audit.db"
+    audit = AuditLogger(path=path)
+    for n in range(3):
+        audit.log(agent_did="did:a", action="pay", metadata={"amount": n})
+    assert verify_audit_chain(path) == (True, 3)
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE audit_log SET metadata_json = '{\"amount\": 9}' WHERE sequence = 2")
+    with pytest.raises(ChainIntegrityError):
+        verify_audit_chain(path)
+
+
+def test_many_writers_leave_a_log_that_verifies(tmp_path):
+    path = tmp_path / "audit.db"
+    logs = [AuditLogger(path=path) for _ in range(2)]
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda n: logs[n % 2].log(agent_did="did:a", action=str(n)), range(40)))
+    assert verify_audit_chain(path) == (True, 40)

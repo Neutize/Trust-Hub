@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import tempfile
 from collections.abc import Iterator
@@ -70,6 +71,7 @@ SAFETY_ROUTES = re.compile(r"^/console/(adr|aarts|policy)/")
 
 MAX_BODY = 32 * 1024
 MAX_EVENTS_BODY = 256 * 1024
+MAX_NESTING = 32
 BILLING_REQUESTS_PER_MINUTE = 120
 _MB = 1024 * 1024
 MAX_STORED = {
@@ -220,9 +222,13 @@ class HostedGateway:
                 scope, receive, send
             )
             return
-        limited = await _read_body(
-            receive, MAX_EVENTS_BODY if path == "/console/adr/events" else MAX_BODY
-        )
+        try:
+            limited = await _read_body(
+                receive, MAX_EVENTS_BODY if path == "/console/adr/events" else MAX_BODY
+            )
+        except ValueError as e:
+            await _refuse(400, str(e))(scope, receive, send)
+            return
         if limited is None:
             await _refuse(413, "This request is too large.")(scope, receive, send)
             return
@@ -334,7 +340,31 @@ async def _read_body(receive: Receive, limit: int) -> Receive | None:
         if size > limit:
             return None
         more = message.get("more_body", False)
-    return _once({"type": "http.request", "body": b"".join(parts), "more_body": False}, receive)
+    body = b"".join(parts)
+    _check_json(body)
+    return _once({"type": "http.request", "body": body, "more_body": False}, receive)
+
+
+def _check_json(body: bytes) -> None:
+    """Raise ValueError for JSON that could be read but not saved or sent back."""
+    try:
+        data = json.loads(body)
+        json.dumps(data, ensure_ascii=False).encode()
+    except UnicodeEncodeError:
+        raise ValueError("The request has half of a character pair in it.") from None
+    except RecursionError:
+        raise ValueError("The request is nested too deeply.") from None
+    except ValueError:
+        return  # not JSON: the route explains what it wants
+    level = [data]
+    for _ in range(MAX_NESTING):
+        level = [
+            inner for outer in level if isinstance(outer, (dict, list))
+            for inner in (outer.values() if isinstance(outer, dict) else outer)
+        ]
+        if not level:
+            return
+    raise ValueError("The request is nested too deeply.")
 
 
 def _once(message: Message, receive: Receive) -> Receive:

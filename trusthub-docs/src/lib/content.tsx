@@ -18,8 +18,10 @@ export const content: Record<string, React.ReactNode> = {
   installation: (
     <>
       <H1>Installation</H1>
-      <P>The SDK is licensed under Apache 2.0 and available on request. It is not on PyPI yet, so do not install a package of that name from there. <a href="https://www.universaltrusthub.com/contact?about=sdk">Ask us</a> for the source, then install it from that folder:</P>
-      <Code>{`pip install ./trusthub-sdk`}</Code>
+      <P>The SDK is open source under Apache 2.0. It is not on PyPI yet, so do not install a package of that name from there. Get it <a href="https://github.com/smaan712gb/Trust-Hub">from GitHub</a>:</P>
+      <Code>{`git clone https://github.com/smaan712gb/Trust-Hub
+cd Trust-Hub
+pip install ./trusthub-sdk`}</Code>
       <H2>Optional Dependencies</H2>
       <P>Install with framework integrations:</P>
       <Code>{`# Gateway (FastAPI sidecar)
@@ -513,7 +515,7 @@ with vault.session(agent) as session:
       <Code>{`result = session.look_up(service, "lookup_order", lookup_order, {"order_id": "[CUSTOMERID_5E1F08]"})`}</Code>
       <P>No person approves each lookup, so your policy must first allow the agent <code>vault:lookup</code> on <code>tool:lookup_order</code>. The default policy allows none. Use this only for tools that change nothing and send nothing outside. Everything else needs an approval.</P>
       <H2>What Is Kept</H2>
-      <P>The token map lives in memory for one session and is never written to disk. Each hide and restore is recorded in the trust ledger with an ML-DSA signature, showing counts by kind and never a value. <code>verify_vault_audit</code> checks the chain and the signatures.</P>
+      <P>The token map lives in memory for one session and is never written to disk. Each hide and restore is recorded in the trust ledger with an ML-DSA signature, showing counts by kind and never a value. <code>verify_vault_audit</code> checks the chain and the signatures. Each signature covers the event, its time and everything before it.</P>
       <H2>What It Does Not Do</H2>
       <ul>
         <li>It does not stop an agent from taking a harmful action. Use runtime checks, least access and approvals for that.</li>
@@ -1604,7 +1606,8 @@ trusthub console ledger verify`}</Code>
       <P>On the self-hosted gateway's proxy, an agent's signature covers the message body but not the service, path or time. Someone who captures a signed request could send it again. Keep the proxy on a private network with TLS until this is fixed.</P>
       <P>Runtime checks work only where your software asks for them. An agent that can reach a system without going through a check is not controlled by Trust Hub, so give agents the least access they need as well.</P>
       <H2>Tamper Evidence</H2>
-      <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. Breaking the chain requires recomputing all subsequent hashes.</P>
+      <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. An edit shows unless every later hash is recomputed too, which someone who can write to the file could do. To catch that, keep the latest hash or the Merkle root somewhere else and compare.</P>
+      <P>Trust Vault events go further. Each one is signed together with everything before it, so recomputing the hashes does not hide an edit, a move or a missing entry. Cutting off the newest entries still shows only against a copy of the root.</P>
       <H2>Key Storage</H2>
       <P>Private keys are encrypted at rest using AES-256-GCM with a key derived from the system keyring or a passphrase via HKDF.</P>
     </>
@@ -1615,7 +1618,7 @@ trusthub console ledger verify`}</Code>
       <H2>Core Entities</H2>
       <Table headers={["Entity", "Storage", "Description"]} rows={[
         ["DID Document", "In-memory registry", "W3C DID Document with PQC verification methods"],
-        ["Audit Entry", "SQLite (hash-chained)", "Tamper-proof action log"],
+        ["Audit Entry", "SQLite (hash-chained)", "Action log that shows edits"],
         ["Ledger Entry", "SQLite (hash-chained)", "Trust proof, credential, delegation, revocation, score"],
         ["Trust Score", "Computed + recorded", "Weighted score with components"],
         ["Merkle Tree", "Computed from ledger", "SHA3-256 inclusion proofs"],
@@ -2192,6 +2195,12 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
       <H2>December 2026</H2>
       <ul>
         <li><strong>Trust Vault</strong>, first release in the Python SDK: hides the sensitive values it finds from a model, and restores them only inside your systems, for the people and uses your policy allows. Strict mode is on by default, and read-only look-ups let an agent use a hidden customer number without seeing it</li>
+        <li>The code is <a href="https://github.com/smaan712gb/Trust-Hub">on GitHub</a></li>
+        <li>Fixed: someone able to write to the ledger file could reorder, copy or remove vault events and redo the hashes without being noticed. Signatures now cover each event&apos;s place. Vault events written before this change no longer pass <code>verify_vault_audit</code></li>
+        <li>Fixed: writing to the ledger or audit log from several threads at once could break the chain</li>
+        <li>Fixed: changing the details of an audit entry did not show</li>
+        <li>Fixed: Trust Vault did not hide very short names and codes, or a password inside another word, when they came up again</li>
+        <li>Fixed: an allowed folder or address could be left with a question mark in a file name, or with a wildcard in the host name</li>
         <li><strong>Agent Skill</strong> that shows coding agents how to add Trust Vault to an app and prove it with a leak test</li>
         <li>Fixed: opening a ledger, key store or registry with a plain text path crashed</li>
         <li>Fixed: runtime safety policies on the hosted service were lost when it restarted. They are now saved. If you added any before this release, check that they are still listed</li>

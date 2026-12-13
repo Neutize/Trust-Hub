@@ -16,7 +16,7 @@ Say both halves to the user. Hiding data does not stop a bad action.
 
 ## Before you start
 
-- It is a Python 3.11+ library. Check with `python -c "import trusthub.vault"`. If it is
+- It is a Python 3.10+ library. Check with `python -c "import trusthub.vault"`. If it is
   missing, install it from a copy of the Trust Hub repository (`pip install ./trusthub-sdk`).
   It is not on PyPI yet, so do not install a package of that name from there.
 - If the app is not in Python, put its model calls behind a small Python service that uses the

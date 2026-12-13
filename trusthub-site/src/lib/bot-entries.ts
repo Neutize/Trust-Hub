@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, contactUrl } from "./contact";
 import { guides } from "./guides";
 import { faqs, groups } from "./home";
 import { agentTests } from "./results";
-import { CONSOLE_URL, DOCS_URL } from "./site";
+import { CONSOLE_URL, DOCS_URL, REPO_URL } from "./site";
 
 /** Other ways people ask a listed question, by the start of the question. */
 const ALSO: Record<string, string> = {
@@ -45,12 +45,12 @@ export const entries: Entry[] = [
   {
     title: "Break it, challenge, test kit", also: "hack attack bounty researcher contribute contributor open source github red team vulnerability report",
     answer: "We invite researchers, AI labs and security companies to attack Trust Hub on their own machines and publish what they find. There is no bounty. Please do not test against this website or our customers.",
-    link: { label: "The challenge", url: "/#challenge" },
+    link: { label: "The challenge", url: `${REPO_URL}/blob/main/CHALLENGE.md` },
   },
   {
     title: "Python SDK", also: "pip install pypi download library package developer code license apache command line",
-    answer: "The Python SDK and command line are licensed under Apache 2.0 and available on request.",
-    link: { label: "Request the SDK", url: contactUrl("sdk") },
+    answer: "The Python SDK and command line are open source under Apache 2.0. The code is on GitHub. It is not on PyPI yet.",
+    link: { label: "Code on GitHub", url: REPO_URL },
   },
   {
     title: "Contact a person", also: "talk human sales support help email phone call demo meeting buy quote purchase order procurement",

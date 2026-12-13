@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
+import threading
 from collections import Counter
 from datetime import datetime, timezone, timedelta
+from functools import wraps
 from pathlib import Path
 
 from trusthub.constants import (
@@ -76,6 +78,17 @@ _PRUNE_EVERY_EVENTS = 500
 _MAX_BYTES = 1024**3
 
 
+def one_at_a_time(method):
+    """Agents run in many threads, and all of them share one database connection."""
+
+    @wraps(method)
+    def locked(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+
+    return locked
+
+
 class BehaviorMonitor:
     """Monitors behavioral patterns for all identity types.
 
@@ -104,7 +117,8 @@ class BehaviorMonitor:
         self._window_seconds = window_seconds
         self._anomaly_threshold = anomaly_threshold
         self._max_events_per_window = max_events_per_window
-        self._conn = sqlite3.connect(str(path))
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(str(path), check_same_thread=False)
         # One flush per event is slow enough to hold up the server during a large report
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=NORMAL")
@@ -159,6 +173,7 @@ class BehaviorMonitor:
         """)
         self._conn.commit()
 
+    @one_at_a_time
     def record_event(self, event: BehaviorEvent) -> ThreatAlert | None:
         """Record a behavioral event and run threat detection.
 
@@ -208,6 +223,7 @@ class BehaviorMonitor:
             self._persist_alert(alert)
         return alert
 
+    @one_at_a_time
     def get_profile(self, identity_did: str) -> BehaviorProfile | None:
         """Get the behavior profile for an identity, rebuilding it after a restart."""
         if identity_did not in self._profiles:
@@ -221,6 +237,7 @@ class BehaviorMonitor:
             self._get_or_create_profile(identity_did, EntityType(row["entity_type"]))
         return self._profiles[identity_did]
 
+    @one_at_a_time
     def score_event(self, event: BehaviorEvent) -> float:
         """Score an event against the identity's baseline without recording it."""
         profile = self.get_profile(event.identity_did)
@@ -234,6 +251,7 @@ class BehaviorMonitor:
             )
         )
 
+    @one_at_a_time
     def list_identities(self, limit: int = 50) -> list[dict]:
         """Summarize monitored identities, most recently active first."""
         rows = self._conn.execute(
@@ -258,6 +276,7 @@ class BehaviorMonitor:
             })
         return result
 
+    @one_at_a_time
     def count_serious_alerts(self, identity_did: str, hours: int = 24) -> int:
         """Count recent high and critical alerts since the identity was last released."""
         since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
@@ -273,6 +292,7 @@ class BehaviorMonitor:
             (identity_did, since),
         ).fetchone()[0]
 
+    @one_at_a_time
     def get_alerts(
         self,
         identity_did: str | None = None,
@@ -291,6 +311,7 @@ class BehaviorMonitor:
             ).fetchall()
         return [self._row_to_alert(r) for r in rows]
 
+    @one_at_a_time
     def quarantine(self, identity_did: str, reason: str) -> None:
         """Quarantine an identity — blocks all further requests."""
         self._conn.execute(
@@ -302,6 +323,7 @@ class BehaviorMonitor:
             self._profiles[identity_did].quarantined = True
             self._profiles[identity_did].quarantined_at = datetime.now(timezone.utc)
 
+    @one_at_a_time
     def unquarantine(self, identity_did: str) -> None:
         """Remove an identity from quarantine."""
         self._conn.execute(
@@ -317,10 +339,12 @@ class BehaviorMonitor:
             self._profiles[identity_did].quarantined = False
             self._profiles[identity_did].quarantined_at = None
 
+    @one_at_a_time
     def is_quarantined(self, identity_did: str) -> bool:
         """Check if an identity is quarantined."""
         return self._is_quarantined(identity_did)
 
+    @one_at_a_time
     def get_stats(self) -> dict:
         """Get ADR statistics."""
         total_events = self._conn.execute("SELECT COUNT(*) FROM behavior_events").fetchone()[0]
@@ -543,6 +567,7 @@ class BehaviorMonitor:
 
         return 1.0 - math.prod(1.0 - s for s in signs)
 
+    @one_at_a_time
     def update_baseline(
         self, identity_did: str, before: datetime | None = None
     ) -> BehaviorBaseline:
@@ -730,6 +755,7 @@ class BehaviorMonitor:
             timestamp=datetime.fromisoformat(row["timestamp"]),
         )
 
+    @one_at_a_time
     def close(self) -> None:
         self._conn.close()
 

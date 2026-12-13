@@ -1,5 +1,6 @@
 export const SITE_URL = "https://www.universaltrusthub.com";
 export const DOCS_URL = "https://docs.universaltrusthub.com";
+export const REPO_URL = "https://github.com/smaan712gb/Trust-Hub";
 export const CONSOLE_URL =
   process.env.NEXT_PUBLIC_CONSOLE_URL || "https://console.universaltrusthub.com";
 export const SITE_NAME = "Universal Trust Hub";

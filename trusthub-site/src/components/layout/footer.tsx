@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL, contactUrl } from "@/lib/contact";
 import { guides } from "@/lib/guides";
-import { CONSOLE_URL, DOCS_URL, SITE_NAME, SITE_SUMMARY } from "@/lib/site";
+import { CONSOLE_URL, DOCS_URL, REPO_URL, SITE_NAME, SITE_SUMMARY } from "@/lib/site";
 
 const columns = [
   {
@@ -27,7 +27,8 @@ const columns = [
     title: "Contact",
     links: [
       ["Talk to us", contactUrl("plan")],
-      ["Request the SDK", contactUrl("sdk")],
+      ["Code on GitHub", REPO_URL],
+      ["Help with the SDK", contactUrl("sdk")],
       ["Report an issue", contactUrl("problem")],
       [CONTACT_EMAIL, contactUrl("other")],
     ],

@@ -85,3 +85,26 @@ def test_everyday_permissions_work():
         ("s3://bucket/a b/c", "s3://bucket/*"), ("db:customers", "db:*"),
     ):
         assert allowed(resource, [pattern]), resource
+
+
+def test_a_question_mark_in_a_file_name_does_not_hide_the_way_out():
+    assert not allowed("/srv/public/a?/../../secret", ["/srv/public/*"])
+    assert not allowed("/srv/public/a#/../../secret", ["/srv/public/*"])
+    assert blocked("/srv/public/a?/../../secret", "/srv/secret*")
+
+
+def test_a_star_in_a_host_name_stays_in_the_host_name():
+    pattern = "https://*.ok.example/*"
+    assert allowed("https://api.ok.example/v1", [pattern])
+    for address in ("https://evil.example/x.ok.example/", "https://evil.example?.ok.example/",
+                    "https://evil.example#.ok.example/", "https://evil.example\\x.ok.example/"):
+        assert not allowed(address, [pattern]), address
+
+
+@pytest.mark.parametrize("address", [
+    "https://hr。corp/payroll", "https://hr.corp/pay​roll", "https://h­r.corp/payroll",
+    "https://hr.corp/a/．．/payroll", " https://hr.corp/payroll",
+    "https://hr.corp:0443/payroll",
+])
+def test_a_block_covers_addresses_that_only_look_different(address):
+    assert blocked(address, "https://hr.corp/payroll*")

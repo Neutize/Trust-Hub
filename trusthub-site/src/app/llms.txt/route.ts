@@ -2,7 +2,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { guides } from "@/lib/guides";
 import { faqs, groups } from "@/lib/home";
 import { agentTests } from "@/lib/results";
-import { CONSOLE_URL, DOCS_URL, SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
+import { CONSOLE_URL, DOCS_URL, REPO_URL, SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -20,7 +20,7 @@ export function GET() {
     "## Guides",
     guides.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.answer}`).join("\n"),
     "## Links",
-    `- [Documentation](${DOCS_URL})\n- [Console](${CONSOLE_URL})\n- Contact: ${CONTACT_EMAIL}`,
+    `- [Documentation](${DOCS_URL})\n- [Code](${REPO_URL})\n- [Console](${CONSOLE_URL})\n- Contact: ${CONTACT_EMAIL}`,
   ].join("\n\n");
   return new Response(`${text}\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

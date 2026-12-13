@@ -2,13 +2,30 @@
 
 Control what AI agents can see and do, and keep a record that shows if anyone changes it.
 
+## The problem
+
+Companies and public agencies want AI agents to do real work: answer a resident, pay an invoice,
+update a record. Three things get in the way.
+
+1. **The model sees too much.** Social Security numbers, bank details, customers, vendors and legal
+   matters go into a prompt and leave the building.
+2. **The agent can do too much.** It can be fooled by text it reads, or simply be wrong, and it has
+   the keys to a production system.
+3. **Nobody can show what happened.** Agents share one login, and logs can be edited.
+
+Trust Hub is a checkpoint between the agent, the model and your systems. It does not make a model
+smarter or safer. It limits what a wrong or hijacked one can reach.
+
+## What it does
+
 - **Identity.** Every agent gets its own ID and post-quantum signing key.
 - **Trust Vault.** Sensitive values it finds are replaced with random codes before a prompt reaches
   a model, and put back only inside your systems, for the people and uses your policy allows.
 - **Runtime checks.** Each action is checked against your policy. If the check cannot run, the
   answer is no.
 - **Threat detection.** Unusual behavior raises an alert. Serious threats quarantine the agent.
-- **Ledger.** Signed, hash-chained records.
+- **Records.** Every vault event is signed. Changing or moving one, or removing one from the
+  middle, makes the check fail. Other records are hash-chained.
 
 [Website](https://www.universaltrusthub.com) ·
 [Documentation](https://docs.universaltrusthub.com) ·
@@ -27,14 +44,18 @@ Three small open models acted as office agents, ten runs each. We wrote and ran 
 | Private details were e-mailed outside, after hidden instructions | 23 of 30 runs | 0 of 30 |
 | The production database was damaged by mistake | 29 of 30 runs | 0 of 30 |
 
-In 100 documents it had never seen, Trust Vault hid 497 of 503 private values.
+In 100 documents it had never seen, Trust Vault hid 497 of 503 private values, with lists of
+customer and vendor names loaded. We wrote the documents too.
 
-It also misses things. It noticed none of 18 slow, quiet takeovers, and a sentence written to fool
-the name detector still works too often. Those are [open problems](OPEN-PROBLEMS.md).
+The limits are real. An agent that goes around the checks is not stopped. Detection noticed none
+of 18 slow, quiet takeovers, and a sentence written to fool the name detector still works too often. Those are [open problems](OPEN-PROBLEMS.md).
 
 ## Try it
 
+You need Python 3.10 or newer.
+
 ```bash
+git clone https://github.com/smaan712gb/Trust-Hub && cd Trust-Hub
 pip install -e "./trusthub-sdk[gateway,dev]"
 cd trusthub-sdk
 python examples/trust_vault.py
@@ -59,11 +80,16 @@ python skills/trust-hub/scripts/leak_test.py --plant "219-09-9999" -- python you
 
 | Folder | What it is |
 |---|---|
-| `trusthub-sdk` | Python SDK, command line and gateway. Apache 2.0. |
+| `trusthub-sdk` | Python SDK, command line and gateway |
 | `trusthub-sdk/benchmarks` | The tests behind our published results |
 | `skills/trust-hub` | Skill for coding agents, with the leak test |
 | `trusthub-console` | Web console |
 | `trusthub-docs`, `trusthub-site` | Documentation and website |
+
+## License
+
+`trusthub-sdk`, with its benchmarks and examples, is under [Apache 2.0](trusthub-sdk/LICENSE). The
+console and the websites are here to read. They have no open-source license yet.
 
 ## Status
 

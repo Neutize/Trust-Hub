@@ -11,6 +11,8 @@ import hashlib
 import json
 import sqlite3
 import uuid
+from collections.abc import Callable
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +24,11 @@ from trusthub.constants import (
 )
 from trusthub.exceptions import LedgerEntryNotFoundError
 from trusthub.ledger.models import LedgerEntry
+
+
+def signed_statement(entry_hash: str) -> bytes:
+    """What is signed for an entry. The hash covers its content, time and all earlier entries."""
+    return b"trusthub-ledger-entry:" + entry_hash.encode("ascii")
 
 
 class LedgerStore:
@@ -51,23 +58,21 @@ class LedgerStore:
                     sequence INTEGER NOT NULL
                 )
             """)
+            conn.execute("CREATE INDEX IF NOT EXISTS ledger_sequence ON ledger_entries (sequence)")
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(str(self._path))
+        return sqlite3.connect(str(self._path), timeout=30)
 
     def _get_last_hash(self) -> str:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT entry_hash FROM ledger_entries ORDER BY sequence DESC LIMIT 1"
-            ).fetchone()
-        return row[0] if row else GENESIS_HASH
+        with closing(self._connect()) as conn:
+            return self._last(conn)[0]
 
-    def _get_next_sequence(self) -> int:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT MAX(sequence) FROM ledger_entries"
-            ).fetchone()
-        return (row[0] or 0) + 1
+    @staticmethod
+    def _last(conn: sqlite3.Connection) -> tuple[str, int]:
+        row = conn.execute(
+            "SELECT entry_hash, sequence FROM ledger_entries ORDER BY sequence DESC LIMIT 1"
+        ).fetchone()
+        return row or (GENESIS_HASH, 0)
 
     @staticmethod
     def _compute_payload_hash(payload_json: str) -> str:
@@ -86,6 +91,7 @@ class LedgerStore:
         subject_did: str,
         payload: dict,
         signature: str = "",
+        sign: Callable[[bytes], bytes] | None = None,
     ) -> LedgerEntry:
         """Append an entry to the ledger chain.
 
@@ -95,6 +101,8 @@ class LedgerStore:
             subject_did: DID of the subject of this entry.
             payload: JSON-serializable payload data.
             signature: PQC signature over the payload (hex string).
+            sign: Signs the entry's hash instead, so that the signature also covers when the
+                entry was made and everything before it. It must not use the ledger's file.
 
         Returns:
             The created LedgerEntry.
@@ -103,8 +111,6 @@ class LedgerStore:
         now = datetime.now(timezone.utc)
         payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         payload_hash = self._compute_payload_hash(payload_json)
-        previous_hash = self._get_last_hash()
-        sequence = self._get_next_sequence()
 
         canonical = json.dumps(
             {
@@ -119,23 +125,23 @@ class LedgerStore:
             separators=(",", ":"),
         ).encode("utf-8")
 
-        entry_hash = self._compute_entry_hash(previous_hash, canonical)
-
-        entry = LedgerEntry(
-            entry_id=entry_id,
-            entry_type=entry_type,
-            timestamp=now,
-            issuer_did=issuer_did,
-            subject_did=subject_did,
-            payload_json=payload_json,
-            payload_hash=payload_hash,
-            previous_hash=previous_hash,
-            entry_hash=entry_hash,
-            signature=signature,
-            sequence=sequence,
-        )
-
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")  # two writers must not continue from the same entry
+            previous_hash, last = self._last(conn)
+            entry_hash = self._compute_entry_hash(previous_hash, canonical)
+            entry = LedgerEntry(
+                entry_id=entry_id,
+                entry_type=entry_type,
+                timestamp=now,
+                issuer_did=issuer_did,
+                subject_did=subject_did,
+                payload_json=payload_json,
+                payload_hash=payload_hash,
+                previous_hash=previous_hash,
+                entry_hash=entry_hash,
+                signature=sign(signed_statement(entry_hash)).hex() if sign else signature,
+                sequence=last + 1,
+            )
             conn.execute(
                 """
                 INSERT INTO ledger_entries

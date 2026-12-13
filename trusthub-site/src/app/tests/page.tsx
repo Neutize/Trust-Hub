@@ -6,7 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { SensitiveTypes } from "@/components/sensitive-types";
 import { contactUrl } from "@/lib/contact";
 import { agentTests, hidden, limits, monitoring, TESTED } from "@/lib/results";
-import { DOCS_URL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DOCS_URL, REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const title = "Test results: what Trust Hub stopped, and what it missed";
 const description =
@@ -97,7 +97,7 @@ export default function Tests() {
             models and harder attacks, and to publish the result whatever it is.
           </p>
           <p style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
-            <a className="btn" href={contactUrl("kit")}>Ask for the test kit</a>
+            <a className="btn" href={`${REPO_URL}/blob/main/CHALLENGE.md`}>Get the test kit</a>
             <a className="btn plain" href={`${DOCS_URL}/docs/security-model`}>Read the security model</a>
           </p>
         </article>

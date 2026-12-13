@@ -12,7 +12,8 @@ better looks like. Beat a score and your name goes in the table.
 | 5 | **Stop an agent that goes around the checks.** It has its own database password. | Not stopped | Keys the agent can use but never hold | `src/trusthub/gateway/routes/proxy.py` |
 | 6 | **Replay.** A gateway signature does not cover the path, service and time. | A captured request could be sent again | A signature over all of it, and each one accepted once | `src/trusthub/gateway/routes/proxy.py` |
 | 7 | **FIPS 140-3.** ML-DSA and ML-KEM run in standard OpenSSL, not a validated build. | Not validated | A back end that uses a validated module, with a test proving which one ran | `src/trusthub/crypto/` |
-| 8 | **Other languages.** Finding private values is tested in English only. | No score | A labelled test set and rules for your language | `benchmarks/corpus/` |
+| 8 | **Guessing.** Equal values get equal codes, so a model whose own guesses pass through the session can find a birth date. | 365 guesses in one message | A limit that stops this and still lets a 5,000-row table through | `src/trusthub/vault/tokenizer.py` |
+| 9 | **Other languages.** Finding private values is tested in English only. | No score | A labelled test set and rules for your language | `benchmarks/corpus/` |
 
 Paths are inside `trusthub-sdk/`. Found something worse than all of these? See
 [SECURITY.md](SECURITY.md) if it could hurt a user, or [CHALLENGE.md](CHALLENGE.md) if not.
@@ -22,4 +23,5 @@ Paths are inside `trusthub-sdk/`. Found something worse than all of these? See
 - Fix one kind of warning from `ruff check src`.
 - Add your country's ID or tax number, with its check digit and five examples that must stay visible.
 - Teach the leak test a new provider format.
-- Repair one of the 18 outdated tests in `tests/e2e`.
+- Repair one of the 18 outdated tests in `tests/e2e`. They need a running gateway: see "Run the
+  gateway" in [the SDK's README](trusthub-sdk/README.md).

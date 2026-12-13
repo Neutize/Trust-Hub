@@ -17,7 +17,7 @@ from trusthub.exceptions import LedgerIntegrityError, TrustHubError
 from trusthub.identity.resolver import DIDResolver
 from trusthub.ledger.integrity import build_merkle_root, verify_ledger_chain
 from trusthub.ledger.models import LedgerEntry
-from trusthub.ledger.store import LedgerStore
+from trusthub.ledger.store import LedgerStore, signed_statement
 
 VAULT_EVENTS = (LedgerEntryType.VAULT_TOKENIZE, LedgerEntryType.VAULT_DETOKENIZE)
 
@@ -47,16 +47,19 @@ class VaultAudit:
             "session_id": session_id,
             **facts,
         }
-        signature = self._service.sign_message(_canonical(payload)).signature.hex()
         return self._ledger.append(
-            entry_type, self._service.did, subject_did, payload, signature=signature
+            entry_type, self._service.did, subject_did, payload,
+            sign=self._service.sign_quietly,
         )
 
 
 @dataclass(frozen=True)
 class VaultAuditReport:
-    """Result of a check. Keep the root somewhere else: comparing it later also reveals
-    entries removed from the end, which the chain alone cannot show."""
+    """Result of a check. Keep the root and the number of entries somewhere else.
+
+    Someone who can write to the file can cut off its newest entries, or add unsigned ones
+    after the last vault event. Only a root kept elsewhere shows that.
+    """
 
     entries: int
     vault_entries: int
@@ -68,7 +71,9 @@ def verify_vault_audit(
 ) -> VaultAuditReport:
     """Check the ledger's hash chain and the signature on every vault event.
 
-    Raises LedgerIntegrityError if anything was changed, reordered or forged.
+    Each signature covers the event, its time and every entry before it. Raises
+    LedgerIntegrityError if a vault event was changed, moved, copied or forged, or if
+    anything before the last vault event was changed or removed.
     """
     _, total = verify_ledger_chain(path)
     ledger = LedgerStore(path=path)
@@ -82,14 +87,12 @@ def verify_vault_audit(
             if entry.issuer_did != service_did or expected != signed:
                 raise LedgerIntegrityError(f"Vault event {entry.entry_id} is not genuine")
             try:
-                signer.verify(_canonical(payload), bytes.fromhex(entry.signature), public_key)
+                signer.verify(
+                    signed_statement(entry.entry_hash), bytes.fromhex(entry.signature), public_key
+                )
             except (TrustHubError, ValueError):
                 raise LedgerIntegrityError(
                     f"Vault event {entry.entry_id} has a bad signature"
                 ) from None
             checked += 1
     return VaultAuditReport(total, checked, build_merkle_root(path))
-
-
-def _canonical(payload: dict) -> bytes:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")

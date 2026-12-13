@@ -15,7 +15,8 @@ Good first contributions, most useful first:
 ## Set up
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python -m venv .venv
+. .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e "./trusthub-sdk[gateway,dev]"
 cd trusthub-sdk && pytest tests --ignore=tests/e2e
 ```
@@ -26,4 +27,4 @@ cd trusthub-sdk && pytest tests --ignore=tests/e2e
 - Use invented data only, never a real person's.
 - Say what your change does not cover. We would rather publish a limit than hide one.
 
-By contributing you agree that your work is licensed under Apache 2.0, like the SDK.
+By contributing you agree that your work, in any folder, is licensed under Apache 2.0.

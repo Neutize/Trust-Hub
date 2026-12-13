@@ -14,6 +14,11 @@ from trusthub.constants import DEFAULT_AUDIT_DB, DEFAULT_KEYSTORE_DIR, GENESIS_H
 from trusthub.exceptions import ChainIntegrityError
 
 
+def _hash(previous_hash: str, facts: dict) -> str:
+    canonical = json.dumps(facts, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha3_256(previous_hash.encode("utf-8") + canonical).hexdigest()
+
+
 def verify_audit_chain(path: Path | None = None) -> tuple[bool, int]:
     """Verify the integrity of the entire audit chain.
 
@@ -33,7 +38,7 @@ def verify_audit_chain(path: Path | None = None) -> tuple[bool, int]:
     rows = conn.execute(
         """
         SELECT entry_id, timestamp, agent_did, peer_did, action,
-               action_hash, result, previous_hash, entry_hash, sequence
+               action_hash, result, previous_hash, entry_hash, metadata_json
         FROM audit_log ORDER BY sequence ASC
         """
     ).fetchall()
@@ -43,9 +48,10 @@ def verify_audit_chain(path: Path | None = None) -> tuple[bool, int]:
         return True, 0
 
     expected_prev_hash = GENESIS_HASH
+    details_covered = False  # entries from before 2026-12-13 did not cover their details
 
     for i, row in enumerate(rows):
-        entry_id, timestamp, agent_did, peer_did, action, action_hash, result, previous_hash, entry_hash, sequence = row
+        entry_id, timestamp, agent_did, peer_did, action, action_hash, result, previous_hash, entry_hash, metadata_json = row
 
         # Verify chain link
         if previous_hash != expected_prev_hash:
@@ -55,23 +61,20 @@ def verify_audit_chain(path: Path | None = None) -> tuple[bool, int]:
             )
 
         # Recompute entry hash
-        canonical = json.dumps(
-            {
-                "entry_id": entry_id,
-                "timestamp": timestamp,
-                "agent_did": agent_did,
-                "peer_did": peer_did,
-                "action": action,
-                "action_hash": action_hash,
-                "result": result,
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-
-        recomputed_hash = hashlib.sha3_256(
-            expected_prev_hash.encode("utf-8") + canonical
-        ).hexdigest()
+        facts = {
+            "entry_id": entry_id,
+            "timestamp": timestamp,
+            "agent_did": agent_did,
+            "peer_did": peer_did,
+            "action": action,
+            "action_hash": action_hash,
+            "result": result,
+        }
+        recomputed_hash = _hash(expected_prev_hash, facts)
+        if metadata_json:
+            with_details = _hash(expected_prev_hash, {**facts, "metadata_json": metadata_json})
+            if with_details == entry_hash or details_covered:
+                recomputed_hash, details_covered = with_details, True
 
         if recomputed_hash != entry_hash:
             raise ChainIntegrityError(

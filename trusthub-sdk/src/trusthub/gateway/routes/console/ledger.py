@@ -141,13 +141,14 @@ async def get_trust_score(request: Request, did: str):
 @router.get("/verify")
 async def verify_chain(request: Request):
     """Verify ledger chain integrity."""
+    from trusthub.exceptions import LedgerIntegrityError
     from trusthub.ledger.integrity import verify_ledger_chain
     config = request.app.state.config
     ledger_path = getattr(config, "ledger_path", None)
     try:
         valid, count = verify_ledger_chain(path=ledger_path)
         return {"valid": valid, "count": count}
-    except Exception as e:
+    except LedgerIntegrityError as e:
         return {"valid": False, "error": str(e)}
 
 

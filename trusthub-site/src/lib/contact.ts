@@ -3,7 +3,7 @@ export const CONTACT_EMAIL = "smaan@ignite9.io";
 /** What people write to us about. The key is used in links: /contact?about=sdk */
 export const TOPICS = {
   plan: { label: "A plan for my organization", subject: "Trust Hub Enterprise" },
-  sdk: { label: "Getting the SDK", subject: "Trust Hub SDK access" },
+  sdk: { label: "Help with the SDK", subject: "Trust Hub SDK" },
   kit: { label: "Getting the test kit", subject: "Trust Hub test kit" },
   problem: { label: "A problem with the product", subject: "Trust Hub support" },
   security: { label: "A security weakness I found", subject: "Security" },

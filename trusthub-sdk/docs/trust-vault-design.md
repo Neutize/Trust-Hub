@@ -84,11 +84,11 @@ rust/vault-accel/  later, only if measurements show Python is too slow
 - Patterns miss names with no title, label or list entry. Measure on your own documents.
 - Strict mode, the default, also hides harmless order numbers and dates. The model cannot
   calculate with them.
-- The same value gets the same code within a session. An agent that writes a guess can see
-  whether it matches. Keep sessions short.
+- The same value gets the same code within a session. If the app passes an agent's own guesses
+  through the session, the agent can see which one matches. Keep sessions short.
 - Surrounding text can still identify someone.
 - The vault protects only what is passed through it. A tool the agent calls directly can return
   real values, so tokenize tool results as well as prompts.
 - Restored numbers come back as text.
-- The audit chain shows edits, reordering and forgeries. To detect entries removed from the end,
-  keep the Merkle root somewhere else and compare.
+- Each vault event is signed together with everything before it, so edits, moves, copies, forgeries
+  and gaps show. Entries cut off the end do not: keep the Merkle root somewhere else and compare.
