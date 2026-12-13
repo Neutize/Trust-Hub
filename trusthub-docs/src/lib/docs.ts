@@ -79,7 +79,7 @@ export const docSections: DocSection[] = [
       { slug: "credential-exchange", title: "Credential Exchange", section: "guides" },
       { slug: "federation-setup", title: "Federation Setup", section: "guides" },
       { slug: "policy-management", title: "Policy Management", section: "guides" },
-      { slug: "trust-scoring-guide", title: "Trust Scoring", section: "guides" },
+      { slug: "trust-scoring-guide", title: "Trust Scoring Guide", section: "guides" },
       { slug: "gateway-deployment", title: "Gateway Deployment", section: "guides" },
       { slug: "langchain-integration", title: "LangChain Integration", section: "guides" },
       { slug: "claude-integration", title: "Claude SDK Integration", section: "guides" },

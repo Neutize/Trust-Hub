@@ -3,7 +3,7 @@ import React from "react";
 function H1({ children }: { children: React.ReactNode }) { return <h1>{children}</h1>; }
 function H2({ children }: { children: React.ReactNode }) { return <h2>{children}</h2>; }
 function H3({ children }: { children: React.ReactNode }) { return <h3>{children}</h3>; }
-function P({ children }: { children: React.ReactNode }) { return <p>{children}</p>; }
+export function P({ children }: { children: React.ReactNode }) { return <p>{children}</p>; }
 function Code({ children }: { children: React.ReactNode }) { return <pre><code>{children}</code></pre>; }
 function Table({ headers, rows }: { headers: string[]; rows: string[][] }) {
   return (
