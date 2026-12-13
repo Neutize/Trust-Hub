@@ -19,10 +19,10 @@ from trusthub.identity.document import TrustHubDIDDocument
 class DIDRegistry:
     """Persistent DID document storage backed by SQLite."""
 
-    def __init__(self, path: Path | None = None) -> None:
+    def __init__(self, path: Path | str | None = None) -> None:
         if path is None:
             path = Path.home() / DEFAULT_KEYSTORE_DIR / DEFAULT_REGISTRY_DB
-        self._path = path
+        self._path = Path(path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 

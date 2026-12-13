@@ -4,9 +4,9 @@ Trust infrastructure for AI agents and humans. Provides decentralized identity b
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)]()
 
-> **Cryptography status.** ML-DSA and ML-KEM come from `dilithium-py` and `kyber-py`. Their
-> authors describe them as educational and not protected against side-channel attacks, and they
-> are not FIPS 140-3 validated. Do not rely on them yet to protect sensitive production data.
+> **Security status.** ML-DSA and ML-KEM run in OpenSSL, through the `cryptography` package.
+> The build is not a FIPS 140-3 validated module, and this project has not had an outside
+> security audit. [Help us find what is wrong](../CHALLENGE.md).
 
 ## Products
 
@@ -18,6 +18,7 @@ Trust infrastructure for AI agents and humans. Provides decentralized identity b
 | **Console** | Management API for all subsystems |
 | **Credentials** | W3C Verifiable Credential issuance, verification, and presentation |
 | **ADR** | Agent Detection & Response — behavioral monitoring, anomaly detection, incident response |
+| **Trust Vault** | Replaces sensitive values with random codes before a prompt reaches a model, and restores them only inside your systems, for the people and uses your policy allows |
 | **Skill ID** | Content-addressable tool fingerprinting — anti-slopsquatting via SHA3-256 tree hashing |
 | **AARTS** | AI Agent Runtime Safety — deny-by-default policy enforcement |
 | **Beacon** | PQC-signed cross-organization threat intelligence sharing |

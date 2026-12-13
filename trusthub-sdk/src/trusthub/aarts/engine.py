@@ -7,14 +7,22 @@ from __future__ import annotations
 
 import fnmatch
 import logging
+import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 
 from trusthub.constants import (
     AARTS_DEFAULT_ON_ENGINE_FAILURE,
     AARTSDecision,
+    BehaviorEventType,
+    ResponseAction,
 )
 from trusthub.exceptions import AARTSEngineFailureError, AARTSPolicyViolationError
 from trusthub.adr.detector import BehaviorMonitor
+from trusthub.adr.models import BehaviorEvent
+from trusthub.adr.responder import IncidentResponder
 from trusthub.aarts.models import (
     AARTSPolicy,
     AARTSRequest,
@@ -33,6 +41,10 @@ class SecurityEngine:
     ADR behavioral analysis and Skill ID verification. Applies the
     same security policies to humans and agents.
 
+    With an incident responder, every request is also recorded as behavior: the request
+    is scored against the identity's baseline, and a detected threat can refuse it or
+    quarantine the identity.
+
     Key principle: deny-by-default on engine failure.
     """
 
@@ -41,21 +53,49 @@ class SecurityEngine:
         policies: list[AARTSPolicy] | None = None,
         behavior_monitor: BehaviorMonitor | None = None,
         skill_registry: SkillRegistry | None = None,
+        incident_responder: IncidentResponder | None = None,
+        policy_path: Path | str | None = None,
     ) -> None:
-        self._policies = policies or []
-        self._monitor = behavior_monitor
+        """With ``policy_path``, policies are kept in that SQLite file and survive a restart.
+
+        If saved policies cannot be read, this raises: running without them would allow
+        what they refuse.
+        """
+        self._policies = list(policies or [])
+        self._policy_path = Path(policy_path) if policy_path else None
+        if self._policy_path:
+            self._policy_path.parent.mkdir(parents=True, exist_ok=True)
+            with self._saved() as db:
+                db.execute("CREATE TABLE IF NOT EXISTS runtime_policies"
+                           " (policy_id TEXT PRIMARY KEY, policy TEXT NOT NULL)")
+                rows = db.execute("SELECT policy FROM runtime_policies ORDER BY rowid").fetchall()
+            self._policies += [AARTSPolicy.model_validate_json(row[0]) for row in rows]
+        self._responder = incident_responder
+        self._monitor = incident_responder.monitor if incident_responder else behavior_monitor
         self._skill_registry = skill_registry
         self._version = "1.0.0"
 
     def add_policy(self, policy: AARTSPolicy) -> None:
         """Add a runtime safety policy."""
+        if self._policy_path:
+            with self._saved() as db:
+                db.execute("INSERT INTO runtime_policies VALUES (?, ?)",
+                           (policy.policy_id, policy.model_dump_json()))
         self._policies.append(policy)
 
     def remove_policy(self, policy_id: str) -> bool:
         """Remove a policy by ID."""
+        if self._policy_path:
+            with self._saved() as db:
+                db.execute("DELETE FROM runtime_policies WHERE policy_id = ?", (policy_id,))
         before = len(self._policies)
         self._policies = [p for p in self._policies if p.policy_id != policy_id]
         return len(self._policies) < before
+
+    @contextmanager
+    def _saved(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(str(self._policy_path))) as db, db:
+            yield db
 
     def evaluate(self, request: AARTSRequest) -> AARTSResponse:
         """Evaluate a request against all active policies.
@@ -64,6 +104,8 @@ class SecurityEngine:
         On any internal error, returns DENY (deny-by-default).
         """
         try:
+            if self._responder:
+                return self._evaluate_and_record(request, self._responder)
             return self._evaluate_internal(request)
         except Exception as e:
             logger.error("AARTS engine failure: %s — denying by default", e)
@@ -74,12 +116,63 @@ class SecurityEngine:
                 engine_version=self._version,
             )
 
-    def _evaluate_internal(self, request: AARTSRequest) -> AARTSResponse:
-        """Core evaluation logic."""
+    def _evaluate_and_record(
+        self, request: AARTSRequest, responder: IncidentResponder
+    ) -> AARTSResponse:
+        """Evaluate a request, record it as behavior and act on what is detected."""
         ctx = request.context
-        alerts: list[str] = []
+        # Only these fields are stored. Caller metadata and payload may hold private data.
+        event = BehaviorEvent(
+            identity_did=ctx.identity_did,
+            entity_type=ctx.entity_type,
+            event_type=BehaviorEventType.API_CALL,
+            resource=ctx.resource,
+            details={"source": "aarts", "action": ctx.action},
+        )
+        quarantined = self._check_quarantine(request)
+        if quarantined:
+            return quarantined
+        anomalous = self._check_anomaly(request, responder.monitor.score_event(event))
+        response = anomalous or self._check_policies(request)
 
-        # Check quarantine via ADR
+        details = {**event.details, "decision": response.decision.value}
+        if response.decision != AARTSDecision.ALLOW:
+            details["refused_by"] = "anomaly" if anomalous else "policy"
+        incident = responder.observe(event.model_copy(update={"details": details}), can_block=True)
+        if incident is None:
+            return response
+
+        alerts = [*response.alerts, incident.alert.alert_id]
+        if incident.action_taken == ResponseAction.QUARANTINE:
+            return response.model_copy(update={
+                "decision": AARTSDecision.QUARANTINE,
+                "reason": f"Identity {ctx.identity_did} is quarantined",
+                "alerts": alerts,
+            })
+        if (
+            incident.action_taken == ResponseAction.BLOCK_REQUEST
+            and response.decision == AARTSDecision.ALLOW
+        ):
+            return response.model_copy(update={
+                "decision": AARTSDecision.DENY,
+                "reason": incident.alert.description,
+                "alerts": alerts,
+            })
+        return response.model_copy(update={"alerts": alerts})
+
+    def _evaluate_internal(self, request: AARTSRequest) -> AARTSResponse:
+        """Core evaluation logic, without recording behavior."""
+        quarantined = self._check_quarantine(request)
+        if quarantined:
+            return quarantined
+        profile = (
+            self._monitor.get_profile(request.context.identity_did) if self._monitor else None
+        )
+        anomalous = self._check_anomaly(request, profile.anomaly_score) if profile else None
+        return anomalous or self._check_policies(request)
+
+    def _check_quarantine(self, request: AARTSRequest) -> AARTSResponse | None:
+        ctx = request.context
         if self._monitor and self._monitor.is_quarantined(ctx.identity_did):
             return AARTSResponse(
                 request_id=request.request_id,
@@ -87,25 +180,25 @@ class SecurityEngine:
                 reason=f"Identity {ctx.identity_did} is quarantined",
                 engine_version=self._version,
             )
+        return None
 
-        # Check anomaly score via ADR
-        if self._monitor:
-            profile = self._monitor.get_profile(ctx.identity_did)
-            if profile:
-                for policy in self._active_policies(ctx):
-                    if profile.anomaly_score > policy.max_anomaly_score:
-                        return AARTSResponse(
-                            request_id=request.request_id,
-                            decision=AARTSDecision.DENY,
-                            reason=(
-                                f"Anomaly score {profile.anomaly_score:.2f} exceeds "
-                                f"policy threshold {policy.max_anomaly_score}"
-                            ),
-                            engine_version=self._version,
-                        )
+    def _check_anomaly(self, request: AARTSRequest, score: float) -> AARTSResponse | None:
+        for policy in self._active_policies(request.context):
+            if score > policy.max_anomaly_score:
+                return AARTSResponse(
+                    request_id=request.request_id,
+                    decision=AARTSDecision.DENY,
+                    reason=(
+                        f"Anomaly score {score:.2f} exceeds "
+                        f"policy threshold {policy.max_anomaly_score}"
+                    ),
+                    engine_version=self._version,
+                )
+        return None
 
-        # Evaluate each applicable policy
-        for policy in self._active_policies(ctx):
+    def _check_policies(self, request: AARTSRequest) -> AARTSResponse:
+        alerts: list[str] = []
+        for policy in self._active_policies(request.context):
             result = self._evaluate_policy(policy, request)
             if result.decision != AARTSDecision.ALLOW:
                 return result

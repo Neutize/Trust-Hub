@@ -1,6 +1,6 @@
 """ML-DSA (Dilithium) signing and verification.
 
-Wraps dilithium-py to provide a clean interface for post-quantum digital signatures.
+Uses the ML-DSA implementation in OpenSSL, through the ``cryptography`` package.
 This module is the only place that directly imports the ML-DSA implementation —
 all other modules use PQCSigner for crypto-agility.
 """
@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from dilithium_py.ml_dsa import ML_DSA_44, ML_DSA_65, ML_DSA_87
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import mldsa
 
 from trusthub.constants import MLDSALevel
 from trusthub.crypto.keys import KeyPair, SignedMessage
@@ -20,21 +21,40 @@ from trusthub.exceptions import (
     VerificationError,
 )
 
-# Map algorithm names to dilithium-py implementations
-_MLDSA_IMPL = {
-    MLDSALevel.LEVEL_2: ML_DSA_44,
-    MLDSALevel.LEVEL_3: ML_DSA_65,
-    MLDSALevel.LEVEL_5: ML_DSA_87,
+_PRIVATE = {
+    MLDSALevel.LEVEL_2: mldsa.MLDSA44PrivateKey,
+    MLDSALevel.LEVEL_3: mldsa.MLDSA65PrivateKey,
+    MLDSALevel.LEVEL_5: mldsa.MLDSA87PrivateKey,
 }
+_PUBLIC = {
+    MLDSALevel.LEVEL_2: mldsa.MLDSA44PublicKey,
+    MLDSALevel.LEVEL_3: mldsa.MLDSA65PublicKey,
+    MLDSALevel.LEVEL_5: mldsa.MLDSA87PublicKey,
+}
+
+# Secret keys are stored as the 32-byte seed. Keys made before 2026-12 hold the much
+# longer expanded form, which OpenSSL cannot load from raw bytes.
+_SEED_SIZE = 32
+
+
+def _sign_with_expanded_key(level: MLDSALevel, secret_key: bytes, message: bytes) -> bytes:
+    """Sign with an older key. Create a new identity to stop relying on this."""
+    from dilithium_py import ml_dsa
+
+    impl = {
+        MLDSALevel.LEVEL_2: ml_dsa.ML_DSA_44,
+        MLDSALevel.LEVEL_3: ml_dsa.ML_DSA_65,
+        MLDSALevel.LEVEL_5: ml_dsa.ML_DSA_87,
+    }[level]
+    return bytes(impl.sign(secret_key, message))
 
 
 class PQCSigner:
-    """ML-DSA sign/verify operations wrapping dilithium-py."""
+    """ML-DSA sign and verify operations."""
 
     def __init__(self, level: MLDSALevel = MLDSALevel.LEVEL_3) -> None:
         self._algorithm = level.value
         self._level = level
-        self._impl = _MLDSA_IMPL[level]
 
     @property
     def algorithm(self) -> str:
@@ -43,11 +63,11 @@ class PQCSigner:
     def generate_keypair(self) -> KeyPair:
         """Generate an ML-DSA keypair at the configured security level."""
         try:
-            public_key, secret_key = self._impl.keygen()
+            key = _PRIVATE[self._level].generate()
             return KeyPair.create(
                 algorithm=self._algorithm,
-                public_key=bytes(public_key),
-                secret_key=bytes(secret_key),
+                public_key=key.public_key().public_bytes_raw(),
+                secret_key=key.private_bytes_raw(),
             )
         except Exception as e:
             raise KeyGenerationError(
@@ -65,8 +85,9 @@ class PQCSigner:
             The signature bytes.
         """
         try:
-            signature = self._impl.sign(secret_key, message)
-            return bytes(signature)
+            if len(secret_key) != _SEED_SIZE:
+                return _sign_with_expanded_key(self._level, secret_key, message)
+            return _PRIVATE[self._level].from_seed_bytes(secret_key).sign(message)
         except Exception as e:
             raise SigningError(f"Failed to sign message: {e}") from e
 
@@ -96,12 +117,10 @@ class PQCSigner:
             InvalidSignatureError: If the signature is invalid.
         """
         try:
-            is_valid = self._impl.verify(public_key, message, signature)
-            if not is_valid:
-                raise InvalidSignatureError("Signature verification returned false")
+            _PUBLIC[self._level].from_public_bytes(public_key).verify(signature, message)
             return True
-        except InvalidSignatureError:
-            raise
+        except InvalidSignature as e:
+            raise InvalidSignatureError("Signature does not match") from e
         except Exception as e:
             raise VerificationError(f"Signature verification failed: {e}") from e
 

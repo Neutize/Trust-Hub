@@ -220,3 +220,24 @@ class BeaconVerificationError(BeaconError):
 
 class BeaconExpiredError(BeaconError):
     """The beacon alert has expired."""
+
+
+# Trust Vault errors
+class VaultError(TrustHubError):
+    """Base exception for Trust Vault. Messages never contain a protected value."""
+
+
+class VaultAccessDeniedError(VaultError):
+    """The identity may not use the vault this way."""
+
+
+class VaultApprovalError(VaultError):
+    """A restore approval is missing, expired, reused or for different content."""
+
+
+class VaultResolverError(VaultError):
+    """A sensitivity resolver failed, so nothing may be sent."""
+
+
+class VaultClosedError(VaultError):
+    """The vault session has ended and its values are gone."""

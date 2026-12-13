@@ -17,10 +17,10 @@ class PolicyStore:
     export the current state as a PolicySet for the PolicyEngine.
     """
 
-    def __init__(self, path: Path | None = None) -> None:
+    def __init__(self, path: Path | str | None = None) -> None:
         if path is None:
             path = Path.home() / DEFAULT_KEYSTORE_DIR / DEFAULT_POLICY_DB
-        self._path = path
+        self._path = Path(path)
         self._init_db()
 
     def _init_db(self) -> None:

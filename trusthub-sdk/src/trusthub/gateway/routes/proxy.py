@@ -7,7 +7,10 @@ import uuid
 
 from fastapi import APIRouter, HTTPException, Request
 
+from trusthub.adr.models import BehaviorEvent
+from trusthub.constants import BehaviorEventType, ResponseAction
 from trusthub.exceptions import (
+    AgentQuarantinedError,
     DIDNotFoundError,
     PolicyDeniedError,
     RateLimitExceededError,
@@ -62,10 +65,19 @@ async def proxy_request(
         audit_mw.log_response(body.agent_did, "proxy", "failure", request_id, 401)
         raise HTTPException(status_code=401, detail=str(e))
 
-    # 3. Policy enforcement
+    # 3. Policy enforcement. The outcome is recorded as behavior, and a quarantined
+    # identity is refused whatever the policy says. This comes after the signature check, so
+    # knowing another identity's DID is not enough to get it quarantined.
+    denied = None
     try:
         policy_enforcer.enforce(body.agent_did, "tool_call", f"service:{service_name}")
     except PolicyDeniedError as e:
+        denied = e
+    if _blocked_by_threat_detection(app, body.agent_did, service_name, denied is not None):
+        audit_mw.log_response(body.agent_did, "proxy", "failure", request_id, 403)
+        raise HTTPException(status_code=403, detail="Blocked by threat detection")
+    if denied:
+        e = denied
         audit_mw.log_response(body.agent_did, "proxy", "failure", request_id, 403)
         raise HTTPException(status_code=403, detail=str(e))
 
@@ -103,4 +115,31 @@ async def proxy_request(
         audit_entry_id=request_id,
         gateway_did=gateway_agent.did,
         gateway_signature=signed.signature.hex(),
+    )
+
+
+def _blocked_by_threat_detection(app, did: str, service_name: str, denied: bool) -> bool:
+    responder = app.state.incident_responder
+    if responder is None:
+        return False
+    if responder.monitor.is_quarantined(did):
+        return True
+    details = {"source": "proxy", "action": "tool_call", "decision": "deny" if denied else "allow"}
+    if denied:
+        details["refused_by"] = "policy"
+    try:
+        incident = responder.observe(
+            BehaviorEvent(
+                identity_did=did,
+                entity_type=app.state.resolver.resolve(did).trust_hub.entity_type,
+                event_type=BehaviorEventType.API_CALL,
+                resource=f"service:{service_name}",
+                details=details,
+            ),
+            can_block=True,
+        )
+    except AgentQuarantinedError:
+        return True
+    return incident is not None and incident.action_taken in (
+        ResponseAction.BLOCK_REQUEST, ResponseAction.QUARANTINE, ResponseAction.DISABLE_IDENTITY,
     )

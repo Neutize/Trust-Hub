@@ -1,23 +1,41 @@
 """ML-KEM (Kyber) key encapsulation mechanism.
 
-Wraps kyber-py to provide post-quantum key exchange for establishing
-shared secrets between two parties.
+Establishes shared secrets between two parties. ML-KEM-768 and ML-KEM-1024 use the
+implementation in OpenSSL, through the ``cryptography`` package. That package does not
+offer ML-KEM-512, so the smallest size still uses kyber-py, a pure-Python library its
+authors call educational. No Trust Hub security level selects it by default.
 """
 
 from __future__ import annotations
 
-from kyber_py.ml_kem import ML_KEM_512, ML_KEM_768, ML_KEM_1024
+from cryptography.hazmat.primitives.asymmetric import mlkem
 
 from trusthub.constants import MLKEMLevel
 from trusthub.crypto.keys import KeyPair
 from trusthub.exceptions import CryptoError, KeyGenerationError
 
-# Map algorithm names to kyber-py implementations
-_MLKEM_IMPL = {
-    MLKEMLevel.LEVEL_1: ML_KEM_512,
-    MLKEMLevel.LEVEL_3: ML_KEM_768,
-    MLKEMLevel.LEVEL_5: ML_KEM_1024,
+_PRIVATE = {
+    MLKEMLevel.LEVEL_3: mlkem.MLKEM768PrivateKey,
+    MLKEMLevel.LEVEL_5: mlkem.MLKEM1024PrivateKey,
 }
+_PUBLIC = {
+    MLKEMLevel.LEVEL_3: mlkem.MLKEM768PublicKey,
+    MLKEMLevel.LEVEL_5: mlkem.MLKEM1024PublicKey,
+}
+
+# Secret keys are stored as the 64-byte seed. Keys made before 2026-12 hold the longer
+# expanded form, which OpenSSL cannot load from raw bytes.
+_SEED_SIZE = 64
+
+
+def _kyber_py(level: MLKEMLevel):
+    from kyber_py import ml_kem
+
+    return {
+        MLKEMLevel.LEVEL_1: ml_kem.ML_KEM_512,
+        MLKEMLevel.LEVEL_3: ml_kem.ML_KEM_768,
+        MLKEMLevel.LEVEL_5: ml_kem.ML_KEM_1024,
+    }[level]
 
 
 class KEMResult:
@@ -31,12 +49,11 @@ class KEMResult:
 
 
 class PQCKeyExchange:
-    """ML-KEM encapsulate/decapsulate operations wrapping kyber-py."""
+    """ML-KEM encapsulate and decapsulate operations."""
 
     def __init__(self, level: MLKEMLevel = MLKEMLevel.LEVEL_3) -> None:
         self._algorithm = level.value
         self._level = level
-        self._impl = _MLKEM_IMPL[level]
 
     @property
     def algorithm(self) -> str:
@@ -45,11 +62,16 @@ class PQCKeyExchange:
     def generate_keypair(self) -> KeyPair:
         """Generate an ML-KEM keypair at the configured security level."""
         try:
-            encap_key, decap_key = self._impl.keygen()
+            if self._level in _PRIVATE:
+                key = _PRIVATE[self._level].generate()
+                public_key = key.public_key().public_bytes_raw()
+                secret_key = key.private_bytes_raw()
+            else:
+                public_key, secret_key = _kyber_py(self._level).keygen()
             return KeyPair.create(
                 algorithm=self._algorithm,
-                public_key=bytes(encap_key),
-                secret_key=bytes(decap_key),
+                public_key=bytes(public_key),
+                secret_key=bytes(secret_key),
             )
         except Exception as e:
             raise KeyGenerationError(
@@ -66,7 +88,11 @@ class PQCKeyExchange:
             KEMResult with ciphertext (to send to peer) and shared_secret.
         """
         try:
-            shared_secret, ciphertext = self._impl.encaps(peer_public_key)
+            if self._level in _PUBLIC:
+                peer = _PUBLIC[self._level].from_public_bytes(peer_public_key)
+                shared_secret, ciphertext = peer.encapsulate()
+            else:
+                shared_secret, ciphertext = _kyber_py(self._level).encaps(peer_public_key)
             return KEMResult(
                 ciphertext=bytes(ciphertext),
                 shared_secret=bytes(shared_secret),
@@ -85,8 +111,9 @@ class PQCKeyExchange:
             The shared secret bytes.
         """
         try:
-            shared_secret = self._impl.decaps(secret_key, ciphertext)
-            return bytes(shared_secret)
+            if self._level in _PRIVATE and len(secret_key) == _SEED_SIZE:
+                return _PRIVATE[self._level].from_seed_bytes(secret_key).decapsulate(ciphertext)
+            return bytes(_kyber_py(self._level).decaps(secret_key, ciphertext))
         except Exception as e:
             raise CryptoError(f"Key decapsulation failed: {e}") from e
 

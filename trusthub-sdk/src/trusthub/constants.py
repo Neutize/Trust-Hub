@@ -113,6 +113,8 @@ class LedgerEntryType(str, Enum):
     DELEGATION = "delegation"
     REVOCATION = "revocation"
     TRUST_SCORE = "trust_score"
+    VAULT_TOKENIZE = "vault_tokenize"
+    VAULT_DETOKENIZE = "vault_detokenize"
 
 
 class TrustProofType(str, Enum):
@@ -212,6 +214,11 @@ DEFAULT_ADR_DB = "adr.db"
 DEFAULT_BEHAVIOR_WINDOW_SECONDS = 300  # 5 minutes
 DEFAULT_ANOMALY_THRESHOLD = 0.7
 DEFAULT_MAX_EVENTS_PER_WINDOW = 100
+ADR_REFUSALS_PER_WINDOW = 5  # policy refusals in one window that raise an alert
+ADR_MIN_BASELINE_EVENTS = 30  # history needed before behavior is scored
+ADR_MIN_BASELINE_WINDOWS = 5
+ADR_BASELINE_MAX_EVENTS = 5_000
+ADR_EVENT_RETENTION_DAYS = 30
 
 # ── Skill IDs ──
 

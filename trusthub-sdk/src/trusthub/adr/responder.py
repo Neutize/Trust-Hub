@@ -2,18 +2,11 @@
 
 from __future__ import annotations
 
-import sqlite3
 from datetime import datetime, timezone
-from pathlib import Path
 
-from trusthub.constants import (
-    DEFAULT_ADR_DB,
-    DEFAULT_KEYSTORE_DIR,
-    ResponseAction,
-    ThreatSeverity,
-)
+from trusthub.constants import ResponseAction, ThreatSeverity
 from trusthub.adr.detector import BehaviorMonitor
-from trusthub.adr.models import IncidentRecord, ThreatAlert
+from trusthub.adr.models import BehaviorEvent, IncidentRecord, ThreatAlert
 
 
 class IncidentResponder:
@@ -21,12 +14,45 @@ class IncidentResponder:
 
     Works with the BehaviorMonitor to quarantine identities,
     revoke sessions, and escalate incidents. Applies the same
-    response logic to humans and agents alike.
+    response logic to humans and agents alike. Incidents are stored in the monitor's
+    database, so they survive a restart.
     """
 
     def __init__(self, monitor: BehaviorMonitor) -> None:
         self._monitor = monitor
-        self._incidents: list[IncidentRecord] = []
+        self._conn = monitor._conn
+        self._conn.executescript("""
+            CREATE TABLE IF NOT EXISTS incidents (
+                incident_id TEXT PRIMARY KEY,
+                identity_did TEXT NOT NULL,
+                resolved INTEGER NOT NULL,
+                created_at TEXT NOT NULL,
+                record_json TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_incidents_did ON incidents(identity_did);
+        """)
+        self._conn.commit()
+
+    @property
+    def monitor(self) -> BehaviorMonitor:
+        return self._monitor
+
+    def observe(self, event: BehaviorEvent, can_block: bool = False) -> IncidentRecord | None:
+        """Record an event, detect threats and respond. This is the usual entry point.
+
+        Args:
+            event: What the identity did.
+            can_block: True if the caller will refuse the request when the incident's
+                action is BLOCK_REQUEST. Otherwise the incident is recorded as an alert,
+                because nothing was blocked.
+
+        Returns the incident if a threat was detected, None otherwise.
+        Raises AgentQuarantinedError if the identity is quarantined.
+        """
+        alert = self._monitor.record_event(event)
+        if alert is None:
+            return None
+        return self.auto_respond(alert, can_block=can_block)
 
     def respond(self, alert: ThreatAlert) -> IncidentRecord:
         """Execute the recommended response action for a threat alert.
@@ -56,18 +82,18 @@ class IncidentResponder:
             alert=alert,
             action_taken=action,
         )
-        self._incidents.append(incident)
+        self._save(incident)
         return incident
 
-    def auto_respond(self, alert: ThreatAlert) -> IncidentRecord:
+    def auto_respond(self, alert: ThreatAlert, can_block: bool = True) -> IncidentRecord:
         """Automatically determine and execute the best response.
 
-        Escalates the recommended action if the identity has
-        multiple recent alerts.
+        Escalates the recommended action if the identity has several high or critical
+        alerts in the last 24 hours, counted from its last release from quarantine.
+        Medium alerts (unusual volume, unusual behavior, repeated refusals) do not count:
+        a busy or misconfigured agent should be looked at, not shut off.
         """
-        # Check for repeat offender — escalate if multiple alerts
-        recent_alerts = self._monitor.get_alerts(identity_did=alert.identity_did, limit=10)
-        recent_count = len(recent_alerts)
+        recent_count = self._monitor.count_serious_alerts(alert.identity_did)
 
         action = alert.recommended_action
 
@@ -89,6 +115,8 @@ class IncidentResponder:
                 evidence=alert.evidence,
                 recommended_action=action,
             )
+        if not can_block and action in (ResponseAction.BLOCK_REQUEST, ResponseAction.THROTTLE):
+            alert = alert.model_copy(update={"recommended_action": ResponseAction.ALERT})
 
         return self.respond(alert)
 
@@ -97,10 +125,22 @@ class IncidentResponder:
         identity_did: str | None = None,
         limit: int = 50,
     ) -> list[IncidentRecord]:
-        """Get incident records, optionally filtered by identity."""
+        """Get incident records, newest first, optionally filtered by identity."""
+        where, params = "", (limit,)
         if identity_did:
-            return [i for i in self._incidents if i.alert.identity_did == identity_did][-limit:]
-        return self._incidents[-limit:]
+            where, params = "WHERE identity_did = ?", (identity_did, limit)
+        rows = self._conn.execute(
+            f"SELECT record_json FROM incidents {where} "
+            "ORDER BY created_at DESC, rowid DESC LIMIT ?",
+            params,
+        ).fetchall()
+        return [IncidentRecord.model_validate_json(r["record_json"]) for r in rows]
+
+    def count_unresolved(self) -> int:
+        """How many incidents still need a person to look at them."""
+        return self._conn.execute(
+            "SELECT COUNT(*) FROM incidents WHERE resolved = 0"
+        ).fetchone()[0]
 
     def resolve_incident(
         self,
@@ -109,19 +149,34 @@ class IncidentResponder:
         unquarantine: bool = False,
     ) -> IncidentRecord | None:
         """Mark an incident as resolved."""
-        for i, incident in enumerate(self._incidents):
-            if incident.incident_id == incident_id:
-                resolved = IncidentRecord(
-                    incident_id=incident.incident_id,
-                    alert=incident.alert,
-                    action_taken=incident.action_taken,
-                    resolved=True,
-                    resolved_at=datetime.now(timezone.utc),
-                    resolution_notes=notes,
-                    created_at=incident.created_at,
-                )
-                self._incidents[i] = resolved
-                if unquarantine:
-                    self._monitor.unquarantine(incident.alert.identity_did)
-                return resolved
-        return None
+        row = self._conn.execute(
+            "SELECT record_json FROM incidents WHERE incident_id = ?", (incident_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        incident = IncidentRecord.model_validate_json(row["record_json"])
+        resolved = incident.model_copy(update={
+            "resolved": True,
+            "resolved_at": datetime.now(timezone.utc),
+            "resolution_notes": notes,
+        })
+        self._save(resolved)
+        if unquarantine:
+            self._monitor.unquarantine(incident.alert.identity_did)
+        return resolved
+
+    def _save(self, incident: IncidentRecord) -> None:
+        self._conn.execute(
+            """INSERT INTO incidents (incident_id, identity_did, resolved, created_at, record_json)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(incident_id) DO UPDATE SET
+                   resolved = excluded.resolved, record_json = excluded.record_json""",
+            (
+                incident.incident_id,
+                incident.alert.identity_did,
+                int(incident.resolved),
+                incident.created_at.isoformat(),
+                incident.model_dump_json(),
+            ),
+        )
+        self._conn.commit()

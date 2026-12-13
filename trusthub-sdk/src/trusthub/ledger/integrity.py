@@ -36,7 +36,7 @@ def verify_ledger_chain(path: Path | None = None) -> tuple[bool, int]:
     rows = conn.execute(
         """
         SELECT entry_id, entry_type, timestamp, issuer_did, subject_did,
-               payload_hash, previous_hash, entry_hash, sequence
+               payload_hash, previous_hash, entry_hash, sequence, payload_json
         FROM ledger_entries ORDER BY sequence ASC
         """
     ).fetchall()
@@ -49,7 +49,11 @@ def verify_ledger_chain(path: Path | None = None) -> tuple[bool, int]:
 
     for i, row in enumerate(rows):
         (entry_id, entry_type, timestamp, issuer_did, subject_did,
-         payload_hash, previous_hash, entry_hash, sequence) = row
+         payload_hash, previous_hash, entry_hash, sequence, payload_json) = row
+
+        # The chain covers the payload's hash, so the payload has to be checked against it
+        if hashlib.sha3_256(payload_json.encode("utf-8")).hexdigest() != payload_hash:
+            raise LedgerIntegrityError(f"Payload changed at entry {i} (id={entry_id})")
 
         if previous_hash != expected_prev_hash:
             raise LedgerIntegrityError(

@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
+
+from trusthub.adr.models import BehaviorEvent
+from trusthub.constants import BehaviorEventType, EntityType
+from trusthub.exceptions import AgentQuarantinedError
 
 router = APIRouter(prefix="/console/adr", tags=["console-adr"])
 
@@ -14,7 +18,103 @@ async def adr_stats(request: Request):
     monitor = request.app.state.behavior_monitor
     if not monitor:
         raise HTTPException(status_code=503, detail="ADR is not enabled")
-    return monitor.get_stats()
+    return {
+        **monitor.get_stats(),
+        "unresolved_incidents": request.app.state.incident_responder.count_unresolved(),
+    }
+
+
+class ReportedEvent(BaseModel):
+    """One thing an identity did. The gateway sets the time itself."""
+
+    identity_did: str = Field(min_length=1, max_length=256)
+    entity_type: EntityType = EntityType.AGENT
+    event_type: BehaviorEventType
+    resource: str = Field(default="", max_length=512)
+    action: str = Field(default="", max_length=128)
+    metadata: dict[str, str | int | float | bool] = Field(default_factory=dict, max_length=20)
+    ip_address: str | None = Field(default=None, max_length=64)
+    user_agent: str | None = Field(default=None, max_length=256)
+
+    @field_validator("metadata")
+    @classmethod
+    def _short_values(cls, value: dict) -> dict:
+        if any(len(k) > 64 or len(str(v)) > 256 for k, v in value.items()):
+            raise ValueError("metadata keys may have 64 characters and values 256")
+        return value
+
+    def to_event(self) -> BehaviorEvent:
+        # The detector compares text, and JSON true/false must read "true"/"false"
+        details = {
+            k: str(v).lower() if isinstance(v, bool) else str(v)
+            for k, v in self.metadata.items()
+            # Set only by the gateway's own runtime checks
+            if k not in ("refused_by", "decision", "source")
+        }
+        details["source"] = "reported"
+        if self.action:
+            details["action"] = self.action
+        return BehaviorEvent(
+            identity_did=self.identity_did,
+            entity_type=self.entity_type,
+            event_type=self.event_type,
+            resource=self.resource,
+            details=details,
+            ip_address=self.ip_address,
+            user_agent=self.user_agent,
+        )
+
+
+class ReportedEvents(BaseModel):
+    events: list[ReportedEvent] = Field(min_length=1, max_length=100)
+
+
+@router.post("/events")
+async def record_events(request: Request, body: ReportedEvents | ReportedEvent):
+    """Record what an agent or person did and check it for threats.
+
+    Send one event, or up to 100 as ``{"events": [...]}``. Each event counts as one
+    request toward the plan's daily limit.
+    """
+    responder = request.app.state.incident_responder
+    if not responder:
+        raise HTTPException(status_code=503, detail="ADR is not enabled")
+    events = body.events if isinstance(body, ReportedEvents) else [body]
+
+    principal = getattr(request.state, "principal", None)
+    if principal is not None and len(events) > 1:
+        # The sign-in layer has already counted the call itself as one request
+        request.app.state.usage_meter.record_request(
+            principal.key_id, principal.org_id, count=len(events) - 1
+        )
+
+    results = []
+    for reported in events:
+        result = {"identity_did": reported.identity_did, "recorded": True, "quarantined": False}
+        try:
+            incident = responder.observe(reported.to_event())
+        except AgentQuarantinedError:
+            result.update(recorded=False, quarantined=True)
+        else:
+            if incident is not None:
+                result["incident"] = incident.model_dump(mode="json")
+                result["quarantined"] = responder.monitor.is_quarantined(reported.identity_did)
+        results.append(result)
+    return {
+        "results": results,
+        "recorded": sum(r["recorded"] for r in results),
+        "threats": sum("incident" in r for r in results),
+    }
+
+
+@router.get("/profiles")
+async def list_profiles(request: Request, limit: int = 50):
+    """List monitored identities, most recently active first."""
+    monitor = request.app.state.behavior_monitor
+    if not monitor:
+        raise HTTPException(status_code=503, detail="ADR is not enabled")
+    profiles = monitor.list_identities(limit=max(1, min(limit, 500)))
+    return {"profiles": profiles, "total": len(profiles)}
 
 
 @router.get("/alerts")

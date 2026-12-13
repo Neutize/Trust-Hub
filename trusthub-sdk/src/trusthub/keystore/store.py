@@ -35,10 +35,10 @@ class KeyStore:
     with AES-256-GCM using a master key derived from a passphrase.
     """
 
-    def __init__(self, path: Path | None = None) -> None:
+    def __init__(self, path: Path | str | None = None) -> None:
         if path is None:
             path = Path.home() / DEFAULT_KEYSTORE_DIR / DEFAULT_KEYSTORE_DB
-        self._path = path
+        self._path = Path(path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._cipher: AESGCMCipher | None = None
         self._initialized = False

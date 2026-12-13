@@ -18,9 +18,10 @@ from trusthub.beacon.models import ThreatBeacon
 class BeaconStore:
     """SQLite-backed store for threat intelligence beacons."""
 
-    def __init__(self, path: Path | None = None) -> None:
+    def __init__(self, path: Path | str | None = None) -> None:
         if path is None:
             path = Path.home() / DEFAULT_KEYSTORE_DIR / DEFAULT_BEACON_DB
+        path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self._path = path
         self._conn = sqlite3.connect(str(path))

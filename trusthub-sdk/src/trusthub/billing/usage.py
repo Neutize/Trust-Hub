@@ -41,18 +41,18 @@ class UsageMeter:
         """)
         self._conn.commit()
 
-    def record_request(self, key_id: str, org_id: str) -> None:
-        """Record an API request."""
+    def record_request(self, key_id: str, org_id: str, count: int = 1) -> None:
+        """Record API requests. A batch call counts each item it carries."""
         now = datetime.now(timezone.utc)
         today = now.strftime("%Y-%m-%d")
 
         self._conn.execute(
             """INSERT INTO usage (key_id, org_id, date, request_count, last_request_at)
-               VALUES (?, ?, ?, 1, ?)
+               VALUES (?, ?, ?, ?, ?)
                ON CONFLICT(key_id, date) DO UPDATE SET
-                   request_count = request_count + 1,
-                   last_request_at = ?""",
-            (key_id, org_id, today, now.isoformat(), now.isoformat()),
+                   request_count = request_count + excluded.request_count,
+                   last_request_at = excluded.last_request_at""",
+            (key_id, org_id, today, count, now.isoformat()),
         )
         self._conn.commit()
 

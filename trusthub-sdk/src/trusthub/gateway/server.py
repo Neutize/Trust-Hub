@@ -147,6 +147,8 @@ def create_gateway(
         security_engine = SecurityEngine(
             behavior_monitor=app.state.behavior_monitor,
             skill_registry=skill_registry,
+            incident_responder=app.state.incident_responder,
+            policy_path=config.policy_db_path,
         )
         aarts_adapter = AARTSAdapter(engine=security_engine)
         app.state.security_engine = security_engine

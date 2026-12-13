@@ -39,8 +39,13 @@ class BehaviorBaseline(BaseModel):
     std_events_per_window: float = 0.0
     common_event_types: dict[str, float] = Field(default_factory=dict)  # type -> frequency
     common_resources: dict[str, float] = Field(default_factory=dict)
+    common_actions: dict[str, float] = Field(default_factory=dict)
+    resource_variety: float = 0.0  # distinct resources / events; near 1 = always new
     typical_hours: list[int] = Field(default_factory=list)  # UTC hours
+    observed_windows: int = 0  # windows with at least one event
+    observed_days: int = 0
     sample_count: int = 0
+    is_ready: bool = False  # enough history to judge new events
 
 
 class BehaviorProfile(BaseModel):
