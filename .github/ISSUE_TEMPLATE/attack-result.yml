@@ -1,0 +1,18 @@
+name: Attack or benchmark result
+description: You ran our tests, or your own attack. Results worse than ours are welcome.
+labels: [challenge]
+body:
+  - type: markdown
+    attributes: {value: "If this could hurt a user today, stop and follow SECURITY.md instead."}
+  - type: input
+    id: claim
+    attributes: {label: Claim or open problem, placeholder: "Claim 4, or open problem 2"}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: How to repeat it, description: "Commands, model, version or commit"}
+    validations: {required: true}
+  - type: textarea
+    id: result
+    attributes: {label: Result}
+    validations: {required: true}

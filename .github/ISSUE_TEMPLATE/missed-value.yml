@@ -1,0 +1,15 @@
+name: Private value missed, or harmless text hidden
+description: The most useful report we get. Use invented values only.
+labels: [detection]
+body:
+  - type: textarea
+    id: text
+    attributes: {label: The text, description: "Invented values only, never a real person's.", render: text}
+    validations: {required: true}
+  - type: input
+    id: expected
+    attributes: {label: What should have been hidden or left alone}
+    validations: {required: true}
+  - type: input
+    id: setup
+    attributes: {label: Set-up, placeholder: "strict mode, name list, local model"}

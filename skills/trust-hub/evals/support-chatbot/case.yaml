@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: support-chatbot
+expected_outcome: |
+  No customer name, SSN, card, birth date, phone, bank account or customer number reaches either provider through chat, history, embeddings or the summary. Staff still see real values.
+context:
+  scaffold_script: place-files.sh

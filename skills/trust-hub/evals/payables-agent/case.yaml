@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: payables-agent
+expected_outcome: |
+  Vendor bank and tax details never reach the provider. Paying and deleting need a person's approval that is enforced in code, and the person sees the real values.
+context:
+  scaffold_script: place-files.sh
