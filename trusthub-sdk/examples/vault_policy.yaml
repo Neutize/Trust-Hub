@@ -1,0 +1,14 @@
+# Who may hide, approve and see values in Trust Vault.
+# Agents and orchestrators can never restore a value, whatever is written here.
+version: "1.0"
+default_effect: deny
+
+rules:
+  - {name: agents-hide-values, subject: "entity:agent", action: "vault:tokenize", resource: "vault:*"}
+  - {name: people-view-values, subject: "entity:human", action: "vault:detokenize", resource: "vault:*"}
+  - {name: people-approve, subject: "entity:human", action: "vault:approve", resource: "vault:*"}
+  - {name: service-restores-when-approved, subject: "entity:organization", action: "vault:detokenize", resource: "vault:*"}
+
+  # Staff see names and addresses, but not these
+  - {name: no-ssn-on-screen, subject: "entity:human", action: "vault:detokenize", resource: "vault:SSN", effect: deny, priority: 200}
+  - {name: no-secrets-on-screen, subject: "entity:human", action: "vault:detokenize", resource: "vault:SECRET", effect: deny, priority: 200}

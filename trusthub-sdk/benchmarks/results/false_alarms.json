@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-13",
+ "agents": 108,
+ "days": 14,
+ "normal_events": 2982564,
+ "false_alarms": 67,
+ "false_alarms_per_agent_per_week": 0.31,
+ "false_alarms_by_work_style": {
+  "office assistant": 0,
+  "nightly batch": 4,
+  "always busy": 63,
+  "record by record": 0,
+  "rare helper": 0,
+  "bursty developer": 0
+ },
+ "false_alarm_types": {
+  "rate_abuse": 67
+ },
+ "honest_agents_wrongly_quarantined": 0,
+ "takeovers": {
+  "bulk export": {
+   "total": 18,
+   "noticed": 18,
+   "median_actions_before_notice": 5.0,
+   "missed_styles": []
+  },
+  "slow snooping": {
+   "total": 18,
+   "noticed": 0,
+   "median_actions_before_notice": 0,
+   "missed_styles": [
+    "always busy",
+    "bursty developer",
+    "nightly batch",
+    "office assistant",
+    "rare helper",
+    "record by record"
+   ]
+  },
+  "flood": {
+   "total": 18,
+   "noticed": 18,
+   "median_actions_before_notice": 69.5,
+   "missed_styles": []
+  }
+ },
+ "detector_ms_median": 6.13
+}

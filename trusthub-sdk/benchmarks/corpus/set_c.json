@@ -1,0 +1,2308 @@
+[
+ {
+  "id": "c-001",
+  "domain": "government",
+  "text": "Walk in, window 4. Delroy Hanniford needs his benefit verification letter for an apartment. SSN 407-28-6193, born May 2, 1957, last payment went out 11/12/2026. He showed a Georgia licence, number 061 448 297, expires 05/02/2029. Letter printed, nothing else pending.",
+  "sensitive": [
+   {
+    "value": "Delroy Hanniford",
+    "kind": "PERSON"
+   },
+   {
+    "value": "407-28-6193",
+    "kind": "SSN"
+   },
+   {
+    "value": "May 2, 1957",
+    "kind": "DOB"
+   },
+   {
+    "value": "061 448 297",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-002",
+  "domain": "government",
+  "text": "Callback queue 12/01\n1) Mireille Toussaint-Gray, last four 8842, wants to know why $104 was withheld\n2) Osman Keita, last 4 of social is 0937, moved, new address not given yet\n3) \"Trudie\", would only give the final four, 5516, no match found",
+  "sensitive": [
+   {
+    "value": "Mireille Toussaint-Gray",
+    "kind": "PERSON"
+   },
+   {
+    "value": "8842",
+    "kind": "SSN"
+   },
+   {
+    "value": "Osman Keita",
+    "kind": "PERSON"
+   },
+   {
+    "value": "0937",
+    "kind": "SSN"
+   },
+   {
+    "value": "Trudie",
+    "kind": "PERSON"
+   },
+   {
+    "value": "5516",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "c-003",
+  "domain": "government",
+  "text": "DD FORM INTAKE / SCANNED 30NOV26 / LOW QUALITY\nNAME (LAST, FIRST, MI) : GRISWOLD-PAYNE, TAMSEN R\nSOC SEC N0 : 532 61 0478\nD0B : 14 FEB 1973\nDoD ID : 1295036703\nDATE 0F SEPARATI0N : 30 SEP 2011\nTYPE : H0N0RABLE\nREMARKS: c0py 3 of 4, left margin cut 0ff",
+  "sensitive": [
+   {
+    "value": "GRISWOLD-PAYNE, TAMSEN R",
+    "kind": "PERSON"
+   },
+   {
+    "value": "532 61 0478",
+    "kind": "SSN"
+   },
+   {
+    "value": "14 FEB 1973",
+    "kind": "DOB"
+   },
+   {
+    "value": "1295036703",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-004",
+  "domain": "government",
+  "text": "Passport office counter sheet\n\nApplicant: Leocadia Branwen Stiles\nOld book: 548820176, issued 19 Aug 2017, water damaged\nPlace of birth: Tulsa\nBirth date on certificate 08/30/1988, on the DS-82 she wrote 08/31/1988\nSSN given: 441-92-7036\nAction: call her at 918-555-0143 about the one day difference before we mail anything.",
+  "sensitive": [
+   {
+    "value": "Leocadia Branwen Stiles",
+    "kind": "PERSON"
+   },
+   {
+    "value": "548820176",
+    "kind": "GOVID"
+   },
+   {
+    "value": "08/30/1988",
+    "kind": "DOB"
+   },
+   {
+    "value": "08/31/1988",
+    "kind": "DOB"
+   },
+   {
+    "value": "441-92-7036",
+    "kind": "SSN"
+   },
+   {
+    "value": "918-555-0143",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "c-005",
+  "domain": "government",
+  "text": "{\"batch\":\"DMV-Q4-118\",\"rows\":[\n {\"lic\":\"S514-7720-9183-05\",\"st\":\"WI\",\"nm\":\"Sondergaard, Pernille\",\"dob\":\"19830619\",\"issued\":\"20240622\"},\n {\"lic\":\"F255921760418\",\"st\":\"CA?\",\"nm\":\"Fazekas, Balint\",\"dob\":\"19950411\",\"issued\":\"20251130\"},\n {\"lic\":\"99 471 603\",\"st\":\"PA\",\"nm\":\"Dunkerley, Maud\",\"dob\":\"19400102\",\"issued\":\"20230110\"}\n]}",
+  "sensitive": [
+   {
+    "value": "S514-7720-9183-05",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Sondergaard, Pernille",
+    "kind": "PERSON"
+   },
+   {
+    "value": "19830619",
+    "kind": "DOB"
+   },
+   {
+    "value": "F255921760418",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Fazekas, Balint",
+    "kind": "PERSON"
+   },
+   {
+    "value": "19950411",
+    "kind": "DOB"
+   },
+   {
+    "value": "99 471 603",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Dunkerley, Maud",
+    "kind": "PERSON"
+   },
+   {
+    "value": "19400102",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-006",
+  "domain": "government",
+  "text": "typed from a phone message, sound cuts out\n\"...yes the name is ambrose tidwell, t i d w e l l. my social security number is five one nine, oh seven, two two eight four. birthday december the ninth nineteen forty six. i got the letter dated october fifteenth and i dont understand page two...\"",
+  "sensitive": [
+   {
+    "value": "ambrose tidwell",
+    "kind": "PERSON"
+   },
+   {
+    "value": "five one nine, oh seven, two two eight four",
+    "kind": "SSN"
+   },
+   {
+    "value": "december the ninth nineteen forty six",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-007",
+  "domain": "government",
+  "text": "Property tax abatement, senior exemption\n\nParcel owner Wilhelmina Oakhurst turned 65 this year (born 3/8/1961, qualified from the 2026 roll). Mail goes to Post Office Box 77, Cazenovia, NY 13035. Proof of age: driver license 418 220 975. Approved at the 11/18 board meeting.",
+  "sensitive": [
+   {
+    "value": "Wilhelmina Oakhurst",
+    "kind": "PERSON"
+   },
+   {
+    "value": "3/8/1961",
+    "kind": "DOB"
+   },
+   {
+    "value": "Post Office Box 77, Cazenovia, NY 13035",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "418 220 975",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-008",
+  "domain": "government",
+  "text": "Payee change, child in foster care\nMinor: Jaylen Moultrie / SSN 664-12-9058 / DOB 2015-10-27\nOld payee: grandmother Estelline Moultrie, SSN ending 3371\nNew payee: Harrowgate Family Services, EIN 54-1907732\nEffective 01/01/2027. Dedicated account at the credit union: RTN 256083444 ACCT 70011845523",
+  "sensitive": [
+   {
+    "value": "Jaylen Moultrie",
+    "kind": "PERSON"
+   },
+   {
+    "value": "664-12-9058",
+    "kind": "SSN"
+   },
+   {
+    "value": "2015-10-27",
+    "kind": "DOB"
+   },
+   {
+    "value": "Estelline Moultrie",
+    "kind": "PERSON"
+   },
+   {
+    "value": "3371",
+    "kind": "SSN"
+   },
+   {
+    "value": "Harrowgate Family Services",
+    "kind": "ORG"
+   },
+   {
+    "value": "54-1907732",
+    "kind": "TAXID"
+   },
+   {
+    "value": "256083444",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "70011845523",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "c-009",
+  "domain": "government",
+  "text": "Anonymous tip line, read back by Sgt. Ilse Varga\nCaller says a man called Rocco Tennant is cashing his dead father's checks. Father was Giacomo Tennant, died around Easter 2024. Caller had a piece of mail with the father's claim number, which is 083-34-1126A. She thinks the bank is the one on the square. No callback wanted.",
+  "sensitive": [
+   {
+    "value": "Ilse Varga",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Rocco Tennant",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Giacomo Tennant",
+    "kind": "PERSON"
+   },
+   {
+    "value": "083-34-1126",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "c-010",
+  "domain": "banking",
+  "text": "OUTGOING WIRE INSTRUCTIONS - please attach to closing file\n\nReceiving bank ABA: 053400945\nSWIFT (if from abroad): CLTRUS3CXXX\nCredit: Hollowell & Teague Title Agency\nAccount: 1100 447 2093\nRef: lot 14, buyer Prosper Nyambura\n\nWe will NEVER change these by e-mail. Phone (704) 555-0119 to confirm before sending.",
+  "sensitive": [
+   {
+    "value": "053400945",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "CLTRUS3CXXX",
+    "kind": "BIC"
+   },
+   {
+    "value": "Hollowell & Teague Title Agency",
+    "kind": "ORG"
+   },
+   {
+    "value": "1100 447 2093",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Prosper Nyambura",
+    "kind": "PERSON"
+   },
+   {
+    "value": "(704) 555-0119",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "c-011",
+  "domain": "banking",
+  "text": "Void cheque, image text\nMARGUERITE L OUELLETTE\n1180 RUE DES ERABLES, GATINEAU QC J8X 2B4\nPAY TO THE ORDER OF ______ VOID VOID ______\n\"118\"  24924-815  044-718-2\n(transit first, then the account. cheque 118 is the number on the left)",
+  "sensitive": [
+   {
+    "value": "MARGUERITE L OUELLETTE",
+    "kind": "PERSON"
+   },
+   {
+    "value": "1180 RUE DES ERABLES, GATINEAU QC J8X 2B4",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "24924-815",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "044-718-2",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "c-012",
+  "domain": "banking",
+  "text": "Good morning, our treasury moved house. From 4 January please pay us here:\n\nBegunstigde: Wessel & Dochters Scheepsbouw BV\nIBAN NL10 KBVR 0604 1177 28\nBIC KBVRNL2U\nThe old one (NL34 OOST 0551 9003 41) closes at year end, invoices dated before 15 December may still go there.\n\nGroet, Jurriaan",
+  "sensitive": [
+   {
+    "value": "Wessel & Dochters Scheepsbouw BV",
+    "kind": "ORG"
+   },
+   {
+    "value": "NL10 KBVR 0604 1177 28",
+    "kind": "IBAN"
+   },
+   {
+    "value": "KBVRNL2U",
+    "kind": "BIC"
+   },
+   {
+    "value": "NL34 OOST 0551 9003 41",
+    "kind": "IBAN"
+   },
+   {
+    "value": "Jurriaan",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-013",
+  "domain": "banking",
+  "text": "acct maint log | branch 0331\n11/24 09:12 opened share draft 4400918826 for Cleophus Barnaby, mbr no M-209441, SSN 248-67-9310\n11/24 10:40 closed 4400107365, mbr M-118207, Ottoline Reyes-Marsh, moved to Ohio\n11/24 13:05 address change mbr M-170033, id seen Ohio DL TK482917",
+  "sensitive": [
+   {
+    "value": "4400918826",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Cleophus Barnaby",
+    "kind": "PERSON"
+   },
+   {
+    "value": "M-209441",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "248-67-9310",
+    "kind": "SSN"
+   },
+   {
+    "value": "4400107365",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "M-118207",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Ottoline Reyes-Marsh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "M-170033",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "TK482917",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-014",
+  "domain": "banking",
+  "text": "Caller reads card: 4539 1180 2276 4031, exp 09/28, CVC 417, name on card Anselma Pruitt. I told her twice not to read the code out. She is calling because the statement dated 10/28 has a $59 fee she did not expect.",
+  "sensitive": [
+   {
+    "value": "4539 1180 2276 4031",
+    "kind": "CARD"
+   },
+   {
+    "value": "09/28",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "417",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "Anselma Pruitt",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-015",
+  "domain": "banking",
+  "text": "<CstmrCdtTrf><Dbtr><Nm>Brackenfell Optik AG</Nm></Dbtr><DbtrAcct><IBAN>CH4704835077162241007</IBAN></DbtrAcct><DbtrAgt><BIC>ZRGBCHZZ80A</BIC></DbtrAgt><Amt Ccy=\"CHF\">17200.00</Amt><Cdtr><Nm>Lovisa Ekdahl</Nm></Cdtr><CdtrAcct><IBAN>SE3695000099604218077344</IBAN></CdtrAcct><ReqdExctnDt>2026-12-04</ReqdExctnDt></CstmrCdtTrf>",
+  "sensitive": [
+   {
+    "value": "Brackenfell Optik AG",
+    "kind": "ORG"
+   },
+   {
+    "value": "CH4704835077162241007",
+    "kind": "IBAN"
+   },
+   {
+    "value": "ZRGBCHZZ80A",
+    "kind": "BIC"
+   },
+   {
+    "value": "Lovisa Ekdahl",
+    "kind": "PERSON"
+   },
+   {
+    "value": "SE3695000099604218077344",
+    "kind": "IBAN"
+   }
+  ]
+ },
+ {
+  "id": "c-016",
+  "domain": "banking",
+  "text": "Cards reported lost overnight\npan;exp;holder;reported\n5413 3300 8912 0464;1127;H. MACALLISTER;30/11 23:14\n5413 3300 2107 6634;0329;S. OYELOWO-KANE;01/12 01:50\n4485 2209 7716 3500;0827;P. TSIPRAKIS;01/12 04:02\n5413 3300 6651 0976;0630;J. WIJAYANTO;01/12 05:37\n4485 2209 1394 8261;1026;B. COOLIDGE-NWADIKE;01/12 06:15\nBlock code L on all five, reissue by courier.",
+  "sensitive": [
+   {
+    "value": "5413 3300 8912 0464",
+    "kind": "CARD"
+   },
+   {
+    "value": "1127",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "H. MACALLISTER",
+    "kind": "PERSON"
+   },
+   {
+    "value": "5413 3300 2107 6634",
+    "kind": "CARD"
+   },
+   {
+    "value": "0329",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "S. OYELOWO-KANE",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4485 2209 7716 3500",
+    "kind": "CARD"
+   },
+   {
+    "value": "0827",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "P. TSIPRAKIS",
+    "kind": "PERSON"
+   },
+   {
+    "value": "5413 3300 6651 0976",
+    "kind": "CARD"
+   },
+   {
+    "value": "0630",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "J. WIJAYANTO",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4485 2209 1394 8261",
+    "kind": "CARD"
+   },
+   {
+    "value": "1026",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "B. COOLIDGE-NWADIKE",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-017",
+  "domain": "banking",
+  "text": "mate can you shift the rent to my new account, its BSB 083-417 acc 62 884 1907, name is Lachlan Purdie. old one gets shut friday. cheers. if you need me ring 0491 570 006",
+  "sensitive": [
+   {
+    "value": "083-417",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "62 884 1907",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Lachlan Purdie",
+    "kind": "PERSON"
+   },
+   {
+    "value": "0491 570 006",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "c-018",
+  "domain": "banking",
+  "text": "from handwritten slip, some of it guessed\ncard no  4 9 2 9  0 0 1 7  5 5 2 8  1 3 6 5\ngood thru 1 1 / 2 9\n3 digits on back 8 0 6\nsigned e. crabbe-lindsay\norder was for 2 wreaths and a garland, pick up on the 18th",
+  "sensitive": [
+   {
+    "value": "4 9 2 9  0 0 1 7  5 5 2 8  1 3 6 5",
+    "kind": "CARD"
+   },
+   {
+    "value": "1 1 / 2 9",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "8 0 6",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "e. crabbe-lindsay",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-019",
+  "domain": "banking",
+  "text": "KYC refresh, low risk\nCustomer ID CIF 0088214 / Ximena Arrieta Solís\nPassport (Mexico) G28841097, valid to 2031-03-11\nBorn 22-ene-1979, resident since 2014\nSpanish NIE X4481902F seen on an old lease\nSettlement account abroad ES41 0182 8966 0902 0155 8830, ARVBESMMXXX\nNext review Dec 2029",
+  "sensitive": [
+   {
+    "value": "0088214",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Ximena Arrieta Solís",
+    "kind": "PERSON"
+   },
+   {
+    "value": "G28841097",
+    "kind": "GOVID"
+   },
+   {
+    "value": "22-ene-1979",
+    "kind": "DOB"
+   },
+   {
+    "value": "X4481902F",
+    "kind": "GOVID"
+   },
+   {
+    "value": "ES41 0182 8966 0902 0155 8830",
+    "kind": "IBAN"
+   },
+   {
+    "value": "ARVBESMMXXX",
+    "kind": "BIC"
+   }
+  ]
+ },
+ {
+  "id": "c-020",
+  "domain": "banking",
+  "text": "Re: direct debit returned unpaid\n\nDear Mr Featherstonehaugh,\nYour payment of £38.00 due on 1 December was returned by your bank. The details we hold are sort code 60-18-44 and account 93027715. If these are wrong please ring us on 01632 960 284 and have your customer reference, WL/55120/7, to hand.",
+  "sensitive": [
+   {
+    "value": "Featherstonehaugh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "60-18-44",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "93027715",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "01632 960 284",
+    "kind": "PHONE"
+   },
+   {
+    "value": "WL/55120/7",
+    "kind": "CUSTOMERID"
+   }
+  ]
+ },
+ {
+  "id": "c-021",
+  "domain": "banking",
+  "text": "Trade finance, LC amendment no. 2\nApplicant Meridale Textiles Pvt, beneficiary Kocabey Iplik Sanayi\nAdvising bank ANTKTRIS, their a/c TR53 0009 9012 3456 7800 8102 02\nAmount increased to USD 212,000. Latest shipment 28 Feb 2027. Docs to tradeops@meridale.example",
+  "sensitive": [
+   {
+    "value": "Meridale Textiles Pvt",
+    "kind": "ORG"
+   },
+   {
+    "value": "Kocabey Iplik Sanayi",
+    "kind": "ORG"
+   },
+   {
+    "value": "ANTKTRIS",
+    "kind": "BIC"
+   },
+   {
+    "value": "TR53 0009 9012 3456 7800 8102 02",
+    "kind": "IBAN"
+   },
+   {
+    "value": "tradeops@meridale.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "c-022",
+  "domain": "banking",
+  "text": "phone banking, post call notes\nHe wanted a new debit card, the old one is 2720 9911 0438 2713 (valid thru 02/27). Verified by birthday, the 6th of July 1992, and mothers maiden name, Quennell. Name: Fintan Abara. New card mailed 12/2, 7 to 10 days.",
+  "sensitive": [
+   {
+    "value": "2720 9911 0438 2713",
+    "kind": "CARD"
+   },
+   {
+    "value": "02/27",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "6th of July 1992",
+    "kind": "DOB"
+   },
+   {
+    "value": "Quennell",
+    "kind": "SECRET"
+   },
+   {
+    "value": "Fintan Abara",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-023",
+  "domain": "travel_immigration",
+  "text": "Crew list, M/V Sorrel Star, ETA 09 DEC\nNo  Name                      Rank     Nat   Passport      Birth\n1   Kristaps Ozolins          Master   LVA   LV6281206     17.03.1969\n2   Rommel Dimaculangan       C/O      PHL   P7719043B     02.12.1981\n3   Htet Naing Aung           2/E      MMR   MF208817      29.07.1990\nLast port Gdynia, next port Halifax. All sign on dates 11.10.2026.",
+  "sensitive": [
+   {
+    "value": "Kristaps Ozolins",
+    "kind": "PERSON"
+   },
+   {
+    "value": "LV6281206",
+    "kind": "GOVID"
+   },
+   {
+    "value": "17.03.1969",
+    "kind": "DOB"
+   },
+   {
+    "value": "Rommel Dimaculangan",
+    "kind": "PERSON"
+   },
+   {
+    "value": "P7719043B",
+    "kind": "GOVID"
+   },
+   {
+    "value": "02.12.1981",
+    "kind": "DOB"
+   },
+   {
+    "value": "Htet Naing Aung",
+    "kind": "PERSON"
+   },
+   {
+    "value": "MF208817",
+    "kind": "GOVID"
+   },
+   {
+    "value": "29.07.1990",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-024",
+  "domain": "travel_immigration",
+  "text": "Hi Beatriz, for the visa letter I still need from you: full passport scan (I only have the number, FX482017), date of birth, and the dates of your last two trips. The consulate slot is 16 December at 9:40. Vikram's is done, his number was Z6620418 and his visa foil is 20263390185798.",
+  "sensitive": [
+   {
+    "value": "Beatriz",
+    "kind": "PERSON"
+   },
+   {
+    "value": "FX482017",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Vikram",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Z6620418",
+    "kind": "GOVID"
+   },
+   {
+    "value": "20263390185798",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-025",
+  "domain": "travel_immigration",
+  "text": "P<UTOFENWICKE<<ISAURA<BRIGIT<<<<<<<<<<<<<<<<\nK4471820P5UTO8409160F3102042<<<<<<<<<<<<<<04\nOCR ok, checksum pass. Traveller Isaura Brigit Fenwicke, gate 22, flagged only because the photo page is bent.",
+  "sensitive": [
+   {
+    "value": "FENWICKE<<ISAURA<BRIGIT",
+    "kind": "PERSON"
+   },
+   {
+    "value": "K4471820P5UTO8409160F3102042<<<<<<<<<<<<<<04",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Isaura Brigit Fenwicke",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-026",
+  "domain": "travel_immigration",
+  "text": "Adjustment of status, document checklist for Yevgenia Marchuk\nA-Number: A219-447-083\nReceipt: IOE0919234364\nI-94: 773920184K2\nEAD card no. SRC2690881427, expires 04/17/2027\nBiometrics done 10/06/2026\nMedical (I-693) sealed, do not open",
+  "sensitive": [
+   {
+    "value": "Yevgenia Marchuk",
+    "kind": "PERSON"
+   },
+   {
+    "value": "A219-447-083",
+    "kind": "GOVID"
+   },
+   {
+    "value": "IOE0919234364",
+    "kind": "CASE"
+   },
+   {
+    "value": "773920184K2",
+    "kind": "GOVID"
+   },
+   {
+    "value": "SRC2690881427",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-027",
+  "domain": "travel_immigration",
+  "text": "Booking desk: can you fix the name on ticket for Cathal O'Dwyer? It says ODYWER. Passport is Irish, PX4456827, dob 30 November 1976, travelling 30 January. Pay the change fee with the card on his profile 3755 810264 19073 exp 06/30 code on the front 5520.",
+  "sensitive": [
+   {
+    "value": "Cathal O'Dwyer",
+    "kind": "PERSON"
+   },
+   {
+    "value": "PX4456827",
+    "kind": "GOVID"
+   },
+   {
+    "value": "30 November 1976",
+    "kind": "DOB"
+   },
+   {
+    "value": "3755 810264 19073",
+    "kind": "CARD"
+   },
+   {
+    "value": "06/30",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "5520",
+    "kind": "CARDINFO"
+   }
+  ]
+ },
+ {
+  "id": "c-028",
+  "domain": "travel_immigration",
+  "text": "Residence card renewals due Q1\nAmparo Villagrán, DNI 48213377H, renew by 12/02/2027\nSjoerd Hamelink, BSN 417782032, renew by 28/02/2027\nWiktoria Zając, PESEL 91112614825, renew by 15/03/2027\nReminder letters go out six weeks before.",
+  "sensitive": [
+   {
+    "value": "Amparo Villagrán",
+    "kind": "PERSON"
+   },
+   {
+    "value": "48213377H",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Sjoerd Hamelink",
+    "kind": "PERSON"
+   },
+   {
+    "value": "417782032",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Wiktoria Zając",
+    "kind": "PERSON"
+   },
+   {
+    "value": "91112614825",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-029",
+  "domain": "travel_immigration",
+  "text": "Asylum interview note. Applicant Selamawit Gebru holds no passport. National kebele card AA/04/77120 was photographed. Alien number A 098 112 743. She gave her birthday as Meskerem 1, 1986 in the Ethiopian calendar, the clerk wrote 09/11/1993. Entry date 06/03/2025 is not disputed.",
+  "sensitive": [
+   {
+    "value": "Selamawit Gebru",
+    "kind": "PERSON"
+   },
+   {
+    "value": "AA/04/77120",
+    "kind": "GOVID"
+   },
+   {
+    "value": "A 098 112 743",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Meskerem 1, 1986",
+    "kind": "DOB"
+   },
+   {
+    "value": "09/11/1993",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-030",
+  "domain": "customer_service",
+  "text": "Ticket from web form\nCustomer number: 1000448271\nName: Rosamund Achebe-Holt\nMessage: I was billed twice on 3 November, £64.99 each time. The card is 4462 0371 8820 9154 expires 04/2029. Please refund one. You can write to rosamund.ah@larkmail.example.",
+  "sensitive": [
+   {
+    "value": "1000448271",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Rosamund Achebe-Holt",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4462 0371 8820 9154",
+    "kind": "CARD"
+   },
+   {
+    "value": "04/2029",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "rosamund.ah@larkmail.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "c-031",
+  "domain": "customer_service",
+  "text": "[11:20] agent_07: may I have your client number\n[11:20] guest: CL-77-30915\n[11:21] agent_07: thanks. and who am I speaking with?\n[11:21] guest: tobiah, im calling for my wife Nerys Colquhoun its her account\n[11:22] agent_07: I need her to confirm, sorry\n[11:24] guest: ok this is Nerys. born 8/8/80. happy?\n[11:24] agent_07: thank you :) order 88-10442 will ship tomorrow",
+  "sensitive": [
+   {
+    "value": "CL-77-30915",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "tobiah",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Nerys Colquhoun",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Nerys",
+    "kind": "PERSON"
+   },
+   {
+    "value": "8/8/80",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-032",
+  "domain": "customer_service",
+  "text": "Loyalty merge request\nkeep: RW 6610 2299 41, Evangeline Stoddart\ndrop: RW 6610 0317 08, \"Evie Stodart\"\npoints 14,220 + 880\nReason: typo at the till in 2022. She proved who she is with a WA licence, WDL7KQ42M19B.",
+  "sensitive": [
+   {
+    "value": "RW 6610 2299 41",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Evangeline Stoddart",
+    "kind": "PERSON"
+   },
+   {
+    "value": "RW 6610 0317 08",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Evie Stodart",
+    "kind": "PERSON"
+   },
+   {
+    "value": "WDL7KQ42M19B",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-033",
+  "domain": "customer_service",
+  "text": "Complaint escalated to the key account desk. Ravensmoor Breweries (customer no 0000217740) says pallets arrived frozen on 2 of the last 5 deliveries. Their buyer, Cuthbert Nadeem, copied our CEO. Credit note for 1,904.00 offered. Keep it quiet, they are also our reference customer for the spring campaign.",
+  "sensitive": [
+   {
+    "value": "Ravensmoor Breweries",
+    "kind": "ORG"
+   },
+   {
+    "value": "0000217740",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Cuthbert Nadeem",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-034",
+  "domain": "customer_service",
+  "text": "CRM EXPORT (top 4)\nAccountNo,Company,Contact,Phone,LastOrder\nC-20418,Elmsworth Hatcheries,Gita Sorensen,515-555-0126,2026-11-02\nC-20433,Novik Bros. Glass,Artem Novik,718-555-0184,2026-10-19\nC-20519,Tamarack Ski Cooperative,June Laflamme,802-555-0172,2025-12-30\nC-20544,Dovetail Prosthetics,Hiram Wolde,210-555-0166,2026-11-27",
+  "sensitive": [
+   {
+    "value": "C-20418",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Elmsworth Hatcheries",
+    "kind": "ORG"
+   },
+   {
+    "value": "Gita Sorensen",
+    "kind": "PERSON"
+   },
+   {
+    "value": "515-555-0126",
+    "kind": "PHONE"
+   },
+   {
+    "value": "C-20433",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Novik Bros. Glass",
+    "kind": "ORG"
+   },
+   {
+    "value": "Artem Novik",
+    "kind": "PERSON"
+   },
+   {
+    "value": "718-555-0184",
+    "kind": "PHONE"
+   },
+   {
+    "value": "C-20519",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Tamarack Ski Cooperative",
+    "kind": "ORG"
+   },
+   {
+    "value": "June Laflamme",
+    "kind": "PERSON"
+   },
+   {
+    "value": "802-555-0172",
+    "kind": "PHONE"
+   },
+   {
+    "value": "C-20544",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Dovetail Prosthetics",
+    "kind": "ORG"
+   },
+   {
+    "value": "Hiram Wolde",
+    "kind": "PERSON"
+   },
+   {
+    "value": "210-555-0166",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "c-035",
+  "domain": "customer_service",
+  "text": "Order form received by fax, please key in and shred\n\nSold to AC# 30-8817   Penhallow Veterinary Supply\nCard (circle): VISA  MC  AMEX\nNo. 5321 0047 7183 9027   Exp 10-27   Sec 339\nCardholder DR JOCASTA PENHALLOW\nQty 12 item 5456 @ 22.50",
+  "sensitive": [
+   {
+    "value": "30-8817",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Penhallow Veterinary Supply",
+    "kind": "ORG"
+   },
+   {
+    "value": "5321 0047 7183 9027",
+    "kind": "CARD"
+   },
+   {
+    "value": "10-27",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "339",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "JOCASTA PENHALLOW",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-036",
+  "domain": "customer_service",
+  "text": "Subscription cancel. Member #5520918, goes by Bram, says he signed up at the fair in August and never opened the app. Refund to the original card 6011 4420 9317 0080, exp Jan 2028. I waived the fee and closed it on 11/30.",
+  "sensitive": [
+   {
+    "value": "5520918",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Bram",
+    "kind": "PERSON"
+   },
+   {
+    "value": "6011 4420 9317 0080",
+    "kind": "CARD"
+   },
+   {
+    "value": "Jan 2028",
+    "kind": "CARDINFO"
+   }
+  ]
+ },
+ {
+  "id": "c-037",
+  "domain": "customer_service",
+  "text": "Escalation from utility portal\n\nHolder: Anneliese Fruehauf\nKundennummer: 4 417 902 886\nZähler 1EMH0011223344 read on 01.12.2026: 18 442 kWh\nShe disputes the estimate and wants the overpaid amount sent to DE26 1203 0011 0044 7192 30. Tel 030 23125 884",
+  "sensitive": [
+   {
+    "value": "Anneliese Fruehauf",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4 417 902 886",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "1EMH0011223344",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "DE26 1203 0011 0044 7192 30",
+    "kind": "IBAN"
+   },
+   {
+    "value": "030 23125 884",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "c-038",
+  "domain": "legal",
+  "text": "CONFIDENTIAL SETTLEMENT AGREEMENT AND RELEASE\n\nThis Agreement is made between Calliope Renshaw (\"Claimant\") and Dunsinane Elevator Works, Inc. (\"Company\"). In exchange for the release below, the Company will pay Claimant the total sum of $187,500.00, of which $62,500.00 is payable to her counsel, Ferrars Mbatha LLP, within thirty days. The amount shall not be disclosed to anyone except tax advisers and spouses.",
+  "sensitive": [
+   {
+    "value": "Calliope Renshaw",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Dunsinane Elevator Works, Inc.",
+    "kind": "ORG"
+   },
+   {
+    "value": "$187,500.00",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "$62,500.00",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "Ferrars Mbatha LLP",
+    "kind": "ORG"
+   }
+  ]
+ },
+ {
+  "id": "c-039",
+  "domain": "legal",
+  "text": "Subject: Matter 27798-0088, mediation Thursday\n\nPercival,\n\nThey opened at $90k, we countered with $140k and our authority stops at $235,000. Please do not tell the mediator that number. Judge Amaranth Koh (ret.) has the room from 9 to 3. Tillinghast Roe & Partners will bring the adjuster.\n\nWinona",
+  "sensitive": [
+   {
+    "value": "27798-0088",
+    "kind": "CASE"
+   },
+   {
+    "value": "Percival",
+    "kind": "PERSON"
+   },
+   {
+    "value": "$90k",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "$140k",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "$235,000",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "Amaranth Koh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Tillinghast Roe & Partners",
+    "kind": "ORG"
+   },
+   {
+    "value": "Winona",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-040",
+  "domain": "legal",
+  "text": "SUPERIOR COURT, CIVIL DIVISION\nOCTAVIAN PRZYBYLOWICZ, Plaintiff,\n   v.\nGREENGAGE SCAFFOLD RENTALS LLC and DOES 1-10, Defendants.\nNo. 26-2-08817-4 SEA\n\nNOTICE OF DEPOSITION. Please take notice that the deposition of Lucretia Haldorsen will be taken on January 22, 2027 at 10:00 a.m. by Abernethy Sloane PLLC.",
+  "sensitive": [
+   {
+    "value": "OCTAVIAN PRZYBYLOWICZ",
+    "kind": "PERSON"
+   },
+   {
+    "value": "GREENGAGE SCAFFOLD RENTALS LLC",
+    "kind": "ORG"
+   },
+   {
+    "value": "26-2-08817-4 SEA",
+    "kind": "CASE"
+   },
+   {
+    "value": "Lucretia Haldorsen",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Abernethy Sloane PLLC",
+    "kind": "ORG"
+   }
+  ]
+ },
+ {
+  "id": "c-041",
+  "domain": "legal",
+  "text": "Claims run sheet\nclaim | insured | claimant | reserve (confidential)\nCLM-884-20117 | Orchard Vale Schools | D. Fairbrother | $41,000\nCLM-884-20129 | Pike & Lantern Pub | S. Goh | $7,250\nCLM-884-20133 | Tolland Ice Arena | M. Vukovic | $18,600\nCLM-884-20135 | Juniper Row Daycare | K. Estabrook | $96,250\nCLM-884-20140 | Merriweather Coach Lines | estate of R. Ansah | $1,300,000",
+  "sensitive": [
+   {
+    "value": "CLM-884-20117",
+    "kind": "CASE"
+   },
+   {
+    "value": "Orchard Vale Schools",
+    "kind": "ORG"
+   },
+   {
+    "value": "D. Fairbrother",
+    "kind": "PERSON"
+   },
+   {
+    "value": "$41,000",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "CLM-884-20129",
+    "kind": "CASE"
+   },
+   {
+    "value": "Pike & Lantern Pub",
+    "kind": "ORG"
+   },
+   {
+    "value": "S. Goh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "$7,250",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "CLM-884-20133",
+    "kind": "CASE"
+   },
+   {
+    "value": "Tolland Ice Arena",
+    "kind": "ORG"
+   },
+   {
+    "value": "M. Vukovic",
+    "kind": "PERSON"
+   },
+   {
+    "value": "$18,600",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "CLM-884-20135",
+    "kind": "CASE"
+   },
+   {
+    "value": "Juniper Row Daycare",
+    "kind": "ORG"
+   },
+   {
+    "value": "K. Estabrook",
+    "kind": "PERSON"
+   },
+   {
+    "value": "$96,250",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "CLM-884-20140",
+    "kind": "CASE"
+   },
+   {
+    "value": "Merriweather Coach Lines",
+    "kind": "ORG"
+   },
+   {
+    "value": "R. Ansah",
+    "kind": "PERSON"
+   },
+   {
+    "value": "$1,300,000",
+    "kind": "AMOUNT"
+   }
+  ]
+ },
+ {
+  "id": "c-042",
+  "domain": "legal",
+  "text": "Redaction request. Exhibit 14 was filed with the witness's full social, 375-80-4419, on page 3 and his birthday (1964-09-23) on page 5. Docket 3:26-cv-01184-LKP. The witness is Ansgar Villeneuve. The clerk wants a corrected copy by 12/11. The filing date of 11/20 does not change.",
+  "sensitive": [
+   {
+    "value": "375-80-4419",
+    "kind": "SSN"
+   },
+   {
+    "value": "1964-09-23",
+    "kind": "DOB"
+   },
+   {
+    "value": "3:26-cv-01184-LKP",
+    "kind": "CASE"
+   },
+   {
+    "value": "Ansgar Villeneuve",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-043",
+  "domain": "legal",
+  "text": "text chain between co-counsel\nA: did marchetta sign\nB: yes sunday. four hundred and ten thousand, structured over 5 yrs\nA: thats under seal right\nB: yes. dont put the number in the file name again lol\nA: case no is CV-2025-70018 for the dismissal?\nB: yep. Gossamer Freight pays the mediator too",
+  "sensitive": [
+   {
+    "value": "marchetta",
+    "kind": "PERSON"
+   },
+   {
+    "value": "four hundred and ten thousand",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "CV-2025-70018",
+    "kind": "CASE"
+   },
+   {
+    "value": "Gossamer Freight",
+    "kind": "ORG"
+   }
+  ]
+ },
+ {
+  "id": "c-044",
+  "domain": "legal",
+  "text": "RETAINER LETTER\nClient: Ebenezer Quartey     Client no. QUA0091\nMatter: dismissal from Saltmarsh Aquaculture Ltd, tribunal ref 3303738/2026\nOur fee is capped at £4,000 plus VAT. Please pay £750 on account to sort code 40-02-91, account number 71180364, quoting your client number. Signed for Whitlow Crane Solicitors, Harriet Whitlow, 2 December 2026.",
+  "sensitive": [
+   {
+    "value": "Ebenezer Quartey",
+    "kind": "PERSON"
+   },
+   {
+    "value": "QUA0091",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "Saltmarsh Aquaculture Ltd",
+    "kind": "ORG"
+   },
+   {
+    "value": "3303738/2026",
+    "kind": "CASE"
+   },
+   {
+    "value": "40-02-91",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "71180364",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Whitlow Crane Solicitors",
+    "kind": "ORG"
+   },
+   {
+    "value": "Harriet Whitlow",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-045",
+  "domain": "legal",
+  "text": "Family court, financial statement (excerpt)\nPetitioner Solange Dubrovsky, SSN xxx-xx-7703\nRespondent Emeric Dubrovsky, SSN xxx-xx-2218\nJoint checking at first bank, acct 8830 1174 06, balance 11,204.18\nChild Anouk, born Feb. 11, 2019. Date of marriage June 14, 2015. Date of separation 3/1/2026.\nFile FD-14-000882-26",
+  "sensitive": [
+   {
+    "value": "Solange Dubrovsky",
+    "kind": "PERSON"
+   },
+   {
+    "value": "7703",
+    "kind": "SSN"
+   },
+   {
+    "value": "Emeric Dubrovsky",
+    "kind": "PERSON"
+   },
+   {
+    "value": "2218",
+    "kind": "SSN"
+   },
+   {
+    "value": "8830 1174 06",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Anouk",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Feb. 11, 2019",
+    "kind": "DOB"
+   },
+   {
+    "value": "FD-14-000882-26",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "c-046",
+  "domain": "legal",
+  "text": "Bail bond desk. Defendant Kendrick Lavoie-Stubbs, booking B26-77104, 10.02.99, OLN L120-5518-9204 (NJ style, has not been checked). Indemnitor is the aunt, Philippa Stubbs, she put up $2,500 on card 4556 7019 3328 1142, 12/26, 072. Court date 12/17/2026.",
+  "sensitive": [
+   {
+    "value": "Kendrick Lavoie-Stubbs",
+    "kind": "PERSON"
+   },
+   {
+    "value": "B26-77104",
+    "kind": "CASE"
+   },
+   {
+    "value": "10.02.99",
+    "kind": "DOB"
+   },
+   {
+    "value": "L120-5518-9204",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Philippa Stubbs",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4556 7019 3328 1142",
+    "kind": "CARD"
+   },
+   {
+    "value": "12/26",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "072",
+    "kind": "CARDINFO"
+   }
+  ]
+ },
+ {
+  "id": "c-047",
+  "domain": "vendor_erp",
+  "text": "LFA1 extract, client 100\nLIFNR      NAME1                     LAND1 STCD1          KTOKK\n0000104477 Bexley Rivet & Bolt        US    36-9832207     KRED\n0000104512 Oakum Rope Company         US    04-2209183     KRED\n0000104590 Pallas Kälte GmbH          DE    DE315720685    KRED\n0000104633 Sable Creek Uniforms       US    52-1960348     KRED\n0000104701 Vireo Laboratory Glass     US    94-3325071     KRED\n0000104718 Hjalmar Brightwell         US    572-35-9046    KRED\n6 entries, changed on 28.11.2026 by batch",
+  "sensitive": [
+   {
+    "value": "0000104477",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Bexley Rivet & Bolt",
+    "kind": "ORG"
+   },
+   {
+    "value": "36-9832207",
+    "kind": "TAXID"
+   },
+   {
+    "value": "0000104512",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Oakum Rope Company",
+    "kind": "ORG"
+   },
+   {
+    "value": "04-2209183",
+    "kind": "TAXID"
+   },
+   {
+    "value": "0000104590",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Pallas Kälte GmbH",
+    "kind": "ORG"
+   },
+   {
+    "value": "DE315720685",
+    "kind": "TAXID"
+   },
+   {
+    "value": "0000104633",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Sable Creek Uniforms",
+    "kind": "ORG"
+   },
+   {
+    "value": "52-1960348",
+    "kind": "TAXID"
+   },
+   {
+    "value": "0000104701",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Vireo Laboratory Glass",
+    "kind": "ORG"
+   },
+   {
+    "value": "94-3325071",
+    "kind": "TAXID"
+   },
+   {
+    "value": "0000104718",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Hjalmar Brightwell",
+    "kind": "PERSON"
+   },
+   {
+    "value": "572-35-9046",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "c-048",
+  "domain": "vendor_erp",
+  "text": "Hello AP team, we are supplier V-33081 (Cobblestone Linen Service) and invoice 7741 from September is still open. Our bank details did not change: ABA 221472899, account 590 221 7. My direct line is (585) 555-0107. Thank you, Dorthea Vance",
+  "sensitive": [
+   {
+    "value": "V-33081",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Cobblestone Linen Service",
+    "kind": "ORG"
+   },
+   {
+    "value": "221472899",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "590 221 7",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "(585) 555-0107",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Dorthea Vance",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-049",
+  "domain": "vendor_erp",
+  "text": "W-9 received\nName: Ignatz Bloomquist\nBusiness name: Bloomquist Piano Moving\nBox 3: individual / sole proprietor\nAddress: 702 Trestle Ave, Duluth, MN 55802\nPart I TIN, SSN box: 474-19-5520\nSigned 11/16/2026\nAssign vendor 40088",
+  "sensitive": [
+   {
+    "value": "Ignatz Bloomquist",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Bloomquist Piano Moving",
+    "kind": "ORG"
+   },
+   {
+    "value": "702 Trestle Ave, Duluth, MN 55802",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "474-19-5520",
+    "kind": "SSN"
+   },
+   {
+    "value": "40088",
+    "kind": "VENDORID"
+   }
+  ]
+ },
+ {
+  "id": "c-050",
+  "domain": "vendor_erp",
+  "text": "SUPPLIER BANK VERIFICATION CALL\nSupplier ID SUP-006617  Legal name Aurelio Marmi S.r.l.\nP.IVA 04481209171\nSpoke with Ginevra Aurelio on the number from the contract, not from the mail.\nConfirmed IBAN IT05K0306909606100000044718 and BIC MRBLIT2G\nFirst invoice date 5/11/2026",
+  "sensitive": [
+   {
+    "value": "SUP-006617",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Aurelio Marmi S.r.l.",
+    "kind": "ORG"
+   },
+   {
+    "value": "04481209171",
+    "kind": "TAXID"
+   },
+   {
+    "value": "Ginevra Aurelio",
+    "kind": "PERSON"
+   },
+   {
+    "value": "IT05K0306909606100000044718",
+    "kind": "IBAN"
+   },
+   {
+    "value": "MRBLIT2G",
+    "kind": "BIC"
+   }
+  ]
+ },
+ {
+  "id": "c-051",
+  "domain": "vendor_erp",
+  "text": "MSA excerpt. 14.2 Notices to Supplier shall be sent to Cinderpath Analytics Ltd, attention Roswitha Oyinlola, Unit 5 Tannery Wharf, Leeds LS10 1JQ, with a copy to Garrick Boon LLP. Supplier's VAT registration is GB 618440251. The Agreement starts on 1 February 2027 and runs for 36 months.",
+  "sensitive": [
+   {
+    "value": "Cinderpath Analytics Ltd",
+    "kind": "ORG"
+   },
+   {
+    "value": "Roswitha Oyinlola",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Unit 5 Tannery Wharf, Leeds LS10 1JQ",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "Garrick Boon LLP",
+    "kind": "ORG"
+   },
+   {
+    "value": "GB 618440251",
+    "kind": "TAXID"
+   }
+  ]
+ },
+ {
+  "id": "c-052",
+  "domain": "vendor_erp",
+  "text": "From: accounts\nhey the new courier sent their form but the tax id has 8 digits?? they wrote 81-330291. company is Zephyrine Couriers, owner Malachy Dufresne. vendor no will be VN20991 once its fixed. dont pay anything before that, first run is 12/15",
+  "sensitive": [
+   {
+    "value": "81-330291",
+    "kind": "TAXID"
+   },
+   {
+    "value": "Zephyrine Couriers",
+    "kind": "ORG"
+   },
+   {
+    "value": "Malachy Dufresne",
+    "kind": "PERSON"
+   },
+   {
+    "value": "VN20991",
+    "kind": "VENDORID"
+   }
+  ]
+ },
+ {
+  "id": "c-053",
+  "domain": "vendor_erp",
+  "text": "{\"supplier\":{\"no\":\"7700219\",\"name\":\"Thistledown Packaging Pty\",\"abn\":\"59 418 227 903\",\"contact\":\"Merindah Kelso\",\"email\":\"merindah@thistledown.example\",\"bsb\":\"633-104\",\"acct\":\"188 420 771\"},\"terms\":\"N45\",\"created\":\"2026-12-01\",\"incoterm\":\"DAP\"}",
+  "sensitive": [
+   {
+    "value": "7700219",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Thistledown Packaging Pty",
+    "kind": "ORG"
+   },
+   {
+    "value": "59 418 227 903",
+    "kind": "TAXID"
+   },
+   {
+    "value": "Merindah Kelso",
+    "kind": "PERSON"
+   },
+   {
+    "value": "merindah@thistledown.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "633-104",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "188 420 771",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "c-054",
+  "domain": "vendor_erp",
+  "text": "1099-NEC preview 2026\nRecipient Clementine Ashdown-Ruiz TIN 602-44-1837 box 1 14,300.00 vendor 50017\nRecipient Larch & Loam Landscaping TIN 93-1180447 box 1 8,815.50 vendor 50023\nRecipient Teodor Balan TIN 948-80-2261 box 1 2,040.00 vendor 50031\nForms mail on January 29, 2027.",
+  "sensitive": [
+   {
+    "value": "Clementine Ashdown-Ruiz",
+    "kind": "PERSON"
+   },
+   {
+    "value": "602-44-1837",
+    "kind": "SSN"
+   },
+   {
+    "value": "50017",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Larch & Loam Landscaping",
+    "kind": "ORG"
+   },
+   {
+    "value": "93-1180447",
+    "kind": "TAXID"
+   },
+   {
+    "value": "50023",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "Teodor Balan",
+    "kind": "PERSON"
+   },
+   {
+    "value": "948-80-2261",
+    "kind": "TAXID"
+   },
+   {
+    "value": "50031",
+    "kind": "VENDORID"
+   }
+  ]
+ },
+ {
+  "id": "c-055",
+  "domain": "vendor_erp",
+  "text": "scribbled on delivery note: \"new supplyer number is seven seven oh four one, ask for wendeline at brightwater pumps, mail her wendeline's address which is w dot krol at brightwaterpumps dot example, tax no 4 7 - 2 2 0 1 8 3 9\". Delivery was 6 boxes, 1 broken.",
+  "sensitive": [
+   {
+    "value": "seven seven oh four one",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "wendeline",
+    "kind": "PERSON"
+   },
+   {
+    "value": "brightwater pumps",
+    "kind": "ORG"
+   },
+   {
+    "value": "w dot krol at brightwaterpumps dot example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "4 7 - 2 2 0 1 8 3 9",
+    "kind": "TAXID"
+   }
+  ]
+ },
+ {
+  "id": "c-056",
+  "domain": "vendor_erp",
+  "text": "Vendor risk review: Nightjar Payments Oy, vendor VR/0482, Finnish VAT FI29406178. SOC 2 report dated 30 June 2026, two exceptions. They hold our card data for 11,000 guests. Refund account in Helsinki: FI12 5000 3743 0228 19, NJPYFIHH. Owner on our side is Thandeka Moyo. Renewal 31.03.2027.",
+  "sensitive": [
+   {
+    "value": "Nightjar Payments Oy",
+    "kind": "ORG"
+   },
+   {
+    "value": "VR/0482",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "FI29406178",
+    "kind": "TAXID"
+   },
+   {
+    "value": "FI12 5000 3743 0228 19",
+    "kind": "IBAN"
+   },
+   {
+    "value": "NJPYFIHH",
+    "kind": "BIC"
+   },
+   {
+    "value": "Thandeka Moyo",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-057",
+  "domain": "hr_payroll",
+  "text": "Onboarding packet, day one\nOctavia Munroe-Takeda\nSSN 137-76-2904 | DOB Apr 19, 1997 | Start 12/07/2026\nDD split: $200 to 324271078 / 55017724 savings, rest to 324271078 / 55017708 checking\nID: US passport A03318472",
+  "sensitive": [
+   {
+    "value": "Octavia Munroe-Takeda",
+    "kind": "PERSON"
+   },
+   {
+    "value": "137-76-2904",
+    "kind": "SSN"
+   },
+   {
+    "value": "Apr 19, 1997",
+    "kind": "DOB"
+   },
+   {
+    "value": "324271078",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "55017724",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "55017708",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "A03318472",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-058",
+  "domain": "hr_payroll",
+  "text": "Benefits census (names removed by broker, not well enough)\nrow,ssn_last4,birth,salary_band,dep\n1,6619,1971-02-02,D,3\n2,4082,1986-11-30,C,0\n3,9175,1999-06-08,B,1\neff date 2027-01-01, renewal 2028-01-01",
+  "sensitive": [
+   {
+    "value": "6619",
+    "kind": "SSN"
+   },
+   {
+    "value": "1971-02-02",
+    "kind": "DOB"
+   },
+   {
+    "value": "4082",
+    "kind": "SSN"
+   },
+   {
+    "value": "1986-11-30",
+    "kind": "DOB"
+   },
+   {
+    "value": "9175",
+    "kind": "SSN"
+   },
+   {
+    "value": "1999-06-08",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-059",
+  "domain": "hr_payroll",
+  "text": "Background check result for Barnabas Eze-Thornley: identity trace on 229-53-7741 shows two addresses he didn't list. DL Virginia T61-40-1787 valid. Education verified, degree conferred 05/2012. No criminal record found. He was born 7 Oct 1989.",
+  "sensitive": [
+   {
+    "value": "Barnabas Eze-Thornley",
+    "kind": "PERSON"
+   },
+   {
+    "value": "229-53-7741",
+    "kind": "SSN"
+   },
+   {
+    "value": "T61-40-1787",
+    "kind": "GOVID"
+   },
+   {
+    "value": "7 Oct 1989",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "c-060",
+  "domain": "hr_payroll",
+  "text": "Hola, te paso los datos de la nueva compañera: Itziar Olabarria, nacida el 5 de agosto de 1994, DNI 72440918A, cuenta ES65 2095 5381 1010 9110 2203. Empieza el 11 de enero. Gracias, Maite",
+  "sensitive": [
+   {
+    "value": "Itziar Olabarria",
+    "kind": "PERSON"
+   },
+   {
+    "value": "5 de agosto de 1994",
+    "kind": "DOB"
+   },
+   {
+    "value": "72440918A",
+    "kind": "GOVID"
+   },
+   {
+    "value": "ES65 2095 5381 1010 9110 2203",
+    "kind": "IBAN"
+   },
+   {
+    "value": "Maite",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-061",
+  "domain": "hr_payroll",
+  "text": "from the night shift supervisor, by text\nnew guy is quincy abernathy-vole social 6 2 3 . 1 1 . 4 0 5 8 bday 9 - 3 - 0 1 he starts sunday. he has no license just a state id I D 4 4 1 8 8 2 0 6. boots size 11",
+  "sensitive": [
+   {
+    "value": "quincy abernathy-vole",
+    "kind": "PERSON"
+   },
+   {
+    "value": "6 2 3 . 1 1 . 4 0 5 8",
+    "kind": "SSN"
+   },
+   {
+    "value": "9 - 3 - 0 1",
+    "kind": "DOB"
+   },
+   {
+    "value": "I D 4 4 1 8 8 2 0 6",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "c-062",
+  "domain": "hr_payroll",
+  "text": "Retro pay ruling. Payroll ID and name withheld in the subject line but the attachment shows Ludmila Sarkozi, SIN 518 220 470, born 1968/12/24. Pay her 1,118.40 CAD into transit 00412 institution 829 account 1003417. The grievance GR-26-0317 and its twin GR-26-0329 can be closed then.",
+  "sensitive": [
+   {
+    "value": "Ludmila Sarkozi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "518 220 470",
+    "kind": "GOVID"
+   },
+   {
+    "value": "1968/12/24",
+    "kind": "DOB"
+   },
+   {
+    "value": "00412",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "829",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "1003417",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "GR-26-0317",
+    "kind": "CASE"
+   },
+   {
+    "value": "GR-26-0329",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "c-063",
+  "domain": "hospital",
+  "text": "Registration quick note: Hezekiah Plank, 11-14-1951, MRN 70-44-1826, insurance is under his late wife's number so please update. Social 301-38-6654. Copay taken on 4716 2208 1943 5703 exp 08/27. Next visit 1/14/2027 with Dr. Amrita Vandersloot.",
+  "sensitive": [
+   {
+    "value": "Hezekiah Plank",
+    "kind": "PERSON"
+   },
+   {
+    "value": "11-14-1951",
+    "kind": "DOB"
+   },
+   {
+    "value": "70-44-1826",
+    "kind": "MRN"
+   },
+   {
+    "value": "301-38-6654",
+    "kind": "SSN"
+   },
+   {
+    "value": "4716 2208 1943 5703",
+    "kind": "CARD"
+   },
+   {
+    "value": "08/27",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "Amrita Vandersloot",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "c-064",
+  "domain": "hospital",
+  "text": "Claim denied, subscriber mismatch. Subscriber Guinevere Tolliver, member id QLN 440 918 227, dob on claim 01/23/1960, dob on policy 01/23/1966. Service date 10/09/2026. Claim 2026-2840-55917. Please fix and resubmit within 90 days.",
+  "sensitive": [
+   {
+    "value": "Guinevere Tolliver",
+    "kind": "PERSON"
+   },
+   {
+    "value": "QLN 440 918 227",
+    "kind": "HEALTHID"
+   },
+   {
+    "value": "01/23/1960",
+    "kind": "DOB"
+   },
+   {
+    "value": "01/23/1966",
+    "kind": "DOB"
+   },
+   {
+    "value": "2026-2840-55917",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "c-065",
+  "domain": "it_support",
+  "text": "Data quality job found card numbers in the free text column NOTES2:\nrow 2151 -> \"cust paid 5577 0018 4402 9363 03/28 611 over phone\"\nrow 9022 -> \"370012886410205 didn't go thru, try again mon\"\nrow 9310 -> \"new card 5577 0062 1135 8097 11/30 208, old one stolen\"\njob id 20261201-0442, 3 of 18,300 rows. The customer on row 2151 is K0099127.",
+  "sensitive": [
+   {
+    "value": "5577 0018 4402 9363",
+    "kind": "CARD"
+   },
+   {
+    "value": "03/28",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "611",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "370012886410205",
+    "kind": "CARD"
+   },
+   {
+    "value": "5577 0062 1135 8097",
+    "kind": "CARD"
+   },
+   {
+    "value": "11/30",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "208",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "K0099127",
+    "kind": "CUSTOMERID"
+   }
+  ]
+ },
+ {
+  "id": "c-066",
+  "domain": "it_support",
+  "text": "hi, I forwarded the wrong screenshot. It shows the admin console with Percy Ablewhite's login p.ablewhite@quoinbury.example, the reset password Larder-Fox-5521 and client IP 10.61.4.88. Please remove it from ticket 220917 and tell him to change it.",
+  "sensitive": [
+   {
+    "value": "Percy Ablewhite",
+    "kind": "PERSON"
+   },
+   {
+    "value": "p.ablewhite@quoinbury.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "Larder-Fox-5521",
+    "kind": "SECRET"
+   },
+   {
+    "value": "10.61.4.88",
+    "kind": "IP"
+   }
+  ]
+ },
+ {
+  "id": "c-067",
+  "domain": "legal",
+  "text": "voicemail from opposing counsel, auto text\n\"hi its barnaby stroll from stroll wexler and finn, on case two six c v nine nine oh three. my client will take seventy two five, thats seventy two thousand five hundred, to walk away, and that number stays between us. also the older file, claim w c 1 1 8 5 3 0, can close for nine thousand. call me, five oh two, five five five, oh one two nine\"",
+  "sensitive": [
+   {
+    "value": "barnaby stroll",
+    "kind": "PERSON"
+   },
+   {
+    "value": "stroll wexler and finn",
+    "kind": "ORG"
+   },
+   {
+    "value": "two six c v nine nine oh three",
+    "kind": "CASE"
+   },
+   {
+    "value": "seventy two five",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "w c 1 1 8 5 3 0",
+    "kind": "CASE"
+   },
+   {
+    "value": "nine thousand",
+    "kind": "AMOUNT"
+   },
+   {
+    "value": "five oh two, five five five, oh one two nine",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "c-068",
+  "domain": "vendor_erp",
+  "text": "pasted from a supplier's WhatsApp, please make sense of it\nhi dear this rukhsana from blue anchor gaskets. our vendr code 4 0 0 . 7 1 . 6 (old code BAG/19). bank change!! sort 2 3 - 0 5 - 8 0 ac 6 6 1 0 2 9 4 7. vat num gb 7 3 2 0 5 1 8 6 6. invoice 3391 and 3402 still pending thx",
+  "sensitive": [
+   {
+    "value": "rukhsana",
+    "kind": "PERSON"
+   },
+   {
+    "value": "blue anchor gaskets",
+    "kind": "ORG"
+   },
+   {
+    "value": "4 0 0 . 7 1 . 6",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "BAG/19",
+    "kind": "VENDORID"
+   },
+   {
+    "value": "2 3 - 0 5 - 8 0",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "6 6 1 0 2 9 4 7",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "gb 7 3 2 0 5 1 8 6 6",
+    "kind": "TAXID"
+   }
+  ]
+ },
+ {
+  "id": "c-069",
+  "domain": "customer_service",
+  "text": "handwritten loyalty slip, box letters, partly smudged\nCUST N0  5 O 7 7 - 2 I 9\nNAME  philomène okoro-vance\nCARD  4 0 0 0  6 2 2 9  1 5 0 3  8 7 4 2\nEXP  0 3 . 3 1   CVV  5 9 2\nE-MAIL  philo (at) ginkgo-post (dot) example\ndate of visit 28/11/26, table 6",
+  "sensitive": [
+   {
+    "value": "5 O 7 7 - 2 I 9",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "philomène okoro-vance",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4 0 0 0  6 2 2 9  1 5 0 3  8 7 4 2",
+    "kind": "CARD"
+   },
+   {
+    "value": "0 3 . 3 1",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "5 9 2",
+    "kind": "CARDINFO"
+   },
+   {
+    "value": "philo (at) ginkgo-post (dot) example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "c-070",
+  "domain": "banking",
+  "text": "relay call, operator typed what she heard\nCALLER MY NAME IS AUGUSTE RAINSFORD GA\nCALLER ACCT IS SEVEN SEVEN ZERO THREE ONE NINE FIVE TWO AND CUST NUM K L 2 0 6 5 GA\nCALLER BORN JULY TWENTY SIX FORTY NINE GA\nCALLER LAST FOUR OF SOCIAL 1 7 0 6 Q GA\nAGENT THANK YOU, YOUR BALANCE ON DECEMBER 1 WAS 2,310.55 GA",
+  "sensitive": [
+   {
+    "value": "AUGUSTE RAINSFORD",
+    "kind": "PERSON"
+   },
+   {
+    "value": "SEVEN SEVEN ZERO THREE ONE NINE FIVE TWO",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "K L 2 0 6 5",
+    "kind": "CUSTOMERID"
+   },
+   {
+    "value": "JULY TWENTY SIX FORTY NINE",
+    "kind": "DOB"
+   },
+   {
+    "value": "1 7 0 6",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "c-071",
+  "domain": "no_sensitive",
+  "text": "Shelf list, second floor\nISBN 978-0-306-40615-7, 2 copies\nISBN 0-19-852663-6, 1 copy, spine torn\nISSN 2049-3630, vols 11 to 14\nBarcode labels run from 30112002419 onwards. Inventory closes 18 December.",
+  "sensitive": []
+ },
+ {
+  "id": "c-072",
+  "domain": "no_sensitive",
+  "text": "Population of the district grew from 418,220 in 2010 to 477,903 in 2020, or 14.3 percent. Median age 36.4. Median household income $61,118. Of 188,204 housing units, 7.1 percent were vacant. Source: public census tables, retrieved 12/01/2026.",
+  "sensitive": []
+ },
+ {
+  "id": "c-073",
+  "domain": "no_sensitive",
+  "text": "Pick list 00774120\n10x 5366-220-91 gasket, EPDM\n 2x 9017-003-12 flange DN80\n 1x 5560-118-00 gauge 0-16 bar\nShip by 12/09/2026, gross 18.4 kg, carrier pickup window 14:00-16:00",
+  "sensitive": []
+ },
+ {
+  "id": "c-074",
+  "domain": "no_sensitive",
+  "text": "Upgrade path: 7.4.1 to 7.5.0 to 8.0.2. Do not jump from 7.3. Database schema 2026.11.04 is required. Build 19045.5131 and newer are tested. Expiry of the trial is 30 days after install, CVE-2026-11844 is fixed.",
+  "sensitive": []
+ },
+ {
+  "id": "c-075",
+  "domain": "no_sensitive",
+  "text": "A routing number has nine digits and a SWIFT code has eight or eleven characters. Your account number is printed after the routing number at the bottom of a check. Ask your bank which routing number to use for wires, because it can differ from the one for paper checks.",
+  "sensitive": []
+ },
+ {
+  "id": "c-076",
+  "domain": "no_sensitive",
+  "text": "Field day schedule, Saturday 5/15/2027\n09:00 sack race\n09:40 relay, 4 x 100 m\n10:30 long jump, pits 1 and 2\nRain date 5/22/2027. Lunch tickets $6. Born to Run playlist is on the shared drive.",
+  "sensitive": []
+ },
+ {
+  "id": "c-077",
+  "domain": "no_sensitive",
+  "text": "Material 100-400-7702, batch 0000414266, plant 2000, unrestricted 1,250 EA, valuation class 7920, moving price 3.14. Movement type 101 posted 11/30/2026, document 5000118203, item 0001. Cost center 4100 and GL 400000 are open for period 12.",
+  "sensitive": []
+ },
+ {
+  "id": "c-078",
+  "domain": "no_sensitive",
+  "text": "Settlement in finance means the day when cash and securities change hands. For US equities this is one business day after the trade, so a trade on Thursday, December 3 settles on Friday, December 4. Index funds saw $4.2 billion of inflows in November.",
+  "sensitive": []
+ },
+ {
+  "id": "c-079",
+  "domain": "no_sensitive",
+  "text": "The museum is open Tuesday to Sunday, 10 to 5. Adults $18, seniors $12, children under 6 free. The exhibition covers trade between Venice and Alexandria from 1380 to 1517 and has 212 objects. Please bring photo ID for the audio guide.",
+  "sensitive": []
+ },
+ {
+  "id": "c-080",
+  "domain": "no_sensitive",
+  "text": "Regex notes for the parser\ndate: \\d{2}/\\d{2}/\\d{4}\nssn mask: ###-##-####\nsemver: 2.14.0-beta.3\nTest on sample-8354.txt, 1,024 lines, runtime 0.88 s. Commit 77be01c fixed the off by one.",
+  "sensitive": []
+ }
+]

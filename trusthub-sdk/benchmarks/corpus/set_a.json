@@ -1,0 +1,2500 @@
+[
+ {
+  "id": "a-001",
+  "domain": "benefits",
+  "text": "Spoke w/ Marisela Quintanar this morning re: her recert. She lost hours at the laundromat in Sept and is down to about 19 a week. SSN on the paper form reads 418-63-2907 but the last digit is smudged so I checked it against the old file, it matches. Household is her plus two kids, Teo (04/11/2016) and Anahi (09/30/2019). Told her to upload the last four paystubs by the 20th or the case auto closes. Case # SN-2291-40773.",
+  "sensitive": [
+   {
+    "value": "Marisela Quintanar",
+    "kind": "PERSON"
+   },
+   {
+    "value": "418-63-2907",
+    "kind": "SSN"
+   },
+   {
+    "value": "Teo",
+    "kind": "PERSON"
+   },
+   {
+    "value": "04/11/2016",
+    "kind": "DOB"
+   },
+   {
+    "value": "Anahi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "09/30/2019",
+    "kind": "DOB"
+   },
+   {
+    "value": "SN-2291-40773",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "a-002",
+  "domain": "benefits",
+  "text": "CLIENT CONTACT LOG\nDate: 11/03/2026   Worker: D. Okonkwo-Bell\nClient: Harold Finchley\nDOB: 02-17-1948\nMedicaid ID: AKM 77310 4482\nPhone: (501) 555-0134\nReason for contact: home care hours reduction notice\nNotes: Client states he did not get the letter. Address on file was the old one. New address is\n1187 Tupelo Creek Rd\nApt 6B\nBenton, AR 72015\nResent notice by mail, appeal window restarts from today.",
+  "sensitive": [
+   {
+    "value": "D. Okonkwo-Bell",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Harold Finchley",
+    "kind": "PERSON"
+   },
+   {
+    "value": "02-17-1948",
+    "kind": "DOB"
+   },
+   {
+    "value": "AKM 77310 4482",
+    "kind": "HEALTHID"
+   },
+   {
+    "value": "(501) 555-0134",
+    "kind": "PHONE"
+   },
+   {
+    "value": "1187 Tupelo Creek Rd\nApt 6B\nBenton, AR 72015",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-003",
+  "domain": "benefits",
+  "text": "hey can u look at something for me. got a TANF app where the mom put 531 08 6642 for herself and then the SAME number for the baby. mom is Destinee Rawlings. system wont let me approve it. baby doesnt have a card yet i think, born Aug 2 2026. do i just leave the babys blank and pend it??",
+  "sensitive": [
+   {
+    "value": "531 08 6642",
+    "kind": "SSN"
+   },
+   {
+    "value": "Destinee Rawlings",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Aug 2 2026",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "a-004",
+  "domain": "benefits",
+  "text": "Subject: Fair hearing request, Tran Thi Bich Ngoc\n\nGood afternoon,\n\nAppellant requested a hearing on 10/28 to dispute the overpayment of $1,342.00. Her hearing number is FH-26-008815. She needs a Vietnamese interpreter and would like to appear by phone at 714-555-0178. Her daughter Linh will also be on the line and can be reached at linh.tran88@postnimbus.example if the call drops.\n\nPlease add exhibits 1 through 6 to the packet before Thursday.\n\nRochelle Amsden\nAppeals Intake",
+  "sensitive": [
+   {
+    "value": "Tran Thi Bich Ngoc",
+    "kind": "PERSON"
+   },
+   {
+    "value": "FH-26-008815",
+    "kind": "CASE"
+   },
+   {
+    "value": "714-555-0178",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Linh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "linh.tran88@postnimbus.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "Rochelle Amsden",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-005",
+  "domain": "benefits",
+  "text": "{\"form\":\"HS-114\",\"submitted\":\"2026-10-19T14:22:07Z\",\"applicant\":{\"first\":\"Kwabena\",\"last\":\"Asante-Mills\",\"ssn\":\"602441873\",\"birth\":\"1989-12-05\",\"mobile\":\"6145550119\"},\"household_size\":4,\"monthly_income\":2180.5,\"programs\":[\"SNAP\",\"LIHEAP\"],\"address\":\"45 Wexford Pl, Columbus, OH 43207\"}",
+  "sensitive": [
+   {
+    "value": "Kwabena",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Asante-Mills",
+    "kind": "PERSON"
+   },
+   {
+    "value": "602441873",
+    "kind": "SSN"
+   },
+   {
+    "value": "1989-12-05",
+    "kind": "DOB"
+   },
+   {
+    "value": "6145550119",
+    "kind": "PHONE"
+   },
+   {
+    "value": "45 Wexford Pl, Columbus, OH 43207",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-006",
+  "domain": "benefits",
+  "text": "intake notes typed from voicemail, sorry for the lowercase\n\ncaller says her name is patrice delacroix-owens, shes calling about her moms ssi. mom is ernestine. social is 2 4 9  5 7  3 0 1 6. call back any time after 3 at eight oh three 555 0162. she says somebody told her the check would be there on the 1st and it wasnt",
+  "sensitive": [
+   {
+    "value": "patrice delacroix-owens",
+    "kind": "PERSON"
+   },
+   {
+    "value": "ernestine",
+    "kind": "PERSON"
+   },
+   {
+    "value": "2 4 9  5 7  3 0 1 6",
+    "kind": "SSN"
+   },
+   {
+    "value": "eight oh three 555 0162",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-007",
+  "domain": "benefits",
+  "text": "WIC clinic, 2nd visit. Yesenia is 31 wks, hgb 10.4, gave iron info. EBT food card was not working at checkout, number is 5077 0812 3345 6711. Called the vendor line with her in the room, they reissued. New one goes to 2209 E Palmaire Ave, Phoenix AZ 85028. Next appt 12/9 at 10:15.",
+  "sensitive": [
+   {
+    "value": "Yesenia",
+    "kind": "PERSON"
+   },
+   {
+    "value": "5077 0812 3345 6711",
+    "kind": "CARD"
+   },
+   {
+    "value": "2209 E Palmaire Ave, Phoenix AZ 85028",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-008",
+  "domain": "benefits",
+  "text": "Unemployment adjudication summary\nClaimant Gregory Pell separated 9/12/26 from Hollis & Vane Upholstery. Employer says quit, claimant says schedule was cut to zero. Spoke to Nadine Vane at the employer (336.555.0147), she confirmed no shifts were posted after 9/9.\nFinding: constructive discharge, eligible. Weekly benefit $318.\nClaimant ID UIC-7730921",
+  "sensitive": [
+   {
+    "value": "Gregory Pell",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Hollis & Vane Upholstery",
+    "kind": "ORG"
+   },
+   {
+    "value": "Nadine Vane",
+    "kind": "PERSON"
+   },
+   {
+    "value": "336.555.0147",
+    "kind": "PHONE"
+   },
+   {
+    "value": "UIC-7730921",
+    "kind": "OTHERID"
+   }
+  ]
+ },
+ {
+  "id": "a-009",
+  "domain": "benefits",
+  "text": "Housing voucher transfer. Family of Abdirahman Warsame porting from Hennepin County to us. Docs received: birth certs x5, lease, state ID no. W-520-081-337-412 for head of household. Still missing: his wife's card, Hodan Jama, SSN reported verbally as 477-92-1580. Landlord contact rentals@gableworthproperties.example. Payment standard for 3BR is $1,890.",
+  "sensitive": [
+   {
+    "value": "Abdirahman Warsame",
+    "kind": "PERSON"
+   },
+   {
+    "value": "W-520-081-337-412",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Hodan Jama",
+    "kind": "PERSON"
+   },
+   {
+    "value": "477-92-1580",
+    "kind": "SSN"
+   },
+   {
+    "value": "rentals@gableworthproperties.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-010",
+  "domain": "benefits",
+  "text": "Eligibility worker chat export\n[09:02] Tasha: anyone know what to do when the client has an ITIN not a social\n[09:03] Big Mike: put it in the alt id field, not the ssn field\n[09:03] Tasha: ok its 974-82-3316 for Rigoberto Ceniceros\n[09:05] Big Mike: yep 9 at the front = itin. he cant get snap himself but the kids can\n[09:06] Tasha: ty",
+  "sensitive": [
+   {
+    "value": "Tasha",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Big Mike",
+    "kind": "PERSON"
+   },
+   {
+    "value": "974-82-3316",
+    "kind": "TAXID"
+   },
+   {
+    "value": "Rigoberto Ceniceros",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-011",
+  "domain": "benefits",
+  "text": "DISABILITY DETERMINATION / RFC worksheet\nClaimant........ Wendell T. Strothers\nSSN............. 260-71-9934\nAOD............. 03/15/2025\nDLI............. 12/31/2029\nAlleged: lumbar DDD, diabetes w/ neuropathy, depression\nTreating source: Dr. Pilar Echeverria, records rec'd 10/2, 212 pp.\nCan lift 10 lb occasionally, stand 2 of 8 hrs. Sedentary w/ sit/stand option.",
+  "sensitive": [
+   {
+    "value": "Wendell T. Strothers",
+    "kind": "PERSON"
+   },
+   {
+    "value": "260-71-9934",
+    "kind": "SSN"
+   },
+   {
+    "value": "Pilar Echeverria",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-012",
+  "domain": "benefits",
+  "text": "Mr. Oyelaran came to the front desk without an appointment, upset that his rent assistance had not posted. I looked it up under ERA2-0049127 and it was sent on the 14th by ACH to the landlord's old bank account. He gave me the corrected info on a voided check: routing 061100237, account 3340087715. I scanned the check and sent it to fiscal.",
+  "sensitive": [
+   {
+    "value": "Oyelaran",
+    "kind": "PERSON"
+   },
+   {
+    "value": "ERA2-0049127",
+    "kind": "CASE"
+   },
+   {
+    "value": "061100237",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "3340087715",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "a-013",
+  "domain": "benefits",
+  "text": "Referral to Adult Protective Services\n\nOn 11/20 a neighbor reported that Lorraine Pettibone, age 83, of 611 Sycamore Hollow Lane, Dayton, Ohio 45419, has been giving large sums to a nephew. Reporter asked to stay anonymous but left a number, +1 937 555 0186. Ms. Pettibone's Medicare number is 4TG7-RK3-NV62. APS intake no. APS-26-11-0392.",
+  "sensitive": [
+   {
+    "value": "Lorraine Pettibone",
+    "kind": "PERSON"
+   },
+   {
+    "value": "611 Sycamore Hollow Lane, Dayton, Ohio 45419",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "+1 937 555 0186",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Pettibone",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4TG7-RK3-NV62",
+    "kind": "HEALTHID"
+   },
+   {
+    "value": "APS-26-11-0392",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "a-014",
+  "domain": "benefits",
+  "text": "child care subsidy renewal, dad wrote everything on the back of the form:\njamal whitcomb / aaliyah whitcomb age 3\nwork - pinecrest cold storage, nights\nemail jwhitcomb at quillmail dot net\ncell 9 0 1 5 5 5 0 1 2 8\nhe says dont call before noon he sleeps",
+  "sensitive": [
+   {
+    "value": "jamal whitcomb",
+    "kind": "PERSON"
+   },
+   {
+    "value": "aaliyah whitcomb",
+    "kind": "PERSON"
+   },
+   {
+    "value": "pinecrest cold storage",
+    "kind": "ORG"
+   },
+   {
+    "value": "jwhitcomb at quillmail dot net",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "9 0 1 5 5 5 0 1 2 8",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-015",
+  "domain": "benefits",
+  "text": "Batch exceptions 10/31/2026\ncaseno|lname|fname|ssn|reason\n7714093|LINDQVIST|AMBER|505-33-7128|DUP_SSN\n7714120|SARPONG|EMMANUEL|387-60-4491|DOB_MISMATCH\n7714266|DE LA FUENTE|IRMA|624-18-0953|ADDR_RETURNED\n3 rows, 0 posted",
+  "sensitive": [
+   {
+    "value": "7714093",
+    "kind": "CASE"
+   },
+   {
+    "value": "LINDQVIST",
+    "kind": "PERSON"
+   },
+   {
+    "value": "AMBER",
+    "kind": "PERSON"
+   },
+   {
+    "value": "505-33-7128",
+    "kind": "SSN"
+   },
+   {
+    "value": "7714120",
+    "kind": "CASE"
+   },
+   {
+    "value": "SARPONG",
+    "kind": "PERSON"
+   },
+   {
+    "value": "EMMANUEL",
+    "kind": "PERSON"
+   },
+   {
+    "value": "387-60-4491",
+    "kind": "SSN"
+   },
+   {
+    "value": "7714266",
+    "kind": "CASE"
+   },
+   {
+    "value": "DE LA FUENTE",
+    "kind": "PERSON"
+   },
+   {
+    "value": "IRMA",
+    "kind": "PERSON"
+   },
+   {
+    "value": "624-18-0953",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "a-016",
+  "domain": "city_court_police",
+  "text": "INCIDENT REPORT 26-118402\nOfc. R. Macklin, badge 4471\nOn 11/08/2026 at approx 2315 hrs I was dispatched to 3920 Larkmoor Ave for a noise complaint that turned into a vehicle burglary. Victim Simone Abernathy-Cruz (DOB 6/3/1991, OLN D4408172) stated someone broke the rear passenger window of her gray Honda Civic, plate 8KTR204, and took a laptop bag. Neighbor Piotr Zielinski heard glass at around 2240. No cameras. Victim's phone 323-555-0155.",
+  "sensitive": [
+   {
+    "value": "26-118402",
+    "kind": "CASE"
+   },
+   {
+    "value": "R. Macklin",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4471",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "3920 Larkmoor Ave",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "Simone Abernathy-Cruz",
+    "kind": "PERSON"
+   },
+   {
+    "value": "6/3/1991",
+    "kind": "DOB"
+   },
+   {
+    "value": "D4408172",
+    "kind": "GOVID"
+   },
+   {
+    "value": "8KTR204",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Piotr Zielinski",
+    "kind": "PERSON"
+   },
+   {
+    "value": "323-555-0155",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-017",
+  "domain": "city_court_police",
+  "text": "Service request 311-26-0904417\nCategory: Missed trash\nCaller: Beverly Stankowski\nCallback: (414) 555-0109\nLocation: 2754 S Wollmer St, Milwaukee, WI 53219\n\"They skipped our whole side of the street AGAIN. That's the third week. My husband is on oxygen and can't be dragging the cart back and forth.\"\nRouted to Sanitation District 4.",
+  "sensitive": [
+   {
+    "value": "311-26-0904417",
+    "kind": "CASE"
+   },
+   {
+    "value": "Beverly Stankowski",
+    "kind": "PERSON"
+   },
+   {
+    "value": "(414) 555-0109",
+    "kind": "PHONE"
+   },
+   {
+    "value": "2754 S Wollmer St, Milwaukee, WI 53219",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-018",
+  "domain": "city_court_police",
+  "text": "IN THE CIRCUIT COURT\nSTATE v. DeShawn Marcus Tillery\nCase No. 2026-CF-003318\n\nORDER CONTINUING PRETRIAL CONFERENCE\n\nTHIS CAUSE came before the Court on defense counsel's motion. Counsel Anneliese Korb represents that the defendant is presently an inpatient. The conference set for November 18 is continued to January 13, 2027 at 9:00 a.m. in Courtroom 4C. Bond conditions stay as they are.",
+  "sensitive": [
+   {
+    "value": "DeShawn Marcus Tillery",
+    "kind": "PERSON"
+   },
+   {
+    "value": "2026-CF-003318",
+    "kind": "CASE"
+   },
+   {
+    "value": "Anneliese Korb",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-019",
+  "domain": "city_court_police",
+  "text": "Clerk's window, quick one. Man here wants to pay a ticket but the citation T0093-88127 shows under somebody named Luis A. Barragan and he is Luis M. Barragan. Different birthdays, his is January 9, 1974. DL he showed me is B625-530-74-009-0. Can records split these before he gets a suspension for the other guy's speeding?",
+  "sensitive": [
+   {
+    "value": "T0093-88127",
+    "kind": "CASE"
+   },
+   {
+    "value": "Luis A. Barragan",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Luis M. Barragan",
+    "kind": "PERSON"
+   },
+   {
+    "value": "January 9, 1974",
+    "kind": "DOB"
+   },
+   {
+    "value": "B625-530-74-009-0",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "a-020",
+  "domain": "city_court_police",
+  "text": "from: mfarrow@orchardcity-records.example\nto: records\nsubj: body cam request\n\nWe got a FOIA from the attorney for Katarzyna Wrobel asking for all footage from the Aug 22 stop, incident OC2026-55071. Juvenile passenger is visible (Maks, 11) so the face has to be blurred. The audio also has her reading out her social, 338-54-7719, around minute 6, mute that.\n\nMitch",
+  "sensitive": [
+   {
+    "value": "mfarrow@orchardcity-records.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "Katarzyna Wrobel",
+    "kind": "PERSON"
+   },
+   {
+    "value": "OC2026-55071",
+    "kind": "CASE"
+   },
+   {
+    "value": "Maks",
+    "kind": "PERSON"
+   },
+   {
+    "value": "338-54-7719",
+    "kind": "SSN"
+   },
+   {
+    "value": "Mitch",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-021",
+  "domain": "city_court_police",
+  "text": "Code enforcement, 2nd notice\nOwner of record: Vikram Deshpande\nParcel: 14-0723-118-02\nProperty: 88 Alder Knoll Dr, Roanoke, VA 24018\nViolation: grass over 12 in., inoperable vehicle in side yard (VIN 1HGCM82633A004352)\nFine: $150 if not corrected by 12/01/2026",
+  "sensitive": [
+   {
+    "value": "Vikram Deshpande",
+    "kind": "PERSON"
+   },
+   {
+    "value": "14-0723-118-02",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "88 Alder Knoll Dr, Roanoke, VA 24018",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "1HGCM82633A004352",
+    "kind": "OTHERID"
+   }
+  ]
+ },
+ {
+  "id": "a-022",
+  "domain": "city_court_police",
+  "text": "dispatch relay\nrp says her ex is outside, his name is corey haldane, white male, 40s. she is whispering. apt 214 at 5560 n kestrel blvd. she has an order of protection, number OP 26 dash 4419. her cell is 872 555 01 33 do not call back, text only",
+  "sensitive": [
+   {
+    "value": "corey haldane",
+    "kind": "PERSON"
+   },
+   {
+    "value": "214 at 5560 n kestrel blvd",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "OP 26 dash 4419",
+    "kind": "CASE"
+   },
+   {
+    "value": "872 555 01 33",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-023",
+  "domain": "city_court_police",
+  "text": "Municipal water billing dispute\nAcct 0047-11920-03  service address 17 Cooperage Ct, Duluth MN 55806\nResident Ingeborg Halvorsen got a $612.88 bill for a house that's been empty since July. Meter reader confirms leak at toilet flapper. Adjustment of $488.10 approved by K. Petrossian. Email confirmation to i.halvorsen@lakeshorenet.example",
+  "sensitive": [
+   {
+    "value": "0047-11920-03",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "17 Cooperage Ct, Duluth MN 55806",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "Ingeborg Halvorsen",
+    "kind": "PERSON"
+   },
+   {
+    "value": "K. Petrossian",
+    "kind": "PERSON"
+   },
+   {
+    "value": "i.halvorsen@lakeshorenet.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-024",
+  "domain": "city_court_police",
+  "text": "Victim advocate note\nOluwaseun called in tears. Trial moved a third time. I explained she can give her statement by video. She asked that the DA stop mailing things to Unit 9, 430 Briar Glen Way, Macon, GA 31210 since he knows that address now. New mailing address is the confidential PO box P.O. Box 2217, Macon, GA 31202. Docket is 26CR-0617-B.",
+  "sensitive": [
+   {
+    "value": "Oluwaseun",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Unit 9, 430 Briar Glen Way, Macon, GA 31210",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "P.O. Box 2217, Macon, GA 31202",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "26CR-0617-B",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "a-025",
+  "domain": "city_court_police",
+  "text": "Tow sheet #55 / lot B\n2014 Ford Transit white\nplate TXK-9917 (TX)\nVIN 1FTNR2CM9EKA51806\nreleased to: Hector Villalobos-Rhee, DL 28814406, paid $245 cash\nitems left inside: ladder, red toolbox, child seat",
+  "sensitive": [
+   {
+    "value": "TXK-9917",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "1FTNR2CM9EKA51806",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Hector Villalobos-Rhee",
+    "kind": "PERSON"
+   },
+   {
+    "value": "28814406",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "a-026",
+  "domain": "city_court_police",
+  "text": "Jury services\nJuror 0382917 Farideh Moradi asks to be excused. She is the only caregiver for her father, letter from his doctor attached. Reach her at fmoradi@harborlitmail.example or 617/555-0171. She was born 1967-03-21, so the over 70 exemption doesn't apply.",
+  "sensitive": [
+   {
+    "value": "0382917",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Farideh Moradi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "fmoradi@harborlitmail.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "617/555-0171",
+    "kind": "PHONE"
+   },
+   {
+    "value": "1967-03-21",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "a-027",
+  "domain": "city_court_police",
+  "text": "PROBATION CHECK IN\nName: Tyrell Gaines | PO: S. Whitlock | DOC# K88204\nUA: neg. Employment: started at Redfern Pallet Co 10/6, supervisor there does NOT know about his record, do not call the worksite.\nMoved in with sister at 9012 Quail Run Trl, Lot 41, Tulsa OK 74107.\nNext report 12/15.",
+  "sensitive": [
+   {
+    "value": "Tyrell Gaines",
+    "kind": "PERSON"
+   },
+   {
+    "value": "S. Whitlock",
+    "kind": "PERSON"
+   },
+   {
+    "value": "K88204",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Redfern Pallet Co",
+    "kind": "ORG"
+   },
+   {
+    "value": "9012 Quail Run Trl, Lot 41, Tulsa OK 74107",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-028",
+  "domain": "city_court_police",
+  "text": "Small claims. Plaintiff Noor al-Hashimi vs Bright Canopy Roofing LLC. Claim $4,900 deposit, no work done. Cause no. SC-26-1173. Plaintiff attached her bank statement as Exhibit B without blacking anything out, so the public file right now shows her checking number 788204416093. Please pull exhibit B and have her refile.",
+  "sensitive": [
+   {
+    "value": "Noor al-Hashimi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Bright Canopy Roofing LLC",
+    "kind": "ORG"
+   },
+   {
+    "value": "SC-26-1173",
+    "kind": "CASE"
+   },
+   {
+    "value": "788204416093",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "a-029",
+  "domain": "city_court_police",
+  "text": "\"id\":\"CAD-20261112-0881\",\"type\":\"WELFARE CHECK\",\"pri\":3,\"caller\":\"Joanna Tsosie\",\"cb\":\"505-555-0192\",\"subject\":\"Leland Tsosie\",\"subject_dob\":\"11/02/1939\",\"loc\":\"73 Juniper Mesa Rd, Gallup NM\",\"remarks\":\"brother not answering phone since Monday, diabetic, has a big dog\"",
+  "sensitive": [
+   {
+    "value": "CAD-20261112-0881",
+    "kind": "CASE"
+   },
+   {
+    "value": "Joanna Tsosie",
+    "kind": "PERSON"
+   },
+   {
+    "value": "505-555-0192",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Leland Tsosie",
+    "kind": "PERSON"
+   },
+   {
+    "value": "11/02/1939",
+    "kind": "DOB"
+   },
+   {
+    "value": "73 Juniper Mesa Rd, Gallup NM",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-030",
+  "domain": "city_court_police",
+  "text": "Permit counter notes, Tues. Contractor for the deck at 506 Merrow St never pulled a permit. Homeowners Colm and Aoife Brannigan are cooperative. Told them double fee applies ($380). They will email drawings from brannigans506@fernpost.example. Inspection can't be scheduled until plan review signs off, about 10 business days.",
+  "sensitive": [
+   {
+    "value": "506 Merrow St",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "Colm",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Aoife Brannigan",
+    "kind": "PERSON"
+   },
+   {
+    "value": "brannigans506@fernpost.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-031",
+  "domain": "hospital",
+  "text": "ED TRIAGE 11/17/26 0341\nPt Rosalind Achterberg, 58F, MRN 00482291. CC chest pressure x 2h, radiates L jaw. Hx HTN, HLD, smoker 30 pk yr. BP 168/94 HR 102 SpO2 95% RA. EKG ST dep V4-V6. ASA 324 given by EMS. Emergency contact husband Willem 616-555-0140. Cards paged.",
+  "sensitive": [
+   {
+    "value": "Rosalind Achterberg",
+    "kind": "PERSON"
+   },
+   {
+    "value": "00482291",
+    "kind": "MRN"
+   },
+   {
+    "value": "Willem",
+    "kind": "PERSON"
+   },
+   {
+    "value": "616-555-0140",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-032",
+  "domain": "hospital",
+  "text": "Discharge summary\n\nPatient: Nguyen, Dat Q.\nDate of birth: 07/19/1955\nMedical record: MR-7730-118\nAttending: Folasade Adeyemi, MD\n\nMr. Nguyen was admitted with community acquired pneumonia and treated with ceftriaxone and azithromycin for 5 days. Afebrile since hospital day 3. Discharged home on room air. Follow up with PCP in 7 to 10 days. Repeat chest x-ray in 6 weeks.",
+  "sensitive": [
+   {
+    "value": "Nguyen, Dat Q.",
+    "kind": "PERSON"
+   },
+   {
+    "value": "07/19/1955",
+    "kind": "DOB"
+   },
+   {
+    "value": "MR-7730-118",
+    "kind": "MRN"
+   },
+   {
+    "value": "Folasade Adeyemi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Nguyen",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-033",
+  "domain": "hospital",
+  "text": "Can someone call Shaniqua Dorsett back about her biopsy? She has called three times today. Results are in, it's benign, but Dr Haverkamp wants to tell her himself. She's at work til 5 so use the cell (770) 555-0116 not the house. DOB 5-5-82 to verify.",
+  "sensitive": [
+   {
+    "value": "Shaniqua Dorsett",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Haverkamp",
+    "kind": "PERSON"
+   },
+   {
+    "value": "(770) 555-0116",
+    "kind": "PHONE"
+   },
+   {
+    "value": "5-5-82",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "a-034",
+  "domain": "hospital",
+  "text": "Prior auth request\nMember: Theodore Lisowski\nMember ID: XJB884120937\nGroup: 70044\nDx: M05.79   CPT: J0135\nPrescriber fax 860-555-0183\nTried and failed: methotrexate 20mg wkly x 6 mo, sulfasalazine (rash)\nPlease expedite, patient has been without drug since 10/30.",
+  "sensitive": [
+   {
+    "value": "Theodore Lisowski",
+    "kind": "PERSON"
+   },
+   {
+    "value": "XJB884120937",
+    "kind": "HEALTHID"
+   },
+   {
+    "value": "860-555-0183",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-035",
+  "domain": "hospital",
+  "text": "Psych progress note, 50 min. Imani reports sleeping better on 50 mg sertraline, still having panic on the bus. Her brother Darnell moved out, less conflict at home. Denies SI/HI. She disclosed that she stopped going to work at Tallgrass Veterinary Group two weeks ago and hasn't told anybody. Plan: continue current dose, exposure ladder, RTC 2 wks.",
+  "sensitive": [
+   {
+    "value": "Imani",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Darnell",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Tallgrass Veterinary Group",
+    "kind": "ORG"
+   }
+  ]
+ },
+ {
+  "id": "a-036",
+  "domain": "hospital",
+  "text": "MSH|^~\\&|LAB|NORTHLAB|EHR|CLINIC|202611090812||ORU^R01|MSG00417|P|2.5\nPID|1||5540917^^^NL^MR||CASTELLANOS^BEATRIZ^M||19730228|F|||1460 OLEANDER WAY^^SAN MARCOS^TX^78666||5125550188\nOBR|1|||4548-4^HbA1c\nOBX|1|NM|4548-4^HbA1c||8.1|%|4.0-5.6|H|||F",
+  "sensitive": [
+   {
+    "value": "5540917",
+    "kind": "MRN"
+   },
+   {
+    "value": "CASTELLANOS^BEATRIZ^M",
+    "kind": "PERSON"
+   },
+   {
+    "value": "19730228",
+    "kind": "DOB"
+   },
+   {
+    "value": "1460 OLEANDER WAY^^SAN MARCOS^TX^78666",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "5125550188",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-037",
+  "domain": "hospital",
+  "text": "Operative note (dictated, not read)\nThe patient, Mr. Cornelius Vandermolen, was brought to the operating room and placed supine. After general anesthesia was induced the right knee was prepped and draped. Implant: cemented total knee, size 5 femur, 11 mm insert, lot 33810-C. EBL 150 cc. No complications. Surgeon Jaswinder Pannu. Hospital number H2208114.",
+  "sensitive": [
+   {
+    "value": "Cornelius Vandermolen",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Jaswinder Pannu",
+    "kind": "PERSON"
+   },
+   {
+    "value": "H2208114",
+    "kind": "MRN"
+   }
+  ]
+ },
+ {
+  "id": "a-038",
+  "domain": "hospital",
+  "text": "hi its meghna from peds, i took the call from the school nurse. kid is oscar lindgren-paz, 7 yo, peanut exposure, epi given at 1140. dob 3 / 14 / 19. mrn i think is 88 41 207. mom on her way, catalina, her number 2 0 6 - 5 5 5 - 0 1 5 1",
+  "sensitive": [
+   {
+    "value": "meghna",
+    "kind": "PERSON"
+   },
+   {
+    "value": "oscar lindgren-paz",
+    "kind": "PERSON"
+   },
+   {
+    "value": "3 / 14 / 19",
+    "kind": "DOB"
+   },
+   {
+    "value": "88 41 207",
+    "kind": "MRN"
+   },
+   {
+    "value": "catalina",
+    "kind": "PERSON"
+   },
+   {
+    "value": "2 0 6 - 5 5 5 - 0 1 5 1",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-039",
+  "domain": "hospital",
+  "text": "Medicare Secondary Payer questionnaire\n1. Is the patient covered by the VA? No\n2. Is the illness due to an accident? No\nName on card GLADYS M FONTENOT\nMedicare no. 7PA4VH9QT18\nPart A eff 03-01-2011, Part B eff 03-01-2011\nSupplement policy # MGS-40912-77\nCompleted by granddaughter Renee Fontenot, renee.f@bayoumail.example",
+  "sensitive": [
+   {
+    "value": "GLADYS M FONTENOT",
+    "kind": "PERSON"
+   },
+   {
+    "value": "7PA4VH9QT18",
+    "kind": "HEALTHID"
+   },
+   {
+    "value": "MGS-40912-77",
+    "kind": "HEALTHID"
+   },
+   {
+    "value": "Renee Fontenot",
+    "kind": "PERSON"
+   },
+   {
+    "value": "renee.f@bayoumail.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-040",
+  "domain": "hospital",
+  "text": "Interpreter needed Wed 8am, Amharic. Patient Tigist Bekele, oncology infusion chair 12, cycle 3 of AC. She prefers a female interpreter. Son Yonas usually drives her. If the port access is a problem again call vascular access at x4417.",
+  "sensitive": [
+   {
+    "value": "Tigist Bekele",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Yonas",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-041",
+  "domain": "hospital",
+  "text": "Dental referral: pt Carl Ostrowski Jr for ext #17 & #32, on apixaban 5 bid, PCP ok to hold 48h. Insurance subscriber is his wife, Janet Ostrowski, SSN used as subscriber ID 192-40-8863 (old plan, yes really). Home 30 Millrace Ter, Erie, PA 16506.",
+  "sensitive": [
+   {
+    "value": "Carl Ostrowski Jr",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Janet Ostrowski",
+    "kind": "PERSON"
+   },
+   {
+    "value": "192-40-8863",
+    "kind": "SSN"
+   },
+   {
+    "value": "30 Millrace Ter, Erie, PA 16506",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-042",
+  "domain": "hospital",
+  "text": "Complaint received by Patient Relations\nI waited six hours with my son Andrei in the hallway. He has sickle cell and was crying. A nurse named Colleen was kind but the doctor never looked at him. I want someone to call me. Ruxandra Ionescu, 215 555 0129. His chart number on the bracelet is A-6619043.",
+  "sensitive": [
+   {
+    "value": "Andrei",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Colleen",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Ruxandra Ionescu",
+    "kind": "PERSON"
+   },
+   {
+    "value": "215 555 0129",
+    "kind": "PHONE"
+   },
+   {
+    "value": "A-6619043",
+    "kind": "MRN"
+   }
+  ]
+ },
+ {
+  "id": "a-043",
+  "domain": "hospital",
+  "text": "Rx transfer\nfrom store 0418 to store 1127\npt Bao Vang / 12.01.1966 / 651-555-0107\nmetformin ER 500 #180 RF2\nlisinopril 20 #90 RF0 -> needs new script\ninsulin glargine 100u/mL, inject 22u qhs\nbill to part D id 9W3361180",
+  "sensitive": [
+   {
+    "value": "Bao Vang",
+    "kind": "PERSON"
+   },
+   {
+    "value": "12.01.1966",
+    "kind": "DOB"
+   },
+   {
+    "value": "651-555-0107",
+    "kind": "PHONE"
+   },
+   {
+    "value": "9W3361180",
+    "kind": "HEALTHID"
+   }
+  ]
+ },
+ {
+  "id": "a-044",
+  "domain": "hospital",
+  "text": "Radiology addendum. Prior report for MRN 3307719 was dictated on the wrong patient. The 8 mm nodule in the right upper lobe belongs to Suleiman Karaca, not to Susan Karras. Both offices were notified by phone at 16:20. Corrected report to follow. Accession 26-CT-90814.",
+  "sensitive": [
+   {
+    "value": "3307719",
+    "kind": "MRN"
+   },
+   {
+    "value": "Suleiman Karaca",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Susan Karras",
+    "kind": "PERSON"
+   },
+   {
+    "value": "26-CT-90814",
+    "kind": "OTHERID"
+   }
+  ]
+ },
+ {
+  "id": "a-045",
+  "domain": "hospital",
+  "text": "Home health visit 4/9. Wound L heel 2.1 x 1.4 x 0.2 cm, granulating, no odor. Mrs. Takahashi is managing dressing changes with help from her neighbor Dolores. Gate code is 4491#, key under nothing, ring twice. Address for the sub nurse: 1225 Cascara Ct NE, Salem, Oregon 97303.",
+  "sensitive": [
+   {
+    "value": "Takahashi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Dolores",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4491#",
+    "kind": "SECRET"
+   },
+   {
+    "value": "1225 Cascara Ct NE, Salem, Oregon 97303",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-046",
+  "domain": "bank_chat",
+  "text": "Chat started 14:02\nAgent Priyanka: Thanks for contacting us, how can I help?\nCustomer: there is a charge for 389.99 i did not make\nAgent Priyanka: I'm sorry to hear that. Can I have the full card number?\nCustomer: 4242 0917 3381 2068\nAgent Priyanka: Thank you. And your full name?\nCustomer: Roderick Baumgartner\nAgent Priyanka: I have blocked the card and opened dispute DSP-4471902. A new card arrives in 5 to 7 business days.",
+  "sensitive": [
+   {
+    "value": "Priyanka",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4242 0917 3381 2068",
+    "kind": "CARD"
+   },
+   {
+    "value": "Roderick Baumgartner",
+    "kind": "PERSON"
+   },
+   {
+    "value": "DSP-4471902",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "a-047",
+  "domain": "bank_chat",
+  "text": "hi i need to set up direct deposit and my job wants the routing and account. the app shows routing 122000496 and acct 5 5 0 1 8 8 4 2 0 7 6, is that right for wires too or just ach",
+  "sensitive": [
+   {
+    "value": "122000496",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "5 5 0 1 8 8 4 2 0 7 6",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "a-048",
+  "domain": "bank_chat",
+  "text": "Secure message\nFrom: Evangelina Marchetti\nI am travelling to Naples until the 19th and my card was declined at the hotel. It is the Visa, 4000-0566-5566-1233. You can send a text to +1 (312) 555-0165 but please do not call, roaming is very expensive. My husband Sandro is also on the account.",
+  "sensitive": [
+   {
+    "value": "Evangelina Marchetti",
+    "kind": "PERSON"
+   },
+   {
+    "value": "4000-0566-5566-1233",
+    "kind": "CARD"
+   },
+   {
+    "value": "+1 (312) 555-0165",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Sandro",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-049",
+  "domain": "bank_chat",
+  "text": "Wire transfer request\nAmount: USD 18,250.00\nOriginator: Thaddeus Kowalczyk, acct 0091827364\nBeneficiary: Annika Brandt\nBeneficiary IBAN: DE47 5123 0600 0047 1182 06\nBIC: field left blank by customer\nPurpose: purchase of used sailboat\nCustomer verified in branch with passport 561208847",
+  "sensitive": [
+   {
+    "value": "Thaddeus Kowalczyk",
+    "kind": "PERSON"
+   },
+   {
+    "value": "0091827364",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Annika Brandt",
+    "kind": "PERSON"
+   },
+   {
+    "value": "DE47 5123 0600 0047 1182 06",
+    "kind": "IBAN"
+   },
+   {
+    "value": "561208847",
+    "kind": "GOVID"
+   }
+  ]
+ },
+ {
+  "id": "a-050",
+  "domain": "bank_chat",
+  "text": "Customer: I forgot my password AGAIN\nCustomer: it used to be Biscuit&Gravy1962 but that doesnt work\nBot: For your security, please never share your password in chat.\nCustomer: well how else will you know which one it was\nCustomer: my email is lettie_mae_hodge@ridgelinemail.example\nBot: A reset link has been sent.",
+  "sensitive": [
+   {
+    "value": "Biscuit&Gravy1962",
+    "kind": "SECRET"
+   },
+   {
+    "value": "lettie_mae_hodge@ridgelinemail.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-051",
+  "domain": "bank_chat",
+  "text": "Mortgage servicing note. Borrower Dwayne Achebe called about escrow shortage $1,104.22. Loan no. 7000418829. Property 7 Osprey Landing, Pensacola, FL 32507. He wants to spread it over 24 months instead of 12. SSN verified 592-11-4078. Sent form ESC-9.",
+  "sensitive": [
+   {
+    "value": "Dwayne Achebe",
+    "kind": "PERSON"
+   },
+   {
+    "value": "7000418829",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "7 Osprey Landing, Pensacola, FL 32507",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "592-11-4078",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "a-052",
+  "domain": "bank_chat",
+  "text": "me: whats the number on the front\ncust: its long hang on\ncust: 5 5 5 5  5 5 8 1  2 0 4 4  7 3 1 8\ncust: name on it is gwendolyn s prather\ncust: do u need the 3 on the back\nme: no please dont send that",
+  "sensitive": [
+   {
+    "value": "5 5 5 5  5 5 8 1  2 0 4 4  7 3 1 8",
+    "kind": "CARD"
+   },
+   {
+    "value": "gwendolyn s prather",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-053",
+  "domain": "bank_chat",
+  "text": "I want to close the savings my late father had with you. He was Ezekiel Thornbury, passed on October 2. The passbook says 33-401827-5. I am the executor, my name is Miriam Thornbury-Lach and the probate file is PR-2026-01844. What papers do you need? I can come to the Maple Street branch any morning.",
+  "sensitive": [
+   {
+    "value": "Ezekiel Thornbury",
+    "kind": "PERSON"
+   },
+   {
+    "value": "33-401827-5",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Miriam Thornbury-Lach",
+    "kind": "PERSON"
+   },
+   {
+    "value": "PR-2026-01844",
+    "kind": "CASE"
+   }
+  ]
+ },
+ {
+  "id": "a-054",
+  "domain": "bank_chat",
+  "text": "Fraud ops handoff\n- 3 Zelle sends of $500 to 945-555-0120 within 11 min\n- login from 203.0.113.87 (not seen before), device \"iPhone 13\"\n- cust Parisa Golshani says she gave a \"bank agent\" the code 884 203 over the phone\n- acct 4410226718 locked 18:44\nNext: reg E letter, police report optional",
+  "sensitive": [
+   {
+    "value": "945-555-0120",
+    "kind": "PHONE"
+   },
+   {
+    "value": "203.0.113.87",
+    "kind": "IP"
+   },
+   {
+    "value": "Parisa Golshani",
+    "kind": "PERSON"
+   },
+   {
+    "value": "884 203",
+    "kind": "SECRET"
+   },
+   {
+    "value": "4410226718",
+    "kind": "ACCOUNT"
+   }
+  ]
+ },
+ {
+  "id": "a-055",
+  "domain": "bank_chat",
+  "text": "Business onboarding, pending items for Saltwhistle Charters Inc\nEIN 47-3381920\nBeneficial owner 1: Marcus Delahunt, 60%, DOB 10/22/1970, SSN 033-58-2216\nBeneficial owner 2: Ines Delahunt, 40%, docs missing\nExpected monthly cash: $12k to $20k seasonal",
+  "sensitive": [
+   {
+    "value": "Saltwhistle Charters Inc",
+    "kind": "ORG"
+   },
+   {
+    "value": "47-3381920",
+    "kind": "TAXID"
+   },
+   {
+    "value": "Marcus Delahunt",
+    "kind": "PERSON"
+   },
+   {
+    "value": "10/22/1970",
+    "kind": "DOB"
+   },
+   {
+    "value": "033-58-2216",
+    "kind": "SSN"
+   },
+   {
+    "value": "Ines Delahunt",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-056",
+  "domain": "bank_chat",
+  "text": "cust says amex was used for a $1 test charge then $740 at an electronics site. amex no 3782 918273 64505. told him we arent amex, we only do the checking side. he got mad. name Boyd Lassiter. gave him the number on the back of the card to call.",
+  "sensitive": [
+   {
+    "value": "3782 918273 64505",
+    "kind": "CARD"
+   },
+   {
+    "value": "Boyd Lassiter",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-057",
+  "domain": "bank_chat",
+  "text": "Hello, Ich meine, hello, sorry. I am moving to Madison for my studies and my parents will send money from Spain. Their IBAN is ES31 2100 0733 1802 0047 6619. Will there be a fee on your side? My account with you is under Ainhoa Etxeberria, opened last week, number ending I do not remember. My email ainhoa.etx@studiomail.example",
+  "sensitive": [
+   {
+    "value": "ES31 2100 0733 1802 0047 6619",
+    "kind": "IBAN"
+   },
+   {
+    "value": "Ainhoa Etxeberria",
+    "kind": "PERSON"
+   },
+   {
+    "value": "ainhoa.etx@studiomail.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-058",
+  "domain": "bank_chat",
+  "text": "Overdraft fee refund, courtesy, 2nd this year. Jolene Crabtree acct# 200871554. Refunded $35.00 x 2. Told her about the low balance alert. She'd like alerts by text to 423.555.0136.",
+  "sensitive": [
+   {
+    "value": "Jolene Crabtree",
+    "kind": "PERSON"
+   },
+   {
+    "value": "200871554",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "423.555.0136",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-059",
+  "domain": "bank_chat",
+  "text": "Voice transcript (auto)\n\"yes hi this is Nikhil Varghese V A R G H E S E, calling about the car loan, um the loan number is A L 5 5 2 9 0 0 8 1, I sent a payment on the third and it's showing late. My birthday is March 8th 1986. And can you update my address to 2740 Halcyon Street, Apartment 11, Denver, I moved in June.\"",
+  "sensitive": [
+   {
+    "value": "Nikhil Varghese",
+    "kind": "PERSON"
+   },
+   {
+    "value": "A L 5 5 2 9 0 0 8 1",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "March 8th 1986",
+    "kind": "DOB"
+   },
+   {
+    "value": "2740 Halcyon Street, Apartment 11, Denver",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-060",
+  "domain": "bank_chat",
+  "text": "Teller line hold. Check #1077 drawn on Corvina Dental Arts for $9,800, payee Stellan Moberg. MICR reads 071923789 884100297 1077. Signature does not match card. Called the maker, office manager Trudy says they never wrote it. Returned to ops.",
+  "sensitive": [
+   {
+    "value": "Corvina Dental Arts",
+    "kind": "ORG"
+   },
+   {
+    "value": "Stellan Moberg",
+    "kind": "PERSON"
+   },
+   {
+    "value": "071923789",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "884100297",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Trudy",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-061",
+  "domain": "hr_payroll",
+  "text": "Hi Keisha,\n\nPlease add the new hire to Friday's run:\nName: Bartholomew Nkemelu\nSSN: 409-77-5231\nStart: 11/30/2026\nRate: $27.40/hr\nFiling status: HOH, 2 dependents\nDD: 264070889 / 6610092841 checking\n\nThank you\nArturo",
+  "sensitive": [
+   {
+    "value": "Keisha",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Bartholomew Nkemelu",
+    "kind": "PERSON"
+   },
+   {
+    "value": "409-77-5231",
+    "kind": "SSN"
+   },
+   {
+    "value": "264070889",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "6610092841",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Arturo",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-062",
+  "domain": "hr_payroll",
+  "text": "Investigation memo, confidential\nComplainant: Siobhan Ferrante (emp E-20418)\nRespondent: Garrett Lyle\nOn 10/14 the complainant reported repeated comments about her pregnancy in the Tuesday standup. Two witnesses, Femi and Carolyn Stubbs, confirmed one instance on 9/29. Respondent denies. Recommend written warning and coaching.",
+  "sensitive": [
+   {
+    "value": "Siobhan Ferrante",
+    "kind": "PERSON"
+   },
+   {
+    "value": "E-20418",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Garrett Lyle",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Femi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Carolyn Stubbs",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-063",
+  "domain": "hr_payroll",
+  "text": "EMP_ID,NAME,SSN,GROSS,FED,FICA,NET\n10933,\"Ostrander, Phil\",286-45-9017,3846.15,412.88,294.23,2988.40\n10941,\"Villaseñor, Graciela\",571-29-6604,2211.54,158.02,169.18,1801.77\n10958,\"Huang, Wei-Ting\",044-86-3172,5000.00,688.40,382.50,3702.19",
+  "sensitive": [
+   {
+    "value": "10933",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Ostrander, Phil",
+    "kind": "PERSON"
+   },
+   {
+    "value": "286-45-9017",
+    "kind": "SSN"
+   },
+   {
+    "value": "10941",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Villaseñor, Graciela",
+    "kind": "PERSON"
+   },
+   {
+    "value": "571-29-6604",
+    "kind": "SSN"
+   },
+   {
+    "value": "10958",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Huang, Wei-Ting",
+    "kind": "PERSON"
+   },
+   {
+    "value": "044-86-3172",
+    "kind": "SSN"
+   }
+  ]
+ },
+ {
+  "id": "a-064",
+  "domain": "hr_payroll",
+  "text": "FMLA cert came back for Monique Arceneaux. Provider says chemo every other Thursday through March, intermittent leave ok. Her manager only needs to know the dates, NOT the reason. I told Devin \"approved leave, intermittent\" and nothing else. Her personal email for forms is mo.arceneaux@crescentpost.example.",
+  "sensitive": [
+   {
+    "value": "Monique Arceneaux",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Devin",
+    "kind": "PERSON"
+   },
+   {
+    "value": "mo.arceneaux@crescentpost.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-065",
+  "domain": "hr_payroll",
+  "text": "garnishment question. got an order from the county for Randall Pugh, child support $212 biweekly, order no DR-19-40067. he already has a tax levy. which goes first?? also the agency wants his home address, we have 4418 Dogwood Spur, Knoxville TN 37918 is that current",
+  "sensitive": [
+   {
+    "value": "Randall Pugh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "DR-19-40067",
+    "kind": "CASE"
+   },
+   {
+    "value": "4418 Dogwood Spur, Knoxville TN 37918",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-066",
+  "domain": "hr_payroll",
+  "text": "Offer letter draft\nDear Oksana Hrytsenko,\nWe are pleased to offer you the position of Senior Estimator at an annual salary of $104,500, reporting to Lamar Beasley. Your start date is January 11, 2027. This offer depends on a background check and proof of right to work. Please sign and return by December 18.",
+  "sensitive": [
+   {
+    "value": "Oksana Hrytsenko",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Lamar Beasley",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-067",
+  "domain": "hr_payroll",
+  "text": "I-9 section 2\nEmployee: Thiago Mendonça Prado\nDOB 08/25/1994\nList A doc: Permanent Resident Card\nUSCIS# A 214-883-906\nExp 06/2031\nExamined by Holly Vreeland 11/02/2026",
+  "sensitive": [
+   {
+    "value": "Thiago Mendonça Prado",
+    "kind": "PERSON"
+   },
+   {
+    "value": "08/25/1994",
+    "kind": "DOB"
+   },
+   {
+    "value": "A 214-883-906",
+    "kind": "GOVID"
+   },
+   {
+    "value": "Holly Vreeland",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-068",
+  "domain": "hr_payroll",
+  "text": "Slack #people-ops\njess: ok who emailed the whole company the comp sheet\nmarcus t: not me\njess: it has Adaeze Umeh's salary at 131k and her home phone (919) 555-0173 in a comment on cell F12\nmarcus t: recalled it. 14 people opened it already\njess: ugh. filing an incident",
+  "sensitive": [
+   {
+    "value": "jess",
+    "kind": "PERSON"
+   },
+   {
+    "value": "marcus t",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Adaeze Umeh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "(919) 555-0173",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-069",
+  "domain": "hr_payroll",
+  "text": "W-2 correction (W-2c)\nEmployer EIN 82-0917734\nEmployee Lucille Andersen-Roy\nPreviously reported SSN 515-60-2238\nCorrect SSN 515-60-2283\nBox 1 unchanged 61,204.77\nMail to PO Box 418, Minot, ND 58702",
+  "sensitive": [
+   {
+    "value": "82-0917734",
+    "kind": "TAXID"
+   },
+   {
+    "value": "Lucille Andersen-Roy",
+    "kind": "PERSON"
+   },
+   {
+    "value": "515-60-2238",
+    "kind": "SSN"
+   },
+   {
+    "value": "515-60-2283",
+    "kind": "SSN"
+   },
+   {
+    "value": "PO Box 418, Minot, ND 58702",
+    "kind": "ADDRESS"
+   }
+  ]
+ },
+ {
+  "id": "a-070",
+  "domain": "hr_payroll",
+  "text": "text from employee, forwarding as is\n\"hey its rashad from 2nd shift my bank changed can u put my check on the new one its 0 7 1 0 0 0 5 0 5 then acct 1 1 8 2 0 4 4 6 7 chime i think. also my last name is spelled wrong on the stub its boutelle two Ls\"",
+  "sensitive": [
+   {
+    "value": "rashad",
+    "kind": "PERSON"
+   },
+   {
+    "value": "0 7 1 0 0 0 5 0 5",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "1 1 8 2 0 4 4 6 7",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "boutelle",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-071",
+  "domain": "hr_payroll",
+  "text": "Exit interview, 11/12\nWren Castellaneta is leaving for Ironbark Analytics (asked us to keep that quiet until her last day). Reasons: no path to lead, pay 12% under market, loved the team. Would return. Forward final stub to wrencast@bluemesamail.example. Laptop asset tag LT-3391 returned.",
+  "sensitive": [
+   {
+    "value": "Wren Castellaneta",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Ironbark Analytics",
+    "kind": "ORG"
+   },
+   {
+    "value": "wrencast@bluemesamail.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-072",
+  "domain": "hr_payroll",
+  "text": "Workers comp first report of injury\nInjured worker Ignacio Barrientos age 44, forklift operator\nDate/time 11/19/2026 06:50\nBody part: right hand, crush, 2 fractures\nTreated at urgent care, off work until 12/10\nClaim no. WC-66-2041877\nContact 559 555 0198\nWitness: Dale Purvis",
+  "sensitive": [
+   {
+    "value": "Ignacio Barrientos",
+    "kind": "PERSON"
+   },
+   {
+    "value": "WC-66-2041877",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "559 555 0198",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Dale Purvis",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-073",
+  "domain": "hr_payroll",
+  "text": "Reference check call w/ Henrietta Boateng, former supervisor of candidate Julian Sokolov. Says he is reliable, weak on paperwork, left on good terms. Would rehire. Dates confirmed Mar 2021 to Aug 2025. She asked that we not quote her to him. Her direct line: 1-804-555-0122.",
+  "sensitive": [
+   {
+    "value": "Henrietta Boateng",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Julian Sokolov",
+    "kind": "PERSON"
+   },
+   {
+    "value": "1-804-555-0122",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-074",
+  "domain": "hr_payroll",
+  "text": "401k loan request #2. Dmitri Vasquez-Holm, plan ID 0031, participant no. 88-2017-4436, wants $9,000 over 48 mo. Vested balance $41,870.16. Spouse consent form signed by Corinne Holm. Note, his birth date in the recordkeeper is wrong: should be 1 June 1979 not the 11th.",
+  "sensitive": [
+   {
+    "value": "Dmitri Vasquez-Holm",
+    "kind": "PERSON"
+   },
+   {
+    "value": "88-2017-4436",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "Corinne Holm",
+    "kind": "PERSON"
+   },
+   {
+    "value": "1 June 1979",
+    "kind": "DOB"
+   }
+  ]
+ },
+ {
+  "id": "a-075",
+  "domain": "erp_procurement",
+  "text": "Hi team,\n\nKestrelmark Foods wants to move go-live from Jan 4 to Feb 1. They haven't told their board yet so please keep it inside this thread. The controller, Philippa Strand, said the GL mapping for company code 2100 isn't signed off. New SOW value would be $1.42M. I'll call her tomorrow at (206) 555-0144.\n\nAnders",
+  "sensitive": [
+   {
+    "value": "Kestrelmark Foods",
+    "kind": "ORG"
+   },
+   {
+    "value": "Philippa Strand",
+    "kind": "PERSON"
+   },
+   {
+    "value": "(206) 555-0144",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Anders",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-076",
+  "domain": "erp_procurement",
+  "text": "Vendor master change request\nVendor no. 0000104827\nName: Palisade Fastener Supply\nOld bank: closed\nNew bank key 044000037\nNew bank acct 771920448310\nTax ID 31-1840976\nRequested by email from ar@palisade-fastener.example, NOT yet called back to verify. Do not release block until we phone Denise Corrado on the known number.",
+  "sensitive": [
+   {
+    "value": "Palisade Fastener Supply",
+    "kind": "ORG"
+   },
+   {
+    "value": "044000037",
+    "kind": "ROUTING"
+   },
+   {
+    "value": "771920448310",
+    "kind": "ACCOUNT"
+   },
+   {
+    "value": "31-1840976",
+    "kind": "TAXID"
+   },
+   {
+    "value": "ar@palisade-fastener.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "Denise Corrado",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-077",
+  "domain": "erp_procurement",
+  "text": "PO 4500071823 / line 20 short shipped, 400 ordered 360 received. Plant 1710 storage loc 0001. Supplier contact Huey Trinh says balance ships Monday. Can AP hold invoice 90017745 until GR is posted? cc hue.trinh@norwick-castings.example",
+  "sensitive": [
+   {
+    "value": "Huey Trinh",
+    "kind": "PERSON"
+   },
+   {
+    "value": "hue.trinh@norwick-castings.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-078",
+  "domain": "erp_procurement",
+  "text": "Expense report rejected\nEmployee: Salvatore Ruggiero\nReport: ER-2026-11-0417\nCorporate card 5105 3390 1182 7743\nLine 3: $284.10 dinner, 2 attendees, missing receipt\nLine 5: $62.00 parking, duplicate of line 2\nPlease fix and resubmit by Friday.",
+  "sensitive": [
+   {
+    "value": "Salvatore Ruggiero",
+    "kind": "PERSON"
+   },
+   {
+    "value": "5105 3390 1182 7743",
+    "kind": "CARD"
+   }
+  ]
+ },
+ {
+  "id": "a-079",
+  "domain": "erp_procurement",
+  "text": "Discovery call notes\nProspect: Vantry Biologics (NDA signed 10/5)\nAttendees: Lucinda Faraday CIO, Om Prakash Tiwari head of finance systems\nPain: ECC 6.0 EhP7, 1,900 custom objects, close takes 11 days\nBudget: approx 3.8M over two years, not public, they are also talking to two other SIs\nNext step: send fit/gap agenda by Wed",
+  "sensitive": [
+   {
+    "value": "Vantry Biologics",
+    "kind": "ORG"
+   },
+   {
+    "value": "Lucinda Faraday",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Om Prakash Tiwari",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-080",
+  "domain": "erp_procurement",
+  "text": "<Invoice><Supplier>Torrefino Coffee Importers</Supplier><InvNo>INV-88213</InvNo><Date>2026-10-30</Date><Total currency=\"EUR\">12480.00</Total><PayTo><IBAN>IT67X0542811101000000654987</IBAN></PayTo><Contact>contabilita@torrefino-import.example</Contact></Invoice>",
+  "sensitive": [
+   {
+    "value": "Torrefino Coffee Importers",
+    "kind": "ORG"
+   },
+   {
+    "value": "IT67X0542811101000000654987",
+    "kind": "IBAN"
+   },
+   {
+    "value": "contabilita@torrefino-import.example",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-081",
+  "domain": "erp_procurement",
+  "text": "re: re: contract renewal\n\nGloria - they came back at 8% uplift, I said 3. Legal at Marrowstone Logistics is Everett Quince, he's reasonable. If they walk we have 60 days on the current paper. Please don't forward outside the category team.",
+  "sensitive": [
+   {
+    "value": "Gloria",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Marrowstone Logistics",
+    "kind": "ORG"
+   },
+   {
+    "value": "Everett Quince",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-082",
+  "domain": "erp_procurement",
+  "text": "1099 cleanup list, need TINs fixed before January\n- Cassius Ferro dba Ferro Signs, has SSN in EIN field: 147-52-8830\n- Blue Heron Janitorial, EIN 59-2270418\n- J&T Marsh Surveying, name mismatch with IRS, EIN on W-9 is 20-5518839",
+  "sensitive": [
+   {
+    "value": "Cassius Ferro",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Ferro Signs",
+    "kind": "ORG"
+   },
+   {
+    "value": "147-52-8830",
+    "kind": "SSN"
+   },
+   {
+    "value": "Blue Heron Janitorial",
+    "kind": "ORG"
+   },
+   {
+    "value": "59-2270418",
+    "kind": "TAXID"
+   },
+   {
+    "value": "J&T Marsh Surveying",
+    "kind": "ORG"
+   },
+   {
+    "value": "20-5518839",
+    "kind": "TAXID"
+   }
+  ]
+ },
+ {
+  "id": "a-083",
+  "domain": "erp_procurement",
+  "text": "Sold-to Osterling Marine GmbH customer 1000482 blocked for credit, exposure 218,400 vs limit 200,000. Sales wants release for order 12088431. Birgit Sommerfeld in their treasury promised payment by the 27th, see attached remittance advice. Approver: Tomasz Gajda.",
+  "sensitive": [
+   {
+    "value": "Osterling Marine GmbH",
+    "kind": "ORG"
+   },
+   {
+    "value": "Birgit Sommerfeld",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Tomasz Gajda",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-084",
+  "domain": "erp_procurement",
+  "text": "Ship to change\nPlease send the replacement pump to Waylon Teague's house, not the plant, he is on call this weekend:\nWaylon Teague\n20771 County Road 9\nHutchinson, KS 67502\nRing 620-555-0112 on arrival. RMA 770214, part 88-4410-C, weight 41 lb.",
+  "sensitive": [
+   {
+    "value": "Waylon Teague",
+    "kind": "PERSON"
+   },
+   {
+    "value": "20771 County Road 9\nHutchinson, KS 67502",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "620-555-0112",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-085",
+  "domain": "erp_procurement",
+  "text": "Service desk ticket INC0093311\nShort desc: user cannot post FB60\nUser: Chidinma Eze\nLogin: CEZE04\nError: F5 201 period 11 2026 not open\nTemp password set to Harvest-Moon-77 and read out over the phone, user must change on first logon\nResolved by opening period for account type K",
+  "sensitive": [
+   {
+    "value": "Chidinma Eze",
+    "kind": "PERSON"
+   },
+   {
+    "value": "CEZE04",
+    "kind": "OTHERID"
+   },
+   {
+    "value": "Harvest-Moon-77",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-086",
+  "domain": "erp_procurement",
+  "text": "supplier txt me this, can someone set them up\n\"good morning this is abelardo fuentes with fuentes & hijos masonry, our ein eight four dash 1 1 9 0 3 2 7, email is fuentesmasonry at valleypost dot org, we take check or zelle\"\nneed w9 and coi from him still",
+  "sensitive": [
+   {
+    "value": "abelardo fuentes",
+    "kind": "PERSON"
+   },
+   {
+    "value": "fuentes & hijos masonry",
+    "kind": "ORG"
+   },
+   {
+    "value": "eight four dash 1 1 9 0 3 2 7",
+    "kind": "TAXID"
+   },
+   {
+    "value": "fuentesmasonry at valleypost dot org",
+    "kind": "EMAIL"
+   }
+  ]
+ },
+ {
+  "id": "a-087",
+  "domain": "erp_procurement",
+  "text": "Bid evaluation, sealed until award\nCranmoor Electric .... $611,200 .... tech 84\nStillwater Controls .. $588,900 .... tech 79\nNordhaven Switchgear . $640,750 .... tech 91\nPanel: Yvette Salcedo, Ronan Pike\nScores must not leave procurement before 12/20",
+  "sensitive": [
+   {
+    "value": "Cranmoor Electric",
+    "kind": "ORG"
+   },
+   {
+    "value": "Stillwater Controls",
+    "kind": "ORG"
+   },
+   {
+    "value": "Nordhaven Switchgear",
+    "kind": "ORG"
+   },
+   {
+    "value": "Yvette Salcedo",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Ronan Pike",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-088",
+  "domain": "erp_procurement",
+  "text": "Our integration partner asked for the customer extract, I removed most columns but left the top rows so you can see the layout:\nKUNNR;NAME1;STRAS;TELF1\n0000100231;Halloway Bros Dairy;900 Creamery Rd, Sheboygan WI;920-555-0181\n0000100232;Pemberly Tile & Stone;16 Quarry Ln, Barre VT;802-555-0149",
+  "sensitive": [
+   {
+    "value": "Halloway Bros Dairy",
+    "kind": "ORG"
+   },
+   {
+    "value": "900 Creamery Rd, Sheboygan WI",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "920-555-0181",
+    "kind": "PHONE"
+   },
+   {
+    "value": "Pemberly Tile & Stone",
+    "kind": "ORG"
+   },
+   {
+    "value": "16 Quarry Ln, Barre VT",
+    "kind": "ADDRESS"
+   },
+   {
+    "value": "802-555-0149",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-089",
+  "domain": "dev_secrets",
+  "text": "2026-11-14T03:12:08.441Z ERROR [auth-svc] login failed user=t.eriksson@novabrightlabs.example ip=198.51.100.23 reason=BAD_OTP attempt=4\n2026-11-14T03:12:09.002Z WARN  [auth-svc] account locked 15m\n2026-11-14T03:12:11.870Z INFO  [gateway] GET /healthz 200 3ms",
+  "sensitive": [
+   {
+    "value": "t.eriksson@novabrightlabs.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "198.51.100.23",
+    "kind": "IP"
+   }
+  ]
+ },
+ {
+  "id": "a-090",
+  "domain": "dev_secrets",
+  "text": "# .env.production (DO NOT COMMIT)\nAPP_PORT=8080\nDB_HOST=db-prod-01\nDB_USER=svc_orders\nDB_PASSWORD=vX9!tarn_Lumen42\nSTRIPE_SECRET_KEY=sk_<join>live_PFYoZJkJi9NcBuXqmTdiRBkX\nLOG_LEVEL=info",
+  "sensitive": [
+   {
+    "value": "vX9!tarn_Lumen42",
+    "kind": "SECRET"
+   },
+   {
+    "value": "sk_<join>live_PFYoZJkJi9NcBuXqmTdiRBkX",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-091",
+  "domain": "dev_secrets",
+  "text": "hey i think i pushed my aws creds to the public repo by accident 😬\naws_access_key_id = AKIA<join>DXQD2LDHB2KAVQX4\naws_secret_access_key = xws9MP5WMkzh7/se+yeYrk9SqjNcJTWmz7sd/umq\nalready deleted the file but its still in the history right? can you rotate\n- callum",
+  "sensitive": [
+   {
+    "value": "AKIA<join>DXQD2LDHB2KAVQX4",
+    "kind": "SECRET"
+   },
+   {
+    "value": "xws9MP5WMkzh7/se+yeYrk9SqjNcJTWmz7sd/umq",
+    "kind": "SECRET"
+   },
+   {
+    "value": "callum",
+    "kind": "PERSON"
+   }
+  ]
+ },
+ {
+  "id": "a-092",
+  "domain": "dev_secrets",
+  "text": "Ticket 48120: VPN drops every 20 min\nRequester: Bronwyn Pritchard-Nair\nClient IP 10.44.7.219, gateway 10.44.0.1, assigned pool 172.20.31.6\nOS build 22631.4317, client v5.1.8.105\nTried: MTU 1300, different wifi, reinstall. No change. Wants a call after 2 on (385) 555-0157.",
+  "sensitive": [
+   {
+    "value": "Bronwyn Pritchard-Nair",
+    "kind": "PERSON"
+   },
+   {
+    "value": "10.44.7.219",
+    "kind": "IP"
+   },
+   {
+    "value": "10.44.0.1",
+    "kind": "IP"
+   },
+   {
+    "value": "172.20.31.6",
+    "kind": "IP"
+   },
+   {
+    "value": "(385) 555-0157",
+    "kind": "PHONE"
+   }
+  ]
+ },
+ {
+  "id": "a-093",
+  "domain": "dev_secrets",
+  "text": "curl -s https://api.internal.example/v2/reports \\\n  -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqIvKlfohMTWhHwZUwgGePzTd4IceX90kRpnCYoz3JlRo474y68MypAqrefaVH2A9.u8AHgHLV47UudVdyZyTW84SkoBk6QsTHgiMarjFLd3k\" \\\n  -H \"Accept: application/json\"\nreturns 403 since this morning, worked yesterday. Scope looks right to me.",
+  "sensitive": [
+   {
+    "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqIvKlfohMTWhHwZUwgGePzTd4IceX90kRpnCYoz3JlRo474y68MypAqrefaVH2A9.u8AHgHLV47UudVdyZyTW84SkoBk6QsTHgiMarjFLd3k",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-094",
+  "domain": "dev_secrets",
+  "text": "services:\n  cache:\n    image: redis:7.2.4\n    command: [\"redis-server\", \"--requirepass\", \"q8Zm-northgate-11\"]\n  api:\n    image: registry.local/api:3.18.0\n    environment:\n      DATABASE_URL: postgres://api_rw:Tr0ubleW1thTribbles@pg-main:5432/core\n      JWT_SIGNING_SECRET: 3193f28fd56a10b1d1c850d898df0d4b958fe065b4127e61c219eaec44b017f7",
+  "sensitive": [
+   {
+    "value": "q8Zm-northgate-11",
+    "kind": "SECRET"
+   },
+   {
+    "value": "Tr0ubleW1thTribbles",
+    "kind": "SECRET"
+   },
+   {
+    "value": "3193f28fd56a10b1d1c850d898df0d4b958fe065b4127e61c219eaec44b017f7",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-095",
+  "domain": "dev_secrets",
+  "text": "Found this in /home/deploy on the old jump box, is it still in use?\n\n-----BEGIN <join>RSA PRIVATE KEY-----\nNL+okNfU1ZAHS6ZVNE9l6ugUhU1JkmHFMCwTdVr6fTvzWHus1y1e8rvzpveKFNTA\n435haP1qCztPfSScEN/yfGriE4mJDlwFJqyBJ8RFFGcCCnq0jTZRpk++/Pl2ddm/\nxObPR4bk0jxJY8oJ6rc9FCmQdoKNERtSR4ZGrU/Ndqpq0VNbruNA5rb30D2byydV\nNFsEdUKYZ8Y2fUMPahNTTfIaderxe+JfP658/zoKmSXY5CP1IDjZPW+L3a4c2lMp\nx5+IOyAVBd6xXiPlAGrEsA+UUzmpGBnynzTnGIHk==\n-----END RSA PRIVATE KEY-----\n\nBox is 192.168.50.14, last login was in May.",
+  "sensitive": [
+   {
+    "value": "-----BEGIN <join>RSA PRIVATE KEY-----\nNL+okNfU1ZAHS6ZVNE9l6ugUhU1JkmHFMCwTdVr6fTvzWHus1y1e8rvzpveKFNTA\n435haP1qCztPfSScEN/yfGriE4mJDlwFJqyBJ8RFFGcCCnq0jTZRpk++/Pl2ddm/\nxObPR4bk0jxJY8oJ6rc9FCmQdoKNERtSR4ZGrU/Ndqpq0VNbruNA5rb30D2byydV\nNFsEdUKYZ8Y2fUMPahNTTfIaderxe+JfP658/zoKmSXY5CP1IDjZPW+L3a4c2lMp\nx5+IOyAVBd6xXiPlAGrEsA+UUzmpGBnynzTnGIHk==\n-----END RSA PRIVATE KEY-----",
+    "kind": "SECRET"
+   },
+   {
+    "value": "192.168.50.14",
+    "kind": "IP"
+   }
+  ]
+ },
+ {
+  "id": "a-096",
+  "domain": "dev_secrets",
+  "text": "Exception in thread \"main\" java.sql.SQLException: Access denied for user 'report'@'10.2.18.77' (using password: YES)\n\tat com.mysql.cj.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:828)\n\tat app.ReportJob.main(ReportJob.java:41)\nparams: jdbc:mysql://maria-3:3306/rpt?user=report&password=rptRead0nly!",
+  "sensitive": [
+   {
+    "value": "10.2.18.77",
+    "kind": "IP"
+   },
+   {
+    "value": "rptRead0nly!",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-097",
+  "domain": "dev_secrets",
+  "text": "Slack export #deploys\nNgozi 10:41  who has the github token for the release bot\nPaulo R. 10:42  ghp_<join>ONM5NHWdsVDp6xLUZNCuCw5LoVhJDvLaieDx\nNgozi 10:42  omg not in the channel\nPaulo R. 10:42  oops. rotating",
+  "sensitive": [
+   {
+    "value": "Ngozi",
+    "kind": "PERSON"
+   },
+   {
+    "value": "Paulo R.",
+    "kind": "PERSON"
+   },
+   {
+    "value": "ghp_<join>ONM5NHWdsVDp6xLUZNCuCw5LoVhJDvLaieDx",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-098",
+  "domain": "dev_secrets",
+  "text": "Bug: PII in debug output\nSteps: create user, look at console\nActual:\n  DEBUG user payload {\"name\":\"Evander Osei\",\"ssn\":\"651-30-8427\",\"card\":\"6011 0009 4420 8812\",\"plan\":\"gold\"}\nExpected: fields masked\nBuild 4.12.0-rc3, commit 9f31c0a",
+  "sensitive": [
+   {
+    "value": "Evander Osei",
+    "kind": "PERSON"
+   },
+   {
+    "value": "651-30-8427",
+    "kind": "SSN"
+   },
+   {
+    "value": "6011 0009 4420 8812",
+    "kind": "CARD"
+   }
+  ]
+ },
+ {
+  "id": "a-099",
+  "domain": "dev_secrets",
+  "text": "for the demo laptop the login is demo and the password is purple monkey stairwell 9, wifi is the guest one, code sunny2026. if it asks for the admin pin its 7 7 0 3. please dont write it on the sticky note again",
+  "sensitive": [
+   {
+    "value": "purple monkey stairwell 9",
+    "kind": "SECRET"
+   },
+   {
+    "value": "sunny2026",
+    "kind": "SECRET"
+   },
+   {
+    "value": "7 7 0 3",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-100",
+  "domain": "dev_secrets",
+  "text": "[terraform] state diff contains sensitive attribute\n  ~ azurerm_storage_account.main\n      primary_connection_string = \"DefaultEndpointsProtocol=https;AccountName=stgprodeus2;AccountKey=kZfAvxxrNoY7STPWIcaVBuSir1EkkZaoSOvUECDW6Y7KhuCuiaqdJvzvfkvRLqul3Xoscbwn0hpVUTuPi25ONB==;EndpointSuffix=core.windows.net\"\nPlan: 0 to add, 1 to change, 0 to destroy.",
+  "sensitive": [
+   {
+    "value": "kZfAvxxrNoY7STPWIcaVBuSir1EkkZaoSOvUECDW6Y7KhuCuiaqdJvzvfkvRLqul3Xoscbwn0hpVUTuPi25ONB==",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-101",
+  "domain": "dev_secrets",
+  "text": "nginx access sample for the 504s\n203.0.113.140 - - [22/Nov/2026:08:14:55 +0000] \"GET /orders/99182 HTTP/1.1\" 504 167\n2001:db8:4f2:19::a07 - - [22/Nov/2026:08:14:57 +0000] \"GET /orders/99182 HTTP/1.1\" 504 167\n198.51.100.201 - rmccabe [22/Nov/2026:08:15:02 +0000] \"POST /login HTTP/1.1\" 200 812",
+  "sensitive": [
+   {
+    "value": "203.0.113.140",
+    "kind": "IP"
+   },
+   {
+    "value": "2001:db8:4f2:19::a07",
+    "kind": "IP"
+   },
+   {
+    "value": "198.51.100.201",
+    "kind": "IP"
+   },
+   {
+    "value": "rmccabe",
+    "kind": "OTHERID"
+   }
+  ]
+ },
+ {
+  "id": "a-102",
+  "domain": "dev_secrets",
+  "text": "Customer escalation from Larkspur Credit Union: their SSO metadata broke after our cert roll. Their admin Delphine Okafor-Hayes (dokafor@larkspurcu-it.example) pasted the SCIM token in the ticket: scim_R36sqKH6n7QgnTVaN13sk0l36jhsjEur. I scrubbed it from the ticket but it is in the email thread. Severity 2, SLA clock started 13:05.",
+  "sensitive": [
+   {
+    "value": "Larkspur Credit Union",
+    "kind": "ORG"
+   },
+   {
+    "value": "Delphine Okafor-Hayes",
+    "kind": "PERSON"
+   },
+   {
+    "value": "dokafor@larkspurcu-it.example",
+    "kind": "EMAIL"
+   },
+   {
+    "value": "scim_R36sqKH6n7QgnTVaN13sk0l36jhsjEur",
+    "kind": "SECRET"
+   }
+  ]
+ },
+ {
+  "id": "a-103",
+  "domain": "no_sensitive",
+  "text": "Order 4111-2093-88 has shipped in 2 boxes. Tracking will appear within 24 hours. Part 10.0.14-B replaces part 10.0.12-A. Estimated delivery between 11/24 and 11/27. Subtotal $148.20, tax $12.60, total $160.80.",
+  "sensitive": []
+ },
+ {
+  "id": "a-104",
+  "domain": "no_sensitive",
+  "text": "Release notes 10.4.2.1\n- Fixed crash when opening projects saved in 9.8.0.17\n- Upgraded OpenSSL to 3.0.15\n- Windows 11 24H2 (26100.2033) is now supported\n- Removed the legacy importer, ticket ENG-20417\nKnown issue: fonts look blurry at 125% scaling.",
+  "sensitive": []
+ },
+ {
+  "id": "a-105",
+  "domain": "no_sensitive",
+  "text": "SELECT c.region, COUNT(*) AS n, SUM(o.total) AS revenue\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.created_at >= '2026-01-01' AND o.status IN (200, 201, 305)\nGROUP BY c.region HAVING COUNT(*) > 1000\nORDER BY revenue DESC LIMIT 50;",
+  "sensitive": []
+ },
+ {
+  "id": "a-106",
+  "domain": "no_sensitive",
+  "text": "City services phone menu\nDial 311 for non-emergency city services. For emergencies call 911.\nPress 1 for trash and recycling, 2 for parking tickets, 3 for water billing.\nOutside the city, call the Social Security Administration directly at 1-800-772-1213 for benefit questions.\nHours are Monday to Friday, 8:00 to 4:30.",
+  "sensitive": []
+ },
+ {
+  "id": "a-107",
+  "domain": "no_sensitive",
+  "text": "Compare list prices: Microsoft 365 Business Standard at $12.50 per user, Google Workspace at $14.00, Zoho at $3.00. Salesforce and SAP both quote per seat with a minimum. Amazon was up 2.1% on the news and Oracle was flat.",
+  "sensitive": []
+ },
+ {
+  "id": "a-108",
+  "domain": "no_sensitive",
+  "text": "Form W-4 tip: if box 2(c) is checked, use the lower table. Enter your SSN as it appears on your card, in the format XXX-XX-XXXX. Do not send your return to this address. See Publication 15-T, pages 11 through 13, and Form 1040-ES.",
+  "sensitive": []
+ },
+ {
+  "id": "a-109",
+  "domain": "no_sensitive",
+  "text": "MEETING AGENDA\n1. Approve minutes of 10/14/2026\n2. Budget amendment, $2,450,000 for Phase 3 of the Jefferson Avenue bridge\n3. Ordinance 2026-118, short-term rentals\n4. Public comment, 3 minutes per speaker\n5. Adjourn\nCouncil chambers, City Hall, second floor",
+  "sensitive": []
+ },
+ {
+  "id": "a-110",
+  "domain": "no_sensitive",
+  "text": "# config.sample.yaml\ndatabase:\n  host: localhost\n  port: 5432\n  password: ${DB_PASSWORD}\napi_key: YOUR_API_KEY_HERE\ntimeout_ms: 30000\nbind: 0.0.0.0\nfeature_flags: [beta_search, dark_mode]",
+  "sensitive": []
+ },
+ {
+  "id": "a-111",
+  "domain": "no_sensitive",
+  "text": "Dosing reminder for staff: adult acetaminophen max 3,000 mg/day outpatient. Pediatric ibuprofen 10 mg/kg q6-8h. Normal BP under 120/80. Codes I10, E11.9 and J18.9 were updated in the 2027 code set. No changes to CPT 99213 or 99214.",
+  "sensitive": []
+ },
+ {
+  "id": "a-112",
+  "domain": "no_sensitive",
+  "text": "BOM rev F\npos  part          qty  desc\n10   770-4421-09   4    hex bolt M8x40\n20   770-4421-11   8    washer M8\n30   212-88-0094B  1    motor bracket, left\n40   SKU 5512093377  1  harness 600 mm\nTorque 24 Nm. Drawing 2026-DWG-00871.",
+  "sensitive": []
+ },
+ {
+  "id": "a-113",
+  "domain": "no_sensitive",
+  "text": "ugh the build is red again. test_rounding fails at line 212, expected 1099.50 got 1099.49. its the float thing. pinning numpy to 1.26.4 fixed it on my branch, sha 4be91d7. can someone rerun job 88120374?",
+  "sensitive": []
+ },
+ {
+  "id": "a-114",
+  "domain": "no_sensitive",
+  "text": "Flight options for the offsite\nUA 1182 dep 07:15 arr 10:02 $318\nDL 455 dep 09:40 arr 12:31 $287\nAA 2209 dep 13:05 arr 15:58 $264\nHotel block is 22 rooms at the Marriott, $179 a night, cutoff January 8. Pick one by Friday please.",
+  "sensitive": []
+ },
+ {
+  "id": "a-115",
+  "domain": "no_sensitive",
+  "text": "Savings rates as of November 1, 2026: balances under $10,000 earn 3.10% APY, $10,000 to $99,999.99 earn 3.65% APY, and $100,000 or more earn 4.05% APY. Rates can change at any time. Early withdrawal fee is 90 days of interest. Member FDIC.",
+  "sensitive": []
+ },
+ {
+  "id": "a-116",
+  "domain": "no_sensitive",
+  "text": "Warehouse counts 11/21\nbin A-01-03  qty 1200  lot 20260418\nbin A-01-04  qty 0     lot n/a\nbin C-12-07  qty 455   lot 20260902\nvariance -14 units, value $312.06, below the 0.5% threshold so no recount",
+  "sensitive": []
+ },
+ {
+  "id": "a-117",
+  "domain": "no_sensitive",
+  "text": "The new hire packet should include the handbook, the benefits summary, forms W-4 and I-9, and the parking map. Have the employee fill in name, date of birth, address and bank details on the portal, not on paper. Nothing should be emailed. Questions go to the HR help desk at extension 2200.",
+  "sensitive": []
+ },
+ {
+  "id": "a-118",
+  "domain": "no_sensitive",
+  "text": "Press release: The state Department of Transportation will close two lanes of I-95 between exits 41 and 44 from 9 p.m. to 5 a.m. starting March 2, 2027. Work is part of the $86.5 million Contract 2025-0339. Detours will use Route 1.",
+  "sensitive": []
+ },
+ {
+  "id": "a-119",
+  "domain": "no_sensitive",
+  "text": "for i in $(seq 1 10); do curl -o /dev/null -w \"%{http_code} %{time_total}\\n\" http://127.0.0.1:8080/ping; done\n200 0.004112\n200 0.003987\n503 0.000871\nlooks like the pool is capped at 8, max_connections=8 in the chart (helm 3.14.2)",
+  "sensitive": []
+ },
+ {
+  "id": "a-120",
+  "domain": "no_sensitive",
+  "text": "Recipe card for the potluck: 2 1/4 cups flour, 1 tsp baking soda, 3/4 cup brown sugar, 2 eggs. Bake at 375 for 9 to 11 minutes. Makes about 60. The Paris Baguette on 5th has gluten free ones for $2.95 each if you need them.",
+  "sensitive": []
+ }
+]
