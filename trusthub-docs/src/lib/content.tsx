@@ -18,7 +18,7 @@ export const content: Record<string, React.ReactNode> = {
   installation: (
     <>
       <H1>Installation</H1>
-      <P>The SDK is open source under Apache 2.0. It is not on PyPI yet, so do not install a package of that name from there. Get it <a href="https://github.com/smaan712gb/Trust-Hub">from GitHub</a>:</P>
+      <P>The SDK, gateway and console are open source under Apache 2.0. The SDK is not on PyPI yet, so do not install a package of that name from there. Get it <a href="https://github.com/smaan712gb/Trust-Hub">from GitHub</a>:</P>
       <Code>{`git clone https://github.com/smaan712gb/Trust-Hub
 cd Trust-Hub
 pip install ./trusthub-sdk`}</Code>

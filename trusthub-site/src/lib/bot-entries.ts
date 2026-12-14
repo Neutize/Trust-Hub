@@ -56,7 +56,7 @@ export const entries: Entry[] = [
   },
   {
     title: "Python SDK", also: "pip install pypi download library package developer code license apache command line",
-    answer: "The Python SDK and command line are open source under Apache 2.0. The code is on GitHub. It is not on PyPI yet.",
+    answer: "The Python SDK and command line are open source under Apache 2.0, like the gateway and the console. The code is on GitHub. The SDK is not on PyPI yet.",
     link: { label: "Code on GitHub", url: REPO_URL },
   },
   {

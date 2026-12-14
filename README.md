@@ -145,9 +145,9 @@ problems carry [cash prizes](PRIZES.md), $1,500 in total.
 
 ## License
 
-`trusthub-sdk`, with its benchmarks and examples, is under [Apache 2.0](trusthub-sdk/LICENSE). So is
-the skill in `skills/trust-hub` ([license](skills/trust-hub/LICENSE)). The console and the websites
-are here to read. They have no open-source license yet.
+Everything here is under [Apache 2.0](LICENSE): the SDK, the gateway, the console, the docs and the
+website. Use it, change it, run it for others. The license does not cover the name Universal Trust
+Hub: if you offer your own version, give it another name.
 
 ## Status
 
