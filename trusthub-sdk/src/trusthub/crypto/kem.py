@@ -11,6 +11,7 @@ from __future__ import annotations
 from cryptography.hazmat.primitives.asymmetric import mlkem
 
 from trusthub.constants import MLKEMLevel
+from trusthub.crypto.fips import refuse_outside_module
 from trusthub.crypto.keys import KeyPair
 from trusthub.exceptions import CryptoError, KeyGenerationError
 
@@ -29,6 +30,7 @@ _SEED_SIZE = 64
 
 
 def _kyber_py(level: MLKEMLevel):
+    refuse_outside_module("ML-KEM-512, or a key from before December 2026,")
     from kyber_py import ml_kem
 
     return {

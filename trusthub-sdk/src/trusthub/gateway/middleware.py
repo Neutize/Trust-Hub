@@ -106,7 +106,7 @@ class PolicyEnforcer:
                 metadata={"resource": resource, "rule": decision.matched_rule.name if decision.matched_rule else None},
             )
 
-        if decision.effect == PolicyEffect.DENY:
+        if decision.effect in (PolicyEffect.DENY, PolicyEffect.ASK):  # nobody to ask here
             if self._audit:
                 self._audit.log(
                     agent_did=agent_did,

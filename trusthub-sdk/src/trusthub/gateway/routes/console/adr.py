@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 from trusthub.adr.models import BehaviorEvent
 from trusthub.constants import BehaviorEventType, EntityType
 from trusthub.exceptions import AgentQuarantinedError
-from trusthub.gateway.routes.console.models import Identity, require_own_identity
+from trusthub.gateway.routes.console.models import Identity, note, require_own_identity
 
 router = APIRouter(prefix="/console/adr", tags=["console-adr"])
 
@@ -176,16 +178,18 @@ async def quarantine_identity(request: Request, body: QuarantineRequest):
     if not monitor:
         raise HTTPException(status_code=503, detail="ADR is not enabled")
     monitor.quarantine(body.identity_did, body.reason)
+    note(request, "agent stopped", agent=body.identity_did, reason=body.reason)
     return {"status": "quarantined", "identity_did": body.identity_did}
 
 
 @router.delete("/quarantine/{identity_did:path}")
-async def unquarantine_identity(request: Request, identity_did: str):
-    """Remove an identity from quarantine."""
-    monitor = request.app.state.behavior_monitor
-    if not monitor:
+async def unquarantine_identity(request: Request, identity_did: str, was_attack: bool = False):
+    """Let an identity act again. After an attack, its usual work is learned anew."""
+    responder = request.app.state.incident_responder
+    if not responder:
         raise HTTPException(status_code=503, detail="ADR is not enabled")
-    monitor.unquarantine(identity_did)
+    responder.release(identity_did, was_attack)
+    note(request, "agent released", agent=identity_did, was_attack=was_attack)
     return {"status": "unquarantined", "identity_did": identity_did}
 
 
@@ -226,4 +230,30 @@ async def resolve_incident(
     )
     if not result:
         raise HTTPException(status_code=404, detail="Incident not found")
+    note(request, "incident resolved", agent=result.alert.identity_did, incident=incident_id,
+         released=body.unquarantine)
     return result.model_dump(mode="json")
+
+
+class SlowMisuseRequest(BaseModel):
+    mode: Literal["off", "warn", "stop"]
+
+
+@router.get("/slow-misuse")
+async def slow_misuse(request: Request):
+    """What happens when an agent quietly leaves its usual work, and how many it has learned."""
+    responder = request.app.state.incident_responder
+    if not responder:
+        raise HTTPException(status_code=503, detail="ADR is not enabled")
+    return responder.slow.status()
+
+
+@router.put("/slow-misuse")
+async def set_slow_misuse(request: Request, body: SlowMisuseRequest):
+    """Choose between "off", "warn" and "stop"."""
+    responder = request.app.state.incident_responder
+    if not responder:
+        raise HTTPException(status_code=503, detail="ADR is not enabled")
+    responder.slow.mode = body.mode
+    note(request, "slow misuse setting", mode=body.mode)
+    return responder.slow.status()

@@ -206,7 +206,7 @@ export default function Home() {
             <div>
               <h2>An agent with an ID, in a few lines of Python</h2>
               <p className="soft" style={{ margin: "16px 0 20px" }}>
-                The SDK is open source under Apache 2.0. Read it, run our tests and improve it.
+                The SDK, gateway and console are open source under Apache 2.0. Read them, run our tests and improve them.
               </p>
               <a className="link" href={REPO_URL}>Get the code on GitHub</a>
             </div>
@@ -223,7 +223,7 @@ export default function Home() {
                 standardized in FIPS 204 and FIPS 203.
               </p>
               <p style={{ marginTop: 16, maxWidth: "64ch" }}>
-                They run in OpenSSL. The build we use is not a FIPS 140-3 validated module, and Trust
+                They run in OpenSSL. The build we host is not a FIPS 140-3 validated module, and Trust
                 Hub has not had an outside security audit. Runtime checks protect only the systems
                 where your software asks Trust Hub before it acts.
               </p>

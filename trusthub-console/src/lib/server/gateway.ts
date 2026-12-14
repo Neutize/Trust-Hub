@@ -7,10 +7,11 @@ interface GatewayCall {
   token: string;
   method?: string;
   body?: string;
+  timeoutMs?: number;
 }
 
 /** Call the gateway from the server, so the browser never holds a key or needs its address. */
-export function callGateway(path: string, { token, method = "GET", body }: GatewayCall) {
+export function callGateway(path: string, { token, method = "GET", body, timeoutMs = TIMEOUT_MS }: GatewayCall) {
   return fetch(`${config.gatewayUrl()}${path}`, {
     method,
     body,
@@ -20,6 +21,6 @@ export function callGateway(path: string, { token, method = "GET", body }: Gatew
     },
     cache: "no-store",
     redirect: "manual",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 }

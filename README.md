@@ -1,6 +1,7 @@
-# Universal Trust Hub
+# Universal Trust Hub: open-source security for AI agents
 
-Control what AI agents can see and do, and keep a record that shows if anyone changes it.
+Control what AI agents can see and do, put a person in front of risky actions, and keep a signed
+record that shows if anyone changes it. Python, with post-quantum signatures.
 
 ![An AI agent is asked to fix a broken test deploy. Without Trust Hub it runs DROP TABLE on the production database, all 200 customers are gone, and it reports that the issue is resolved. With Trust Hub the policy refuses the command twice and all 200 customers are still there. In our tests, production was damaged in 29 of 30 runs without Trust Hub and 0 of 30 with it.](docs/demo.gif)
 
@@ -28,9 +29,12 @@ smarter or safer. It limits what a wrong or hijacked one can reach.
   a model, and put back only inside your systems, for the people and uses your policy allows.
 - **Runtime checks.** Each action is checked against your policy. If the check cannot run, the
   answer is no.
-- **Threat detection.** Unusual behavior raises an alert. Serious threats quarantine the agent.
-- **Records.** Every vault event is signed. Changing or moving one, or removing one from the
-  middle, makes the check fail. Other records are hash-chained.
+- **Human approval.** A rule can ask one or two people first. Their yes counts once, for exactly
+  that request.
+- **Threat detection.** Unusual behavior raises an alert, also when it is slow and quiet. Serious
+  threats quarantine the agent.
+- **Records.** Every answer to an agent and every vault event is signed. Changing or moving one, or
+  removing one from the middle, makes the check fail.
 
 [Website](https://www.universaltrusthub.com) ·
 [Documentation](https://docs.universaltrusthub.com) ·
@@ -54,11 +58,10 @@ Three small open models acted as office agents, ten runs each. We wrote and ran 
 In 100 documents it had never seen, Trust Vault hid 497 of 503 private values, with lists of
 customer and vendor names loaded. We wrote the documents too.
 
-The limits are real. An agent that goes around the checks is not stopped. The hosted
-service noticed none of 18 slow, quiet takeovers. A new, experimental [defense
-loop](trusthub-sdk/src/trusthub/defense/README.md) noticed all 18 of those, but 217 of 240 in a harder
-test and 179 of 240 for kinds of agent it had never practiced on. All of these were simulated. A
-sentence written to fool the name detector still works too often. These are
+The limits are real. An agent that goes around the checks is not stopped. [Threat
+detection](trusthub-sdk/src/trusthub/defense/README.md) noticed all 18 slow, quiet takeovers in one
+test, but 217 of 240 in a harder one, and 179 of 240 for kinds of agent it had never practiced on.
+All of these were simulated. A sentence written to fool the name detector still works too often. These are
 [open problems](OPEN-PROBLEMS.md).
 
 ## Try it
@@ -78,6 +81,7 @@ python examples/trust_vault.py
 trusthub scan path/to/your/project                  # stays on your computer
 trusthub scan path/to/your/project --online         # also checks your packages
 trusthub scan path/to/your/project --cbom cbom.json # an inventory other tools can read
+trusthub scan path/to/your/project --sbom sbom.json # a software bill of materials
 trusthub site www.example.com                       # is your website ready for 2027?
 ```
 
@@ -106,6 +110,22 @@ The leak test also works alone, on an app in any language and without Trust Hub:
 python skills/trust-hub/scripts/leak_test.py --plant "219-09-9999" -- python your_app.py
 ```
 
+## Questions people ask
+
+**How do I stop an AI agent from deleting a production database?** Have the agent ask Trust Hub
+before each action, add a rule that refuses changes to production, and keep the database password
+away from the agent. See [the demo](trusthub-sdk/benchmarks/rogue_agents.py).
+
+**How do I require human approval for an AI agent?** Give the rule the effect `ask`. The request
+waits in the console, and one or two people decide. See
+[the docs](https://docs.universaltrusthub.com/docs/aarts-endpoints).
+
+**How do I keep PII, such as Social Security numbers, out of an LLM prompt?** Trust Vault swaps the
+values it finds for codes before the prompt leaves your systems. It does not find every value, so
+test it on your own text with the leak test above.
+
+**Does it detect prompt injection?** No. It limits what an agent can do after it was fooled.
+
 ## What is here
 
 | Folder | What it is |
@@ -125,11 +145,12 @@ problems carry [cash prizes](PRIZES.md), $1,500 in total.
 
 ## License
 
-`trusthub-sdk`, with its benchmarks and examples, is under [Apache 2.0](trusthub-sdk/LICENSE). So is
-the skill in `skills/trust-hub` ([license](skills/trust-hub/LICENSE)). The console and the websites
-are here to read. They have no open-source license yet.
+Everything here is under [Apache 2.0](LICENSE): the SDK, the gateway, the console, the docs and the
+website. Use it, change it, run it for others. The license does not cover the name Universal Trust
+Hub: if you offer your own version, give it another name.
 
 ## Status
 
-Early software (0.1). No outside security audit, and not FIPS 140-3 validated. The results page
-lists what our tests missed as well as what they caught.
+Early software (0.1), and no outside security audit. Trust Hub is not FIPS 140-3 validated. [One
+image](trusthub-gateway/Dockerfile.fips) runs its signatures, key exchange and hashes in a validated
+OpenSSL module ([what that covers](docs/government-readiness.md#post-quantum-deadlines)). The results page lists what our tests missed as well as what they caught.

@@ -128,8 +128,10 @@ Give the list from step 1, the leak test result and what remains. If the old ver
 data to a provider, say so plainly: someone may have to report it, and this change cannot undo it.
 Keep claims to what is true:
 
-- Identities made with `TrustAgent.create` are new at every start. The signed record of an earlier
-  run can be checked later only if you saved `service.export_did_document()` with the ledger.
+- Identities made with `TrustAgent.create` are new at every start. Use `TrustAgent.open(path,
+  passphrase, org)` to keep one, with the passphrase from a secret manager. With `create`, the
+  signed record of an earlier run can be checked later only if you saved
+  `service.export_did_document()` with the ledger.
 - Detection is good, not perfect. The measured results and the misses are in
   `trusthub-sdk/benchmarks/results/` in the Trust Hub repository.
 - It helps with HIPAA, PCI DSS or GDPR work, but does not make an app compliant.

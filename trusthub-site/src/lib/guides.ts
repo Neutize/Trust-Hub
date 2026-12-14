@@ -142,7 +142,7 @@ export const guides: Guide[] = [
         heading: "An approved algorithm is not a validated product",
         paragraphs: [
           "FIPS 203 and FIPS 204 describe algorithms. FIPS 140-3 is a separate program in which a laboratory tests a specific cryptographic module. Software can use ML-DSA and still not be validated, so ask a vendor for the module's certificate number.",
-          "Trust Hub uses ML-DSA and ML-KEM through OpenSSL. The build we use is not a FIPS 140-3 validated module.",
+          "Trust Hub uses ML-DSA and ML-KEM through OpenSSL. The build we host is not a FIPS 140-3 validated module.",
         ],
       },
       {
@@ -283,6 +283,8 @@ export const guides: Guide[] = [
           "Gives each agent its own ID, and a key that can only speak for that agent.",
           "Checks each action against your rules: which agent, which action, which resource. If the check fails, the answer is no.",
           "Hides the Social Security numbers, case numbers and names it finds before text reaches a model, with the Python toolkit on your own servers.",
+          "Asks one or two people before the actions you choose. A yes counts once, for exactly that request.",
+          "Signs every answer, approval and rule change in a record you can export and check yourself.",
           "Quarantines an agent, so every later check is refused until a person releases it.",
         ],
       },
@@ -290,9 +292,9 @@ export const guides: Guide[] = [
         heading: "What is missing",
         list: [
           "No FedRAMP or GovRAMP authorization for the hosted service. You can run the gateway inside your own environment, and your own approval process still applies.",
-          "The cryptography is not FIPS 140-3 validated, and there has been no outside security audit.",
-          "The console has no approval step for a person yet. The toolkit has one for putting hidden values back.",
-          "The hosted service keeps its answers to agents as activity, not yet in the tamper-evident log.",
+          "The hosted service does not use FIPS 140-3 validated cryptography. An image for your own servers runs signatures, key exchange and hashes in a validated OpenSSL module. There has been no outside security audit.",
+          "The console has no accounts for single people. An approval is tied to a key and a name, so give each approver their own key.",
+          "The signed record proves the most if you keep receipts outside the service. Without one, whoever runs the server could write a new record.",
           "Trust Hub only controls actions that are sent to it for a check.",
         ],
       },
@@ -333,7 +335,8 @@ export const guides: Guide[] = [
         heading: "What Trust Hub does today",
         list: [
           "Access: each agent has its own ID and key, and rules say which agent may do which action on which resource.",
-          "Guardrails: make a production database read-only, or refuse payments from every agent except one. If the check fails, the answer is no.",
+          "Guardrails: make a production database read-only, or refuse payments from every agent except one, or ask two people before each one. If the check fails, the answer is no.",
+          "Records: every answer, approval and rule change is signed, in a record you can export and check yourself.",
           "Data: hides the account, card and Social Security numbers it finds before text reaches a model, with the Python toolkit on your own servers.",
           "Monitoring: unusual behavior raises an alert, and a serious threat quarantines the agent.",
         ],
@@ -341,8 +344,8 @@ export const guides: Guide[] = [
       {
         heading: "What is missing",
         list: [
-          "The console has no approval step for a person yet. The toolkit has one for putting hidden values back.",
-          "The hosted service keeps its answers to agents as activity, not yet in the tamper-evident log. It is not a books-and-records archive.",
+          "The console has no accounts for single people. An approval is tied to a key and a name, so give each approver their own key.",
+          "The signed record proves the most if you keep receipts outside the service. It is not a books-and-records archive.",
           "No SOC 2 report, no outside security audit and no FIPS 140-3 validation.",
           "Trust Hub does not judge whether a model's advice, trade or credit decision is right or fair.",
         ],

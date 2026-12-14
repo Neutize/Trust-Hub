@@ -22,6 +22,7 @@ from trusthub.adr import detector, models, responder
 from trusthub.adr.detector import BehaviorMonitor
 from trusthub.adr.models import BehaviorEvent
 from trusthub.adr.responder import IncidentResponder
+from trusthub.adr.slow import SlowMisuse
 from trusthub.constants import BehaviorEventType, EntityType
 
 
@@ -52,7 +53,7 @@ TAKEOVERS = {
 START = SimulatedTime.current
 
 
-def simulate(n: int, days: int) -> dict:
+def simulate(n: int, days: int, slow: bool) -> dict:
     """One agent: ``days`` of ordinary work, then a takeover for half of them."""
     for module in (detector, models, responder):
         module.datetime = SimulatedTime
@@ -65,7 +66,7 @@ def simulate(n: int, days: int) -> dict:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         monitor = BehaviorMonitor(path=Path(temp) / "agent.db")
         monitor._conn.execute("PRAGMA synchronous=OFF")  # speed only
-        respond = IncidentResponder(monitor)
+        respond = IncidentResponder(monitor, slow=SlowMisuse(monitor) if slow else None)
 
         def act(at: datetime, resource: str, action: str):
             SimulatedTime.current = at
@@ -113,10 +114,12 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--out", type=Path, default=Path("false_alarms.json"))
+    parser.add_argument("--without-slow", action="store_true", help="as before December 14, 2026")
     options = parser.parse_args()
     agents = []
     with ProcessPoolExecutor(options.workers) as pool:
-        for agent in pool.map(simulate, range(options.agents), [options.days] * options.agents):
+        for agent in pool.map(simulate, range(options.agents), [options.days] * options.agents,
+                              [not options.without_slow] * options.agents):
             agents.append(agent)
             print(len(agents), agent["style"], agent["alerts"], agent["takeover"], flush=True)
 

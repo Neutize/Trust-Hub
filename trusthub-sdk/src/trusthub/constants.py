@@ -99,6 +99,7 @@ class PolicyEffect(str, Enum):
     ALLOW = "allow"
     DENY = "deny"
     AUDIT_ONLY = "audit_only"
+    ASK = "ask"  # allowed once a person approves. Code that cannot ask has to refuse
 
 
 # Ledger defaults
@@ -244,6 +245,7 @@ class AARTSDecision(str, Enum):
     DENY = "deny"
     MODIFY = "modify"
     QUARANTINE = "quarantine"
+    NEEDS_APPROVAL = "needs_approval"  # not yet: a person has to say yes first
 
 
 # AARTS defaults — deny-by-default on engine failure

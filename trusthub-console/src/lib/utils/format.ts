@@ -32,3 +32,9 @@ export function trustBgColor(score: number): string {
   if (score >= 0.4) return "bg-trust-medium";
   return "bg-trust-low";
 }
+
+/** Show characters that are invisible or reverse the text, so nobody approves something else than they read. */
+export function visible(text: string): string {
+  return text.replace(/[\p{Cf}\p{Zl}\p{Zp}\p{Co}\p{Cn}ᅟᅠㅤﾠ]|(?![\n\t])\p{Cc}/gu, (c) =>
+    `[U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`);
+}

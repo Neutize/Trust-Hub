@@ -33,6 +33,9 @@ class AARTSAdapter:
         session_id: str | None = None,
         payload: dict | None = None,
         metadata: dict[str, str] | None = None,
+        details: str = "",
+        approval_id: str | None = None,
+        key_id: str = "",
     ) -> AARTSResponse:
         """Check a request through the AARTS protocol.
 
@@ -47,6 +50,9 @@ class AARTSAdapter:
             resource=resource,
             action=action,
             metadata=metadata or {},
+            details=details,
+            approval_id=approval_id,
+            key_id=key_id,
         )
         request = AARTSRequest(
             context=context,
@@ -64,6 +70,9 @@ class AARTSAdapter:
         session_id: str | None = None,
         payload: dict | None = None,
         metadata: dict[str, str] | None = None,
+        details: str = "",
+        approval_id: str | None = None,
+        key_id: str = "",
     ) -> AARTSResponse:
         """Check and enforce — raises AARTSPolicyViolationError on deny.
 
@@ -78,8 +87,11 @@ class AARTSAdapter:
             session_id=session_id,
             payload=payload,
             metadata=metadata,
+            details=details,
+            approval_id=approval_id,
+            key_id=key_id,
         )
-        if response.decision in (AARTSDecision.DENY, AARTSDecision.QUARANTINE):
+        if response.decision not in (AARTSDecision.ALLOW, AARTSDecision.MODIFY):
             raise AARTSPolicyViolationError(
                 f"AARTS {response.decision.value}: {response.reason}"
             )

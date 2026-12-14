@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from trusthub.constants import ResponseAction, ThreatSeverity
 from trusthub.adr.detector import BehaviorMonitor, one_at_a_time
 from trusthub.adr.models import BehaviorEvent, IncidentRecord, ThreatAlert
+from trusthub.adr.slow import SlowMisuse
 
 
 class IncidentResponder:
@@ -18,8 +19,10 @@ class IncidentResponder:
     database, so they survive a restart.
     """
 
-    def __init__(self, monitor: BehaviorMonitor) -> None:
+    def __init__(self, monitor: BehaviorMonitor, slow: SlowMisuse | None = None) -> None:
+        """``slow`` also looks for agents that quietly leave their usual work over days."""
         self._monitor = monitor
+        self.slow = slow
         self._conn = monitor._conn
         self._lock = monitor._lock
         self._conn.executescript("""
@@ -52,6 +55,11 @@ class IncidentResponder:
         Raises AgentQuarantinedError if the identity is quarantined.
         """
         alert = self._monitor.record_event(event)
+        slow = self.slow.see(event) if self.slow else None
+        if slow:
+            self._monitor._persist_alert(slow)
+            if alert is None or slow.recommended_action == ResponseAction.QUARANTINE:
+                alert = slow
         if alert is None:
             return None
         return self.auto_respond(alert, can_block=can_block)
@@ -169,8 +177,15 @@ class IncidentResponder:
         })
         self._save(resolved)
         if unquarantine:
-            self._monitor.unquarantine(incident.alert.identity_did)
+            self.release(incident.alert.identity_did)
         return resolved
+
+    @one_at_a_time
+    def release(self, identity_did: str, was_attack: bool = False) -> None:
+        """A person lets an identity act again. After an attack, its work is learned anew."""
+        self._monitor.unquarantine(identity_did)
+        if self.slow:
+            self.slow.release(identity_did, was_attack)
 
     def _save(self, incident: IncidentRecord) -> None:
         self._conn.execute(

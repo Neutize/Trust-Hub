@@ -38,14 +38,23 @@ def scan(
     cbom: Path | None = typer.Option(
         None, help="Save the cryptography as a CycloneDX bill of materials"
     ),
+    sbom: Path | None = typer.Option(
+        None, help="Save the packages from the lock files as a software bill of materials"
+    ),
+    sbom_version: str = typer.Option("unversioned", help="The version to write in it"),
 ):
     """Find old cryptography, and with --online packages that are known to be attacked."""
     import json
     from collections import Counter
+    from datetime import datetime, timezone
 
-    from trusthub.scan import Found, bill_of_materials, report
+    from trusthub.scan import Found, bill_of_materials, installed, parts_list, report
 
     result = report(folder, online)
+    if sbom:
+        parts = parts_list(installed(folder), folder.resolve().name, sbom_version,
+                           datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        sbom.write_text(json.dumps(parts, indent=1), encoding="utf-8")
     if cbom:
         materials = bill_of_materials([Found(**f) for f in result["cryptography"]])
         cbom.write_text(json.dumps(materials, indent=1), encoding="utf-8")
@@ -89,6 +98,54 @@ def site(hosts: list[str] = typer.Argument(..., help="Such as www.example.com"))
             typer.echo(f"    {line}")
         problems = problems or bool(result.old_authorities) or not result.post_quantum
     raise typer.Exit(1 if problems else 0)
+
+
+@app.command()
+def decisions(
+    file: Path = typer.Argument(..., exists=True, help="The exported record"),
+    key: str = typer.Option("", help="The gateway's public key, from its /signing-key address"),
+    receipt: list[Path] = typer.Option([], exists=True, help="Receipts you kept"),
+):
+    """Check that nobody changed a decision record. Works offline."""
+    import json
+
+    from trusthub.audit.decisions import Seal, verify_lines
+    from trusthub.exceptions import LedgerIntegrityError
+
+    try:
+        receipts = [Seal(**json.loads(p.read_text(encoding="utf-8"))) for p in receipt]
+    except (ValueError, TypeError):
+        raise typer.BadParameter("This is not a receipt", param_hint="--receipt") from None
+    try:
+        with file.open(encoding="utf-8") as lines:
+            report = verify_lines(lines, key or None, receipts)
+    except LedgerIntegrityError as e:
+        typer.echo(f"NOT GENUINE: {e}")
+        raise typer.Exit(1) from None
+    typer.echo(f"Genuine: entries {report.first} to {report.last}, signed {report.sealed_at}")
+    if report.first > 1:
+        typer.echo(f"    Entries before {report.first} are not in this record.")
+    if not key:
+        typer.echo(f"    Compare this key with the gateway's /signing-key: {report.public_key}")
+    if not receipts:
+        typer.echo("    Without a receipt you kept, newer entries could be missing at the end, or"
+                   " the whole record could be rewritten by whoever runs the gateway.")
+
+
+@app.command()
+def fips():
+    """Check whether this program runs on the FIPS 140-3 validated OpenSSL module."""
+    from trusthub.crypto.fips import CERTIFICATE, VALIDATED, problems
+
+    found = problems()
+    for problem in found:
+        typer.echo(f"NOT VALIDATED: {problem}")
+    if found:
+        raise typer.Exit(1)
+    typer.echo(f"Signatures, key exchange and hashes run in OpenSSL FIPS provider {VALIDATED}.")
+    typer.echo(f"    Certificate: {CERTIFICATE}")
+    typer.echo("    Trust Hub itself is not validated. AES-GCM encryption is not an approved service"
+               " here: its nonces come from outside the module.")
 
 
 @app.command()

@@ -5,6 +5,7 @@ import type {
   MonitoredIdentity,
   QuarantinedIdentity,
   Incident,
+  SlowMisuse,
 } from "../types/adr";
 
 export const adrApi = {
@@ -33,10 +34,14 @@ export const adrApi = {
       { identity_did: identityDid, reason },
     ),
 
-  unquarantineIdentity: (identityDid: string) =>
+  unquarantineIdentity: (identityDid: string, wasAttack = false) =>
     apiClient.del<{ status: string; identity_did: string }>(
-      `/console/adr/quarantine/${encodeURIComponent(identityDid)}`,
+      `/console/adr/quarantine/${encodeURIComponent(identityDid)}?was_attack=${wasAttack}`,
     ),
+
+  getSlowMisuse: () => apiClient.get<SlowMisuse>("/console/adr/slow-misuse"),
+  setSlowMisuse: (mode: SlowMisuse["mode"]) =>
+    apiClient.put<SlowMisuse>("/console/adr/slow-misuse", { mode }),
 
   listIncidents: (params?: { identity_did?: string; limit?: number }) =>
     apiClient.get<{ incidents: Incident[]; total: number }>(

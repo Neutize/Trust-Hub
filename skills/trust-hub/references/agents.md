@@ -76,6 +76,9 @@ pay(**real["arguments"])
 - The approval covers exactly this content, in this session, once, for 15 minutes. If the call
   changes after approval, the restore is refused. That is the point, so do not work around it
   by approving automatically.
+- If the app already asks a Trust Hub gateway for a check before each action, a rule with the effect
+  `ask` is the third choice: the check answers `needs_approval`, a person decides in the console,
+  and the same check with that `approval_id` then says yes once.
 - `TrustVault(..., approvals_required=2)` asks for two different people. Use it for payments and
   production changes.
 - `approve` needs the person's own identity. Create a `human` identity for each signed-in user

@@ -22,8 +22,10 @@ async function handle(req: NextRequest) {
       token,
       method: req.method,
       body,
+      timeoutMs: path.endsWith("/export") ? 300_000 : undefined,
     });
-    return new NextResponse(await res.text(), {
+    // Passed on as it comes: an exported record can be very large
+    return new NextResponse(res.body, {
       status: res.status,
       headers: {
         "Content-Type": res.headers.get("content-type") || "application/json",

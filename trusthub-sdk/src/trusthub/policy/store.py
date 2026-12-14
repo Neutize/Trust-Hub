@@ -50,6 +50,13 @@ class PolicyStore:
                 value TEXT NOT NULL
             );
         """)
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(policy_rules)")}
+        if "approvals" not in columns:  # a file from before December 2026
+            # How many people have to approve; 0 if nobody is asked. Such a rule is saved as
+            # "deny", so an older version that reads the file refuses instead of failing
+            conn.execute(
+                "ALTER TABLE policy_rules ADD COLUMN approvals INTEGER NOT NULL DEFAULT 0"
+            )
         # Deleting the last rule must not turn a "refuse by default" policy back into none
         for table in ("policy_rules", "policy_roles", "policy_bindings"):
             conn.execute(
@@ -74,11 +81,15 @@ class PolicyStore:
 
     def add_rule(self, rule: PolicyRule) -> None:
         """Add or replace a policy rule."""
+        asks = rule.effect == PolicyEffect.ASK
+        effect = PolicyEffect.DENY if asks else rule.effect
         conn = self._connect()
         conn.execute(
-            "INSERT OR REPLACE INTO policy_rules (name, subject, action, resource, effect, priority) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (rule.name, rule.subject, rule.action, rule.resource, rule.effect.value, rule.priority),
+            "INSERT OR REPLACE INTO policy_rules"
+            " (name, subject, action, resource, effect, priority, approvals)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (rule.name, rule.subject, rule.action, rule.resource, effect.value,
+             rule.priority, rule.approvals if asks else 0),
         )
         conn.commit()
         conn.close()
@@ -95,12 +106,13 @@ class PolicyStore:
         """List all stored rules."""
         conn = self._connect()
         rows = conn.execute(
-            "SELECT name, subject, action, resource, effect, priority FROM policy_rules"
+            "SELECT name, subject, action, resource, effect, priority, approvals FROM policy_rules"
         ).fetchall()
         conn.close()
         return [
             PolicyRule(name=r[0], subject=r[1], action=r[2], resource=r[3],
-                      effect=PolicyEffect(r[4]), priority=r[5])
+                      effect=PolicyEffect.ASK if r[6] else PolicyEffect(r[4]),
+                      priority=r[5], approvals=r[6] or 1)
             for r in rows
         ]
 

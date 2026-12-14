@@ -9,8 +9,10 @@ Three signals, each compared with the agent's own past:
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 DAY = 86_400.0
 LEARN_DAYS = 3  # no alarms while the first days of work are learned
@@ -18,6 +20,10 @@ LEARN_EVENTS = 30
 PROBATION_DAYS = 14  # how long new things in a newly used area keep counting as new
 MAX_GROWTH = 1.25  # how fast "usual" may grow in a day, so it cannot be moved quietly
 MAX_PLACES = 5_000  # remembered per area
+MAX_ALL_PLACES = 20_000  # and per agent
+MAX_AREAS = 2_000
+SWARM = 5  # this many agents entering one new area in a day is worth a look
+MAX_NEW_AREAS = 20_000
 
 _LAST_PART = re.compile(r"[/:][^/:]*$")
 
@@ -25,6 +31,12 @@ _LAST_PART = re.compile(r"[/:][^/:]*$")
 def area(place: str) -> str:
     """``/finance/report-7`` is in ``/finance``, ``db:customers`` in ``db``."""
     return _LAST_PART.sub("", place) or place
+
+
+@lru_cache(maxsize=10_000)
+def _short(name: str) -> int:
+    """Names are kept as 8 bytes: smaller, and the saved file does not list what was used."""
+    return int.from_bytes(hashlib.sha256(name.encode("utf-8", "replace")).digest()[:8], "big")
 
 
 @dataclass(frozen=True)
@@ -63,7 +75,7 @@ LIMITS = {
 @dataclass
 class _Area:
     first_day: int
-    places: set[str] = field(default_factory=set)
+    places: set[int] = field(default_factory=set)
     events: int = 0
     new: int = 0
 
@@ -73,7 +85,8 @@ class Watcher:
 
     def __init__(self, rules: Rules | None = None) -> None:
         self.rules = rules or Rules()
-        self._areas: dict[str, _Area] = {}
+        self._areas: dict[int, _Area] = {}
+        self._places = 0
         self._start_day: int | None = None
         self._day = 0
         self._last = 0.0
@@ -83,6 +96,35 @@ class Watcher:
         self._usual_new = self._usual_volume = self._usual_burst = 0.0  # days without an alarm
         self._alarm_today = False
         self.entered: str | None = None  # the area the last action opened for the first time
+
+    @property
+    def learned(self) -> bool:
+        """Whether it has seen enough to raise alarms."""
+        days = self._day - self._start_day if self._start_day is not None else 0
+        return days >= LEARN_DAYS and self._events >= LEARN_EVENTS
+
+    def forgive(self) -> None:
+        """A person found nothing wrong. What the agent did counts as its usual work."""
+        self._new = self._volume = self._burst = self._refused = 0.0
+        self._alarm_today = False
+
+    def dump(self) -> dict:
+        """Everything it has learned, as plain JSON types."""
+        return {
+            "numbers": {name: getattr(self, name) for name in _NUMBERS},
+            "areas": {str(k): [a.first_day, a.events, a.new, sorted(a.places)]
+                      for k, a in self._areas.items()},
+        }
+
+    @classmethod
+    def load(cls, data: dict, rules: Rules | None = None) -> Watcher:
+        watcher = cls(rules)
+        for name in _NUMBERS:
+            setattr(watcher, name, data["numbers"][name])
+        for key, (first_day, events, new, places) in data["areas"].items():
+            watcher._areas[int(key)] = _Area(first_day, set(places), events, new)
+            watcher._places += len(places)
+        return watcher
 
     def see(self, at: float, place: str, refused: bool = False) -> str | None:
         """Record one action. Returns why it is suspicious, or None."""
@@ -104,7 +146,7 @@ class Watcher:
         self._peak_volume = max(self._peak_volume, self._volume)
         self._peak_burst = max(self._peak_burst, self._burst)
 
-        if day - self._start_day < LEARN_DAYS or self._events < LEARN_EVENTS:
+        if not self.learned:
             self.entered = None
             return None
         reason = None
@@ -121,16 +163,20 @@ class Watcher:
 
     def _newness(self, place: str, day: int) -> float:
         name = area(place)
-        known = self._areas.get(name)
+        key, place_key = _short(name), _short(place)
+        known = self._areas.get(key)
         self.entered = name if known is None else None
         if known is None:
-            known = self._areas[name] = _Area(day)
+            if len(self._areas) >= MAX_AREAS:
+                return 1.0
+            known = self._areas[key] = _Area(day)
         known.events += 1
-        if place in known.places:
+        if place_key in known.places:
             return 0.0
         known.new += 1
-        if len(known.places) < MAX_PLACES:
-            known.places.add(place)
+        if len(known.places) < MAX_PLACES and self._places < MAX_ALL_PLACES:
+            known.places.add(place_key)
+            self._places += 1
         learned_at_start = known.first_day - (self._start_day or 0) < LEARN_DAYS
         if not learned_at_start and day - known.first_day < PROBATION_DAYS:
             return 1.0
@@ -155,3 +201,35 @@ class Watcher:
         self._day = day
         self._peak_new = self._peak_volume = self._peak_burst = 0.0
         self._alarm_today = False
+
+
+_NUMBERS = (
+    "_start_day", "_day", "_last", "_events", "_new", "_volume", "_burst", "_refused",
+    "_peak_new", "_peak_volume", "_peak_burst", "_usual_new", "_usual_volume", "_usual_burst",
+    "_alarm_today",
+)
+
+
+class Swarm:
+    """Several agents may each take too little to be noticed."""
+
+    def __init__(self) -> None:
+        self._entered: dict[str, dict[str, float]] = {}
+
+    def see(self, name: str, agent: str, at: float) -> int:
+        """An agent used an area for the first time. How many did within a day, or 0.
+
+        Only the agent that makes it ``SWARM`` gets an answer, so one swarm is one warning.
+        """
+        recent = {a: t for a, t in self._entered.get(name, {}).items() if at - t < DAY}
+        warned = len(recent) >= SWARM
+        recent[agent] = at
+        self._entered[name] = recent
+        if len(self._entered) > MAX_NEW_AREAS:
+            self._entered = {n: a for n, a in self._entered.items() if at - max(a.values()) < DAY}
+            while len(self._entered) > MAX_NEW_AREAS // 2:
+                self._entered.pop(next(iter(self._entered)))
+        return len(recent) if len(recent) >= SWARM and not warned else 0
+
+    def agents(self, name: str) -> list[str]:
+        return sorted(self._entered.get(name, ()))

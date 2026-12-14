@@ -36,7 +36,8 @@ export interface AARTSCheckRequest {
 
 export interface AARTSCheckResponse {
   request_id: string;
-  decision: "allow" | "deny" | "modify" | "quarantine";
+  decision: "allow" | "deny" | "modify" | "quarantine" | "needs_approval";
+  approval_id: string | null;
   reason: string;
   modified_payload: Record<string, unknown> | null;
   alerts: string[];

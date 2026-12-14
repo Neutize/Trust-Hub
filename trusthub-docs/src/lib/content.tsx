@@ -18,7 +18,7 @@ export const content: Record<string, React.ReactNode> = {
   installation: (
     <>
       <H1>Installation</H1>
-      <P>The SDK is open source under Apache 2.0. It is not on PyPI yet, so do not install a package of that name from there. Get it <a href="https://github.com/smaan712gb/Trust-Hub">from GitHub</a>:</P>
+      <P>The SDK, gateway and console are open source under Apache 2.0. The SDK is not on PyPI yet, so do not install a package of that name from there. Get it <a href="https://github.com/smaan712gb/Trust-Hub">from GitHub</a>:</P>
       <Code>{`git clone https://github.com/smaan712gb/Trust-Hub
 cd Trust-Hub
 pip install ./trusthub-sdk`}</Code>
@@ -116,6 +116,8 @@ config = GatewayConfig(
         ["TRUSTHUB_SECURITY_LEVEL", "3", "Default NIST security level"],
         ["TRUSTHUB_GATEWAY_HOST", "127.0.0.1", "Gateway bind address"],
         ["TRUSTHUB_GATEWAY_PORT", "8700", "Gateway port"],
+        ["TRUSTHUB_KEY_PASSPHRASE", "a random one in the data folder", "Encrypts the key that signs decision records. Set it before the first start, and keep it the same"],
+        ["TRUSTHUB_REQUIRE_FIPS", "off", "Set to 1, the gateway starts only if it runs on the validated FIPS module"],
       ]} />
     </>
   ),
@@ -142,6 +144,8 @@ agent = TrustAgent.create(
 
 print(agent.did)               # did:trusthub:acme:7Ks9r...
 print(agent.did_document)      # Full DID Document`}</Code>
+      <P>An identity made with <code>create</code> lasts as long as your program runs. To keep the same one after a restart, use <code>open</code>. It saves the keys in a file encrypted with your passphrase, which belongs in a secret manager.</P>
+      <Code>{`agent = TrustAgent.open("agent.db", passphrase, org="acme")  # new the first time, then always the same`}</Code>
       <H2>Resolving DIDs</H2>
       <Code>{`from trusthub import DIDResolver
 
@@ -156,7 +160,8 @@ print(doc.trust_hub.entity_type)  # "agent"`}</Code>
     <>
       <H1>Post-Quantum Cryptography</H1>
       <P>Trust Hub uses the post-quantum algorithms NIST standardized, which are designed to resist attacks from both classical and quantum computers.</P>
-      <P><strong>Current status:</strong> ML-DSA and ML-KEM-768 and 1024 run in OpenSSL, through the <code>cryptography</code> package. This replaced two pure-Python libraries in December 2026; keys and signatures made before then keep working. The build we ship is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.</P>
+      <P><strong>Current status:</strong> ML-DSA and ML-KEM-768 and 1024 run in OpenSSL, through the <code>cryptography</code> package. This replaced two pure-Python libraries in December 2026; keys and signatures made before then keep working. That build is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.</P>
+      <P><strong>On a validated module:</strong> for your own servers, <code>trusthub-gateway/Dockerfile.fips</code> builds a gateway whose signatures, key exchange and hashes run in the OpenSSL FIPS provider 3.5.9, <a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586">certificate 5586</a>. It refuses to start without it, and <code>trusthub fips</code> shows the check. Trust Hub itself is not validated. AES-GCM encryption does not count as an approved service there, because its nonces come from outside the module. The hosted service does not use this image.</P>
       <P>Two cases still use the older pure-Python libraries, which their authors describe as educational: ML-KEM-512, which no default setting selects, and signing with a secret key created before December 2026. Create a new identity to leave the second case behind.</P>
       <H2>Signing: ML-DSA (Dilithium)</H2>
       <P>All identity and credential signatures use ML-DSA (FIPS 204), the NIST-standardized lattice-based digital signature scheme.</P>
@@ -370,6 +375,11 @@ rule = PolicyRule(
 logger = AuditLogger("audit.db")
 is_valid, errors = verify_audit_chain(logger)
 print(f"Chain integrity: {is_valid}")`}</Code>
+      <H2>Signed Decision Record</H2>
+      <P>The gateway keeps a second, signed record: every answer to a runtime check, every approval, and every change to rules and quarantine. If an answer cannot be recorded, it is no. Calls through a self-hosted gateway&apos;s <code>/proxy</code> are not in it.</P>
+      <P>To check it yourself, export it on the console&apos;s Approvals page, or with <code>GET /console/aarts/decisions/export</code>. The key is at <code>/signing-key</code>. Get it once, from us or your own gateway, and keep it.</P>
+      <Code>{`trusthub decisions decisions.jsonl --key PUBLIC_KEY --receipt receipt.json`}</Code>
+      <P>A receipt is a signature over everything up to that moment. Save one outside Trust Hub from time to time. Without one, whoever runs the gateway could cut off the newest entries or write a new record. Up to 100 of the newest entries can be unsigned for up to a minute.</P>
     </>
   ),
   adr: (
@@ -391,7 +401,9 @@ print(f"Chain integrity: {is_valid}")`}</Code>
         ["Repeated refusals", "5 requests refused by policy in 5 minutes", "Medium"],
         ["Rate abuse", "Over 100 events in 5 minutes, or far over the identity's usual rate if that is higher", "Medium"],
         ["Anomalous behavior", "Unusual volume, actions, resources or hours for this identity", "Medium"],
+        ["Slow, quiet misuse", "The agent keeps using things outside its usual work, a little at a time", "Medium, or your choice to stop it"],
       ]} />
+      <P>The check for slow misuse learns each agent for at least three days before it says anything. It warns once a day for each agent. On the console&apos;s ADR page you can let it quarantine agents instead, or turn it off. When you release an agent, say whether it was a false alarm: then the same work no longer counts against it. This check is new and was tested with simulated agents only.</P>
       <P>Anomaly scoring starts once an identity has at least 30 events spread over 5 separate five-minute periods. It is learned from events older than the last 5 minutes, and event history is kept for 30 days.</P>
       <H2>What Happens Next</H2>
       <Table headers={["Severity", "Response"]} rows={[
@@ -987,6 +999,11 @@ http://localhost:8700/console/               # your own gateway`}</Code>
 {"name": "protect production", "subject": "*", "resource": "db:production*", "effect": "deny", "priority": 200}
 {"name": "read production", "subject": "*", "action": "read", "resource": "db:production*", "effect": "allow", "priority": 300}`}</Code>
       <P>Send one request per rule, in this order. The rule with the highest priority that fits decides. A rule that refuses also fits other spellings, such as upper case. A rule that allows has to fit exactly.</P>
+      <H2>Example: ask a person before a payment</H2>
+      <Code>{`POST /console/policy/rules
+{"name": "everything else", "subject": "*", "effect": "allow", "priority": 0}
+{"name": "wire transfers", "subject": "*", "resource": "payment:*", "effect": "ask", "approvals": 2, "priority": 100}`}</Code>
+      <P><code>approvals</code> can be 1 or 2. See <a href="/docs/aarts-endpoints">AARTS endpoints</a> for what the agent gets back.</P>
     </>
   ),
   "audit-endpoints": (
@@ -1039,7 +1056,9 @@ http://localhost:8700/console/               # your own gateway`}</Code>
         ["GET", "/console/adr/profile/{did}", "Get behavioral profile for an identity"],
         ["GET", "/console/adr/quarantine", "List quarantined identities"],
         ["POST", "/console/adr/quarantine", "Manually quarantine an identity"],
-        ["DELETE", "/console/adr/quarantine/{did}", "Remove from quarantine"],
+        ["DELETE", "/console/adr/quarantine/{did}", "Remove from quarantine. Add ?was_attack=true or false to say what it was"],
+        ["GET", "/console/adr/slow-misuse", "The setting for slow misuse, and how many agents it has learned"],
+        ["PUT", "/console/adr/slow-misuse", "Set it to off, warn or stop"],
         ["GET", "/console/adr/incidents", "List incident records"],
         ["POST", "/console/adr/incidents/{id}/resolve", "Resolve an incident"],
       ]} />
@@ -1089,6 +1108,11 @@ http://localhost:8700/console/               # your own gateway`}</Code>
       <H1>AARTS Endpoints</H1>
       <Table headers={["Method", "Path", "Description"]} rows={[
         ["POST", "/console/aarts/check", "Check a request through AARTS engine"],
+        ["GET", "/console/aarts/approvals", "List requests that wait for a person, and the latest answers"],
+        ["POST", "/console/aarts/approvals/{id}", "Approve or refuse one request: person, approve"],
+        ["GET", "/console/aarts/decisions", "The signed decision record, newest first"],
+        ["GET", "/console/aarts/decisions/receipt", "A signature over everything up to now, to keep elsewhere"],
+        ["GET", "/console/aarts/decisions/export", "The whole record, for trusthub decisions"],
         ["GET", "/console/aarts/policies", "List runtime safety policies"],
         ["POST", "/console/aarts/policies", "Add a new AARTS policy"],
         ["DELETE", "/console/aarts/policies/{id}", "Remove a policy"],
@@ -1103,6 +1127,27 @@ http://localhost:8700/console/               # your own gateway`}</Code>
   "action": "transfer",
   "skill_ids": ["abc123..."]
 }`}</Code>
+      <H2>When a person has to approve</H2>
+      <P>If the rule that decides has the effect <code>ask</code>, the answer is <code>needs_approval</code> with an <code>approval_id</code>. Put what the agent will do in <code>details</code>, such as the amount and the payee: the person sees it and approves exactly that.</P>
+      <Code>{`POST /console/aarts/check
+{
+  "identity_did": "did:trusthub:acme:abc123",
+  "entity_type": "agent",
+  "resource": "payment:wire",
+  "action": "send",
+  "details": "Pay Halden Marine $1,200.00, invoice 1182"
+}
+# {"decision": "needs_approval", "approval_id": "0a27...", ...}
+
+# After a person said yes in the console, send the same request with
+#   "approval_id": "0a27..."
+# {"decision": "allow", "reason": "Approved by Sam Lee", ...}`}</Code>
+      <ul>
+        <li>A person has one hour to decide. The agent then has 15 minutes to act, once.</li>
+        <li>If the agent, action, resource or details differ, the answer is no.</li>
+        <li>Act only on <code>allow</code>. Treat every other answer as no.</li>
+        <li>The key that asked cannot approve. A second approval needs another key and another name. The console has no accounts for single people, so give each approver their own key.</li>
+      </ul>
     </>
   ),
   "beacon-endpoints": (
@@ -1611,11 +1656,11 @@ trusthub console ledger verify`}</Code>
         <li><strong>Hash:</strong> SHA3-256 — hash chains and Merkle trees</li>
       </ul>
       <H2>Current Limits</H2>
-      <P>ML-DSA and ML-KEM run in OpenSSL, through the <code>cryptography</code> package. The build we ship is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.</P>
+      <P>ML-DSA and ML-KEM run in OpenSSL, through the <code>cryptography</code> package. That build is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit. An image for your own servers <a href="/docs/pqc-cryptography">uses a validated module</a> for signatures, key exchange and hashes.</P>
       <P>On the self-hosted gateway's proxy, an agent's signature covers the message body but not the service, path or time. Someone who captures a signed request could send it again. Keep the proxy on a private network with TLS until this is fixed.</P>
       <P>Runtime checks work only where your software asks for them. An agent that can reach a system without going through a check is not controlled by Trust Hub, so give agents the least access they need as well.</P>
       <H2>Tamper Evidence</H2>
-      <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. An edit shows unless every later hash is recomputed too, which someone who can write to the file could do. To catch that, keep the latest hash or the Merkle root somewhere else and compare.</P>
+      <P>Both the audit log and trust ledger use SHA3-256 hash chains. Each entry includes the hash of the previous entry. An edit shows unless every later hash is recomputed too, which someone who can write to the file could do. To catch that, keep the latest hash or the Merkle root somewhere else and compare. The <a href="/docs/audit-chain">decision record</a> is signed as well.</P>
       <P>Trust Vault events go further. Each one is signed together with everything before it, so recomputing the hashes does not hide an edit, a move or a missing entry. Cutting off the newest entries still shows only against a copy of the root.</P>
       <H2>Key Storage</H2>
       <P>Private keys are encrypted at rest using AES-256-GCM with a key derived from the system keyring or a passphrase via HKDF.</P>
@@ -2203,6 +2248,12 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 
       <H2>December 2026</H2>
       <ul>
+        <li><strong>Ask a person</strong>: an access rule can now send an action to one or two people first. They decide on the console&apos;s new Approvals page, and their yes counts once, for exactly that request</li>
+        <li><strong>Signed decision record</strong>: every answer to an agent, every approval and every rule change. Export it and check it offline with <code>trusthub decisions</code></li>
+        <li><strong>Slow, quiet misuse</strong>: threat detection now learns each agent&apos;s usual work and warns when it drifts away. It is on for every organization, as a warning only. Turn it off or let it stop agents on the ADR page</li>
+        <li><strong>Identities that last</strong>: <code>TrustAgent.open</code> gives your program the same identity after every restart</li>
+        <li><strong>FIPS 140-3</strong>: an image for your own servers that runs signatures, key exchange and hashes in a validated OpenSSL module, and <code>trusthub fips</code> to check it. Trust Hub itself is not validated</li>
+        <li><code>trusthub scan --sbom file.json</code> saves a project&apos;s packages as a software bill of materials in CycloneDX</li>
         <li>Fixed: access rules saved on the hosted service were not used when an agent asked for a check. Only the dry run used them. Every check now follows them, so please review your rules. If you have any, whatever no rule allows is refused</li>
         <li>Fixed: adding an access rule in the console failed, and a rule with a slash in its name could not be deleted</li>
         <li>Fixed: a tool could rewrite its own description and keep its Skill ID. The ID now covers the description and all parameters, so register your tools again</li>
@@ -2213,7 +2264,7 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
         <li><code>trusthub scan --cbom file.json</code> saves the cryptography it found as a CycloneDX bill of materials, and puts 256-bit elliptic curves first</li>
         <li>Hybrid signatures now use P-384 with ML-DSA for new keys. Signatures made with P-256 can still be checked</li>
         <li><strong>Scan</strong>: <code>trusthub scan</code> lists where a project names cryptography that a large quantum computer could break, and with <code>--online</code> the packages with known weaknesses, those used in attacks first</li>
-        <li><strong>Defense loop</strong>, experimental, in the Python SDK: <code>trusthub.defense</code> learns each agent&apos;s usual work, stops one that leaves it, checks that it stopped, and practices against its own attacker. The hosted service does not use it yet</li>
+        <li><strong>Defense loop</strong>, experimental, in the Python SDK: <code>trusthub.defense</code> learns each agent&apos;s usual work, stops one that leaves it, checks that it stopped, and practices against its own attacker</li>
         <li><strong>Read-only in one step</strong>: the console&apos;s Policy page can protect a system from changes by agents. Security policies can now list allowed and blocked resources there too</li>
         <li><strong>Trust Vault</strong>, first release in the Python SDK: hides the sensitive values it finds from a model, and restores them only inside your systems, for the people and uses your policy allows. Strict mode is on by default, and read-only look-ups let an agent use a hidden customer number without seeing it</li>
         <li>The code is <a href="https://github.com/smaan712gb/Trust-Hub">on GitHub</a></li>

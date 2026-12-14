@@ -3,8 +3,9 @@ export interface PolicyRule {
   subject: string;
   action: string;
   resource: string;
-  effect: "allow" | "deny" | "audit_only";
+  effect: "allow" | "deny" | "audit_only" | "ask";
   priority: number;
+  approvals?: number;
 }
 
 export interface Role {
@@ -44,6 +45,7 @@ export interface AddRuleRequest {
   resource?: string;
   effect: string;
   priority?: number;
+  approvals?: number;
 }
 
 export interface AddRoleRequest {

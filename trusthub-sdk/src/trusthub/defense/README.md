@@ -34,13 +34,20 @@ suggestion and tests it like the others. Swap the model when a better one appear
 stops or releases an agent, and cannot switch a signal off. We tested this with fixed and hostile
 answers, not yet with a real model.
 
+## In the hosted service
+
+Threat detection in the gateway and the console uses the watching part, through
+[`SlowMisuse`](../adr/slow.py). It starts by warning a person once a day for each agent. In the
+console you can let it stop agents, or turn it off. What it learned survives a restart there. The
+gateway does not run the self-improving part.
+
 ## What it cannot do
 
 - It notices misuse after it starts, so some actions get through first. Rules that refuse an action
   come first. This is the second line.
 - It misses slow misuse of things the agent uses every day.
 - It learns during an agent's first three days and raises no alarms then.
-- What it learned is kept in memory and is lost on restart.
+- `DefenseLoop` keeps what it learned in memory and loses it on restart.
 - It sees only what you report to it, and acts only on your own agents. It never attacks back.
 - All results come from [simulated agents](../../../benchmarks/defense_loop.py), not real ones.
 - No one can promise that a future attacker or AI model will not get past it. What an agent cannot

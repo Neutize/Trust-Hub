@@ -7,9 +7,11 @@ frameworks (LangChain, Claude SDK) are in trusthub.integrations.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import json
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+import base58
 
 from trusthub.audit.logger import AuditLogger
 from trusthub.constants import (
@@ -24,6 +26,7 @@ from trusthub.crypto.hybrid import HybridSigner
 from trusthub.crypto.kem import PQCKeyExchange
 from trusthub.crypto.keys import KeyPair, SignedMessage
 from trusthub.crypto.signing import PQCSigner
+from trusthub.exceptions import InvalidDIDError
 from trusthub.identity.did import TrustHubDID
 from trusthub.identity.document import TrustHubDIDDocument, build_did_document
 from trusthub.identity.resolver import DIDResolver
@@ -166,6 +169,87 @@ class TrustAgent:
 
         return agent
 
+    @classmethod
+    def open(
+        cls,
+        path: Path | str,
+        passphrase: str,
+        org: str,
+        label: str = "agent",
+        audit_path: Path | None = None,
+        resolver: DIDResolver | None = None,
+        **new,
+    ) -> TrustAgent:
+        """The same identity every time your program starts.
+
+        The first call creates it and saves it in ``path``, encrypted with the passphrase.
+        Later calls load it. Keep the passphrase in your secret manager, not next to the file.
+
+        Args:
+            path: The key file. One file can hold several identities.
+            passphrase: Encrypts the private keys. A wrong one raises InvalidPassphraseError.
+            org: Organization identifier. A saved identity of another organization is refused.
+            label: Which identity in the file.
+            **new: Passed to ``create`` the first time, such as ``entity_type``.
+        """
+        store = KeyStore(path)
+        if store.is_initialized:
+            store.unlock(passphrase)
+        else:
+            store.initialize(passphrase)
+        saved = store.get_identity(label)
+        if saved is None:
+            agent = cls.create(org=org, audit_path=audit_path, **new)
+            if agent.save(store, label):
+                if resolver is not None:
+                    agent._resolver = resolver
+                    resolver.register(agent.did_document)
+                return agent
+            saved = store.get_identity(label)  # another process was faster: use its identity
+        return cls._from_saved(*saved, org=org, audit_path=audit_path, resolver=resolver)
+
+    def save(self, store: KeyStore, label: str = "agent") -> bool:
+        """Keep this identity in an unlocked keystore. Returns False if the label is taken."""
+        keys = json.dumps({
+            "signing": self._signing_keypair.secret_key.hex(),
+            "kem": self._kem_keypair.secret_key.hex(),
+        }).encode()
+        return store.store_identity(label, self._did_document.model_dump_json(by_alias=True), keys)
+
+    @classmethod
+    def _from_saved(
+        cls, document_json: str, keys: bytes, org: str, audit_path: Path | None,
+        resolver: DIDResolver | None,
+    ) -> TrustAgent:
+        document = TrustHubDIDDocument.model_validate_json(document_json)
+        secret = {name: bytes.fromhex(value) for name, value in json.loads(keys).items()}
+        level = document.trust_hub.security_level
+        did = TrustHubDID(document.id)
+        if did.org != org.lower().strip():
+            raise InvalidDIDError(f"The saved identity belongs to '{did.org}', not '{org}'")
+
+        def key(encoded: str, algorithm: str, secret_key: bytes) -> KeyPair:
+            return KeyPair.create(algorithm, base58.b58decode(encoded[1:]), secret_key)
+
+        signing = key(document.verification_method[0].public_key_multibase,
+                      SECURITY_LEVEL_TO_MLDSA[level].value, secret["signing"])
+        kem = next(m for m in document.verification_method if m.id == document.key_agreement[0])
+        agent = cls(
+            did=did,
+            signing_keypair=signing,
+            kem_keypair=key(kem.public_key_multibase,
+                            SECURITY_LEVEL_TO_MLKEM.get(level, MLKEMLevel.LEVEL_3).value,
+                            secret["kem"]),
+            did_document=document,
+            security_level=level,
+            hybrid_mode=document.trust_hub.hybrid_mode,
+            audit_logger=AuditLogger(path=audit_path) if audit_path else AuditLogger(),
+            resolver=resolver,
+        )
+        if TrustHubDID.create(did.org, signing.public_key) != did:
+            raise InvalidDIDError("The saved identity does not fit its key")
+        return agent
+
     @property
     def did(self) -> str:
         """The agent's DID string."""
@@ -234,8 +318,6 @@ class TrustAgent:
         peer_pk_multibase = peer_doc.verification_method[0].public_key_multibase
 
         # Decode multibase (z + base58)
-        import base58
-
         peer_pk = base58.b58decode(peer_pk_multibase[1:])  # Strip 'z' prefix
 
         result = self._signer.verify_signed_message(signed_message, peer_pk)

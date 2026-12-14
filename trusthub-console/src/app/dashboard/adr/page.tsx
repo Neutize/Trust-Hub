@@ -10,6 +10,8 @@ import {
   useResolveIncident,
   useAdrStats,
   useMonitoredIdentities,
+  useSlowMisuse,
+  useSetSlowMisuse,
 } from "@/lib/hooks/use-adr";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +47,8 @@ export default function ADRPage() {
   const quarantine = useQuarantineIdentity();
   const unquarantineMutation = useUnquarantineIdentity();
   const resolve = useResolveIncident();
+  const slow = useSlowMisuse();
+  const setSlow = useSetSlowMisuse();
 
   const handleQuarantine = async () => {
     if (!quarantineDid || !quarantineReason) return;
@@ -88,6 +92,31 @@ export default function ADRPage() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {slow.data && (
+        <Card>
+          <CardHeader><CardTitle className="text-lg">Slow, quiet misuse</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <label className="text-sm block max-w-md">When an agent leaves its usual work
+              <Select
+                className="mt-1"
+                value={slow.data.mode}
+                disabled={setSlow.isPending}
+                onChange={(e) => setSlow.mutate(e.target.value as "off" | "warn" | "stop")}
+              >
+                <option value="warn">Warn me, once a day for each agent</option>
+                <option value="stop">Stop the agent until a person releases it</option>
+                <option value="off">Do not look for this</option>
+              </Select>
+            </label>
+            <p className="text-sm text-muted-foreground">
+              It learns each agent&apos;s usual work for at least three days before it says anything: {slow.data.learned} of{" "}
+              {slow.data.agents} agents learned. It is new and tested with simulated agents. Start with warnings.
+            </p>
+            {setSlow.error && <p role="alert" className="text-destructive text-sm">{setSlow.error.message}</p>}
+          </CardContent>
+        </Card>
       )}
 
       {/* Filter */}
@@ -284,10 +313,18 @@ export default function ADRPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => unquarantineMutation.mutate(q.identity_did)}
+                          onClick={() => unquarantineMutation.mutate({ identityDid: q.identity_did, wasAttack: false })}
                           disabled={unquarantineMutation.isPending}
                         >
-                          Unquarantine
+                          Release: false alarm
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => unquarantineMutation.mutate({ identityDid: q.identity_did, wasAttack: true })}
+                          disabled={unquarantineMutation.isPending}
+                        >
+                          Release: it was an attack
                         </Button>
                       </td>
                     </tr>
