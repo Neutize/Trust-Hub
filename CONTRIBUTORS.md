@@ -23,6 +23,9 @@ can confirm, counts too. You do not have to fix it.
 
 **Cash.** Two open problems carry [prizes of $750 each](PRIZES.md).
 
+**A share of revenue.** Work on an issue that shows points earns part of
+[10% of our hosted and support revenue](CONTRIBUTOR-SHARE.md). It is zero until customers pay.
+
 Spelling, formatting and clean-up changes, such as
 [unused imports](https://github.com/smaan712gb/Trust-Hub/issues/5), are welcome and get credit, but
 not the free year.

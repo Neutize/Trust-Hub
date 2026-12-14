@@ -141,7 +141,8 @@ test it on your own text with the leak test above.
 Pick an [open issue](https://github.com/smaan712gb/Trust-Hub/issues) or a harder
 [open problem](OPEN-PROBLEMS.md). Merged work is credited on the [contributors page](CONTRIBUTORS.md),
 and a real fix earns [one free year of the Pro plan](CONTRIBUTORS.md#what-you-get). Two hard
-problems carry [cash prizes](PRIZES.md), $1,500 in total.
+problems carry [cash prizes](PRIZES.md), $1,500 in total. Contributors also share
+[10% of our hosted and support revenue](CONTRIBUTOR-SHARE.md), which is zero until customers pay.
 
 ## License
 

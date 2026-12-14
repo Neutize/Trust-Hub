@@ -18,6 +18,8 @@ Your name on our [contributors page](CONTRIBUTORS.md), next to what you improved
 issue, a bug fix with a test, or a better score also earns one free year of the hosted Pro plan.
 [See the rules](CONTRIBUTORS.md#what-you-get).
 Two hard problems also carry [cash prizes](PRIZES.md).
+Issues that show points also earn a [share of our hosted and support revenue](CONTRIBUTOR-SHARE.md).
+Wait until we confirm an issue for you before you start.
 
 ## Set up
 

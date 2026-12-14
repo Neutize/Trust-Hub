@@ -36,7 +36,8 @@ If two solutions reach the target, the one posted first in its working form wins
 - It must be your own work, or work you may share under Apache 2.0. AI tools are fine if you have
   checked the result and can explain it.
 - A team shares one prize. One solution can win one prize.
-- People employed or paid by IGNITE9 cannot win.
+- People employed or paid by IGNITE9 cannot win. Money from the [contributor share](CONTRIBUTOR-SHARE.md)
+  does not count.
 - We can change or end this offer for work not yet submitted. A pull request already open keeps the
   rules it was opened under.
 
