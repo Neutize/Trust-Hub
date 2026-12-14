@@ -96,6 +96,12 @@ export default function Tests() {
             We would like AI labs, security companies and researchers to run the same tests on stronger
             models and harder attacks, and to publish the result whatever it is.
           </p>
+          <p>
+            Beat a score, fix an open problem or break one of our claims, and you get public credit and
+            one free year of the Pro plan. Two open problems also carry{" "}
+            <a href={`${REPO_URL}/blob/main/PRIZES.md`}>cash prizes</a>, $1,500 in total. <a href={`${REPO_URL}/blob/main/CONTRIBUTORS.md`}>See who has
+            helped, and the rules</a>.
+          </p>
           <p style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
             <a className="btn" href={`${REPO_URL}/blob/main/CHALLENGE.md`}>Get the test kit</a>
             <a className="btn plain" href={`${DOCS_URL}/docs/security-model`}>Read the security model</a>

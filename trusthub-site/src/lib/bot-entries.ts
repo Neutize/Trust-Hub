@@ -43,8 +43,8 @@ export const entries: Entry[] = [
     link: { label: "All results, with the misses", url: "/tests" },
   },
   {
-    title: "Break it, challenge, test kit", also: "hack attack bounty researcher contribute contributor open source github red team vulnerability report",
-    answer: "We invite researchers, AI labs and security companies to attack Trust Hub on their own machines and publish what they find. There is no bounty. Please do not test against this website or our customers.",
+    title: "Break it, challenge, test kit", also: "hack attack bounty reward prize cash money researcher contribute contributor open source github red team vulnerability report",
+    answer: "We invite researchers, AI labs and security companies to attack Trust Hub on their own machines and publish what they find. A merged fix or a broken claim earns public credit and one free year of Pro. Two open problems carry cash prizes, $1,500 in total. We pay no cash for bug reports. Please do not test against this website or our customers.",
     link: { label: "The challenge", url: `${REPO_URL}/blob/main/CHALLENGE.md` },
   },
   {

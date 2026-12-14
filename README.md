@@ -33,6 +33,7 @@ smarter or safer. It limits what a wrong or hijacked one can reach.
 [Try to break it](CHALLENGE.md) ·
 [Open problems](OPEN-PROBLEMS.md) ·
 [Contribute](CONTRIBUTING.md) ·
+[Contributors](CONTRIBUTORS.md) ·
 [For government](docs/government-readiness.md)
 
 ## Does it work?
@@ -85,6 +86,13 @@ python skills/trust-hub/scripts/leak_test.py --plant "219-09-9999" -- python you
 | `skills/trust-hub` | Skill for coding agents, with the leak test |
 | `trusthub-console` | Web console |
 | `trusthub-docs`, `trusthub-site` | Documentation and website |
+
+## Contribute
+
+Pick an [open issue](https://github.com/smaan712gb/Trust-Hub/issues) or a harder
+[open problem](OPEN-PROBLEMS.md). Merged work is credited on the [contributors page](CONTRIBUTORS.md),
+and a real fix earns [one free year of the Pro plan](CONTRIBUTORS.md#what-you-get). Two hard
+problems carry [cash prizes](PRIZES.md), $1,500 in total.
 
 ## License
 

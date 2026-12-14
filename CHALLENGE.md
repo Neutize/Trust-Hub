@@ -71,4 +71,6 @@ To add a row, open a pull request with your resolver or pattern change and the o
 - Test your own copy. Do not attack universaltrusthub.com, its customers or its providers.
 - Use invented data only.
 - Report anything that could hurt a user privately first. See [SECURITY.md](SECURITY.md).
-- There is no bounty. With your permission, we credit you and publish what you found and the fix.
+- We pay no cash for bug or security reports. With your permission, we credit you and publish what you found and the fix.
+  Breaking a claim also earns [one free year of the Pro plan](CONTRIBUTORS.md#what-you-get).
+  Two open problems carry [cash prizes](PRIZES.md).

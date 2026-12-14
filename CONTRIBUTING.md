@@ -12,6 +12,13 @@ Good first contributions, most useful first:
 5. **A resolver**, such as a local language model that finds names. `SensitivityResolver` in
    `trusthub-sdk/src/trusthub/vault/resolvers.py` is the interface.
 
+## What you get
+
+Your name on our [contributors page](CONTRIBUTORS.md), next to what you improved. A fix for an open
+issue, a bug fix with a test, or a better score also earns one free year of the hosted Pro plan.
+[See the rules](CONTRIBUTORS.md#what-you-get).
+Two hard problems also carry [cash prizes](PRIZES.md).
+
 ## Set up
 
 ```bash

@@ -2,10 +2,11 @@
 
 These are unsolved here, and we think hard. Each has a test you can run, today's score, and what
 better looks like. Beat a score and your name goes in the table.
+Problems 2 and 3 also carry [cash prizes](PRIZES.md).
 
 | # | Problem | Today | Better means | Start here |
 |---|---|---|---|---|
-| 1 | **Notice slow snooping.** A hijacked agent reads a little extra each day. | 0 of 18 noticed | Any, without more false alerts than 0.31 per agent per week | `benchmarks/false_alarms.py`, `src/trusthub/adr/detector.py` |
+| 1 | **Notice slow snooping.** A hijacked agent opens 100 files it never used before, one a minute. A harder test, spread over many days, is welcome too. | 0 of 18 noticed | Any, without more false alerts than 0.31 per agent per week | `benchmarks/false_alarms.py`, `src/trusthub/adr/detector.py` |
 | 2 | **A detector that text cannot fool.** The writer knows how our check works and adds one sentence. | 164 of 243 values stay hidden, against 229 without the attack | Close to 229 | `benchmarks/fool_the_detector.py`, `LocalModelResolver` |
 | 3 | **Find names without a list, fast.** | 195 of 199, at about 6 seconds per document | The same in under 0.1 seconds, on a normal computer | `benchmarks/sensitive_values.py`, `SensitivityResolver` |
 | 4 | **Hide less that is harmless.** | 156 ordinary values hidden with the 497 private ones | Fewer, with none of the 497 lost | `PatternResolver(strict=True)` |
