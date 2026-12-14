@@ -48,6 +48,34 @@ def test_basic_mode_does_not_guess_cpf(value):
     assert visible(text, resolver) == text
 
 
+@pytest.mark.parametrize("value, text", [
+    ("RSSMRA85T10A562S", "Codice fiscale RSSMRA85T10A562S."),
+    ("RSSMRA85T10A562S", "Cliente RSSMRA85T10A562S, pagato."),
+    ("QQQZZZ00A01Z999X", "Record QQQZZZ00A01Z999X."),
+    ("QQQZZZ00A41Z999B", "Record QQQZZZ00A41Z999B."),
+    ("QQQZZZLLALMZVVVE", "Record QQQZZZLLALMZVVVE."),
+    ("qqqzzz00a01z999x", "Record qqqzzz00a01z999x."),
+])
+def test_basic_mode_hides_italian_fiscal_code(value, text):
+    resolver = PatternResolver(strict=False)
+    findings = [f for f in resolver.find(text) if f.rule == "codice-fiscale"]
+    assert [(text[f.start:f.end], f.kind) for f in findings] == [(value, "GOVID")]
+    assert value not in visible(text, resolver)
+
+
+@pytest.mark.parametrize("value", [
+    "RSSMRA85T10A562Z", "QQQZZZ00A01Z999A",
+    "QQQZZZ00X01Z999V", "AQQQZZZ00A01Z999X", "QQQZZZ00A01Z999X9",
+    "PRDABC1234567890", "PRODUCT2026ABC01", "SKUZZZ00X01Z999V",
+    "PART1234ABCD5678", "ABCDEF1234567890",
+])
+def test_basic_mode_does_not_guess_italian_fiscal_code(value):
+    text = f"Registro {value}."
+    resolver = PatternResolver(strict=False)
+    assert not any(f.rule == "codice-fiscale" for f in resolver.find(text))
+    assert visible(text, resolver) == text
+
+
 def test_basic_mode_keeps_labelled_cpf_detection():
     text = "CPF: 529.982.247-24"
     assert "529.982.247-24" not in visible(text, PatternResolver(strict=False))
