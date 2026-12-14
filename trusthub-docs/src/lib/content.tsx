@@ -168,7 +168,7 @@ print(doc.trust_hub.entity_type)  # "agent"`}</Code>
       <H2>Key Exchange: ML-KEM (Kyber)</H2>
       <P>Secure agent-to-agent communication uses ML-KEM (FIPS 203) for key encapsulation, establishing shared secrets for AES-256-GCM encrypted channels.</P>
       <H2>Hybrid Mode</H2>
-      <P>Trust Hub supports hybrid cryptography combining ECC (P-256/P-384) with PQC for transition-period security. Both signatures must verify for the message to be considered authentic.</P>
+      <P>Trust Hub supports hybrid cryptography combining ECC (P-384) with PQC for transition-period security. Both signatures must verify for the message to be considered authentic.</P>
       <Code>{`agent = TrustAgent.create(
     org="acme",
     entity_type="agent",
@@ -2209,6 +2209,9 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
         <li>Fixed: agents that opened an encrypted connection to each other did not prove who they were. Give each side its identity and a resolver, and both now sign the whole exchange. Check <code>session.peer_verified</code>. Older and newer versions cannot connect to each other</li>
         <li>Fixed: the passphrase of a keystore file could be guessed quickly by someone who copied the file. Older files are upgraded the next time you unlock them. Replace keys if an old file may have been copied</li>
         <li>Fixed: invisible characters inside a number could hide it from Trust Vault, and look-alike letters could get past a rule that refuses</li>
+        <li><strong>Website check</strong>: <code>trusthub site www.example.com</code> shows whether browsers will stop trusting a site&apos;s certificate in 2027 because of P-256, and whether the site offers post-quantum key exchange</li>
+        <li><code>trusthub scan --cbom file.json</code> saves the cryptography it found as a CycloneDX bill of materials, and puts 256-bit elliptic curves first</li>
+        <li>Hybrid signatures now use P-384 with ML-DSA for new keys. Signatures made with P-256 can still be checked</li>
         <li><strong>Scan</strong>: <code>trusthub scan</code> lists where a project names cryptography that a large quantum computer could break, and with <code>--online</code> the packages with known weaknesses, those used in attacks first</li>
         <li><strong>Defense loop</strong>, experimental, in the Python SDK: <code>trusthub.defense</code> learns each agent&apos;s usual work, stops one that leaves it, checks that it stopped, and practices against its own attacker. The hosted service does not use it yet</li>
         <li><strong>Read-only in one step</strong>: the console&apos;s Policy page can protect a system from changes by agents. Security policies can now list allowed and blocked resources there too</li>
