@@ -6,7 +6,7 @@ from collections.abc import Iterable
 
 from fastapi import APIRouter, HTTPException, Request
 
-from trusthub.constants import PolicyEffect
+from trusthub.constants import EntityType
 from trusthub.gateway.routes.console.models import (
     AddBindingRequest,
     AddRoleRequest,
@@ -26,10 +26,13 @@ router = APIRouter(prefix="/console/policy", tags=["console-policy"])
 
 @router.get("/rules")
 async def list_rules(request: Request):
-    """List all policy rules."""
+    """List all policy rules, and the answer when none of them fits."""
     store = request.app.state.policy_store
     rules = store.list_rules()
-    return {"rules": [r.model_dump() for r in rules]}
+    return {
+        "rules": [r.model_dump() for r in rules],
+        "default_effect": request.app.state.policy_engine.policy_set.default_effect.value,
+    }
 
 
 @router.post("/rules")
@@ -47,7 +50,7 @@ async def add_rule(request: Request, body: AddRuleRequest):
         subject=body.subject,
         action=body.action,
         resource=body.resource,
-        effect=PolicyEffect(body.effect),
+        effect=body.effect,
         priority=body.priority,
     )
     store.add_rule(rule)
@@ -55,7 +58,7 @@ async def add_rule(request: Request, body: AddRuleRequest):
     return {"status": "added", "rule": rule.model_dump()}
 
 
-@router.delete("/rules/{name}")
+@router.delete("/rules/{name:path}")  # names can hold a "/", as in "files/*"
 async def remove_rule(request: Request, name: str):
     """Remove a policy rule by name."""
     store = request.app.state.policy_store
@@ -85,7 +88,7 @@ async def add_role(request: Request, body: AddRoleRequest):
     return {"status": "added", "role": role.model_dump()}
 
 
-@router.delete("/roles/{name}")
+@router.delete("/roles/{name:path}")
 async def remove_role(request: Request, name: str):
     """Remove a role."""
     store = request.app.state.policy_store
@@ -133,7 +136,10 @@ async def test_policy(request: Request, body: PolicyTestRequest):
     """Test a policy evaluation (dry-run)."""
     engine = request.app.state.policy_engine
     try:
-        decision = engine.evaluate(body.agent_did, body.action, body.resource)
+        # An agent that is not registered is treated as an agent, as in a real check
+        decision = engine.evaluate(
+            body.agent_did, body.action, body.resource, entity_type=EntityType.AGENT.value
+        )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     return {

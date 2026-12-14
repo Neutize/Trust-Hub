@@ -29,3 +29,15 @@ jobs:
       - run: pnpm audit --prod
       - run: pnpm build
       - run: pnpm test:console
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker build -f trusthub-gateway/Dockerfile -t gateway .
+      - run: |
+          docker run -d --name gateway -p 8080:8080 -e TRUSTHUB_SERVICE_TOKEN=test-only-not-a-secret-000000000000 -e TRUSTHUB_DATA_DIR=/home/gateway/data gateway
+          curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8080/health || { docker logs gateway; exit 1; }
+      - run: docker build trusthub-console
+      - run: docker build trusthub-site
+      - run: docker build trusthub-docs

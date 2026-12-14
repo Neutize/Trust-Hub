@@ -87,13 +87,13 @@ def _compile(pattern: str) -> tuple[dict[str, int], int, list[tuple[re.Pattern[s
     return fits, any_character, classes, stars, bit
 
 
-def check_text(resource: str) -> None:
-    """Raise ValueError for a resource that cannot be compared safely."""
-    if len(resource) > MAX_VALUE:
-        raise ValueError(f"The resource is too long: at most {MAX_VALUE} characters")
-    if _UNPRINTABLE.search(resource) or _UNPRINTABLE.search(_decoded(resource)):
+def check_text(text: str, what: str = "resource") -> None:
+    """Raise ValueError for a resource or action that cannot be compared safely."""
+    if len(text) > MAX_VALUE:
+        raise ValueError(f"The {what} is too long: at most {MAX_VALUE} characters")
+    if _UNPRINTABLE.search(text) or _UNPRINTABLE.search(_decoded(text)):
         raise ValueError(
-            "The resource has a line break or control character. Name what is used, such as"
+            f"The {what} has a line break or control character. Name what is used, such as"
             " 'db:customers', not the whole command"
         )
 
@@ -146,6 +146,21 @@ def _plain(text: str, *, is_pattern: bool = False) -> str:
     return start + path + rest
 
 
+# Letters of other alphabets that look like a plain one, the ones most used to disguise names
+_LOOK_ALIKES = str.maketrans(
+    "\u0430\u0251\u03b1\u0432\u0441\u03f2\u0501\u0435\u04bb\u0570\u0456\u0131\u03b9\u0458\u03ba\u043a\u04cf"
+    "\u0578\u043e\u03bf\u0585\u0440\u03c1\u0433\u0455\u0442\u03c4\u057d\u03c5\u03bd\u0475\u0461\u0445\u03c7\u0443\u04af"
+    "\u02d0\u2236\u2215\u2044\u2010\u2011\u2012\u2013\u2212",
+    "aaabccdehhiiijkklnooopprsttuuvvwxxyy" "::" "//" "-----",
+)
+
+
+def _undisguised(text: str) -> str:
+    """Without accents, gaps and invisible marks, and with look-alike letters replaced."""
+    text = unicodedata.normalize("NFKD", text).casefold().translate(_LOOK_ALIKES)
+    return "".join(c for c in text if unicodedata.category(c)[0] not in "MZC")
+
+
 @lru_cache(maxsize=512)
 def _refusal_spellings(resource: str) -> tuple[str, ...]:
     # Letters nobody can see, and look-alikes such as full-width letters
@@ -158,6 +173,7 @@ def _refusal_spellings(resource: str) -> tuple[str, ...]:
             spellings.add(text[len("file://"):])
         elif "://" not in text and "/" in text:
             spellings.add(posixpath.normpath("/" + text.lstrip("/")))
+    spellings |= {_plain(_undisguised(_decoded(text))) for text in (plain, path)}
     spellings |= {s.rstrip("/") for s in spellings if len(s) > 1}
     return tuple({s.casefold() for s in spellings})
 

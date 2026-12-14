@@ -1,5 +1,9 @@
 """Trust Hub CLI — command-line interface for managing PQC identities."""
 
+from __future__ import annotations
+
+from pathlib import Path
+
 import typer
 
 from trusthub._version import __version__
@@ -22,6 +26,43 @@ app.add_typer(ledger.app, name="ledger", help="Trust ledger management")
 app.add_typer(console.app, name="console", help="Console API management")
 app.add_typer(credentials.app, name="credential", help="W3C Verifiable Credentials")
 app.add_typer(federation.app, name="federation", help="Federation management")
+
+
+@app.command()
+def scan(
+    folder: Path = typer.Argument(Path("."), exists=True, file_okay=False),
+    online: bool = typer.Option(
+        False, help="Also look up your packages. Sends their names and versions to osv.dev"
+    ),
+    out: Path | None = typer.Option(None, help="Save the full inventory as JSON"),
+):
+    """Find old cryptography, and with --online packages that are known to be attacked."""
+    import json
+    from collections import Counter
+
+    from trusthub.scan import report
+
+    result = report(folder, online)
+    if out:
+        out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    found = result["cryptography"]
+    for (what, why, instead), count in Counter(
+        (f["what"], f["why"], f["instead"]) for f in found
+    ).most_common():
+        files = sorted({f["file"] for f in found if f["what"] == what})
+        typer.echo(f"{what}: {count} lines in {len(files)} files. {why}. Use: {instead}")
+        typer.echo("    " + ", ".join(files[:4]) + (", ..." if len(files) > 4 else ""))
+    if not found:
+        typer.echo("No old cryptography found by name.")
+    bad = result["packages_with_known_weaknesses"]
+    if bad is None:
+        typer.echo(f"{result['packages_found']} packages not checked. Add --online to check them.")
+    else:
+        typer.echo(f"{len(bad)} of {result['packages_found']} packages have known weaknesses.")
+    for b in bad or []:
+        p, now = b["package"], "BEING ATTACKED NOW  " if b["attacked"] else ""
+        typer.echo(f"    {now}{p['name']} {p['version']} ({p['file']}): {', '.join(b['ids'][:3])}")
+    typer.echo(result["limits"])
 
 
 @app.command()

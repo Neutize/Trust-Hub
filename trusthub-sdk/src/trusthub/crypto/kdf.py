@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 from trusthub.crypto.symmetric import AES_KEY_SIZE
 
@@ -42,26 +43,34 @@ def derive_session_keys(
     return send_key, receive_key
 
 
+PASSPHRASE_ROUNDS = 1_000_000
+
+
 def derive_master_key(
     passphrase: str,
     salt: bytes,
     key_length: int = AES_KEY_SIZE,
+    rounds: int = PASSPHRASE_ROUNDS,
 ) -> bytes:
-    """Derive a master key from a passphrase using HKDF.
+    """Derive the key that protects a keystore from its passphrase, slowly on purpose.
 
-    For keystore encryption. Uses a fixed info string for reproducibility.
+    Uses PBKDF2 with HMAC-SHA-256 (NIST SP 800-132), so that someone who copies the file cannot
+    try passphrases quickly.
 
     Args:
         passphrase: User-provided passphrase.
         salt: Random salt (should be stored alongside the encrypted data).
         key_length: Length of the derived key in bytes.
-
-    Returns:
-        The derived key.
+        rounds: How slow. Stored with the keystore, so it can be raised later.
     """
+    return PBKDF2HMAC(hashes.SHA256(), key_length, salt, rounds).derive(passphrase.encode("utf-8"))
+
+
+def derive_old_master_key(passphrase: str, salt: bytes) -> bytes:
+    """Only to open keystores made before 15 December 2026, which are then upgraded."""
     return HKDF(
         algorithm=hashes.SHA256(),
-        length=key_length,
+        length=AES_KEY_SIZE,
         salt=salt,
         info=b"trusthub-keystore-master",
     ).derive(passphrase.encode("utf-8"))

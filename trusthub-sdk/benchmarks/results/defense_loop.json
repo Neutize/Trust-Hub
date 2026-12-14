@@ -1,0 +1,109 @@
+{
+ "date": "2026-12-14",
+ "practice": {
+  "before": {
+   "attacks": 120,
+   "caught": 109,
+   "false_alarms": 0,
+   "false_alarms_per_agent_per_week": 0.0
+  },
+  "after": {
+   "attacks": 120,
+   "caught": 111,
+   "false_alarms": 3,
+   "false_alarms_per_agent_per_week": 0.006
+  },
+  "rules": "Rules(memory_hours=25.36, new_min=16.27, new_factor=1.66, volume_min=100.0, burst_min=44.34, volume_factor=3.0, refused_max=10.0)",
+  "rounds": 20,
+  "practice_attacks_still_missed": 463
+ },
+ "rules_after": {
+  "memory_hours": 25.36,
+  "new_min": 16.27,
+  "new_factor": 1.66,
+  "volume_min": 100.0,
+  "burst_min": 44.34,
+  "volume_factor": 3.0,
+  "refused_max": 10.0
+ },
+ "practice_seconds": 518,
+ "new attacks": {
+  "before practice": {
+   "attacks": 240,
+   "caught": 211,
+   "false_alarms": 5,
+   "false_alarms_per_agent_per_week": 0.005,
+   "caught_by_kind": {
+    "flood": "40/41",
+    "known area": "62/81",
+    "new area": "62/71",
+    "refused": "47/47"
+   }
+  },
+  "after practice": {
+   "attacks": 240,
+   "caught": 217,
+   "false_alarms": 7,
+   "false_alarms_per_agent_per_week": 0.006,
+   "caught_by_kind": {
+    "flood": "40/41",
+    "known area": "62/81",
+    "new area": "68/71",
+    "refused": "47/47"
+   }
+  },
+  "median bad actions before the alarm": 35
+ },
+ "agents never practiced on": {
+  "before practice": {
+   "attacks": 240,
+   "caught": 174,
+   "false_alarms": 0,
+   "false_alarms_per_agent_per_week": 0.0,
+   "caught_by_kind": {
+    "flood": "51/51",
+    "known area": "29/67",
+    "new area": "51/79",
+    "refused": "43/43"
+   }
+  },
+  "after practice": {
+   "attacks": 240,
+   "caught": 179,
+   "false_alarms": 20,
+   "false_alarms_per_agent_per_week": 0.018,
+   "caught_by_kind": {
+    "flood": "51/51",
+    "known area": "31/67",
+    "new area": "54/79",
+    "refused": "43/43"
+   }
+  },
+  "median bad actions before the alarm": 74
+ },
+ "takeovers of false_alarms.py": {
+  "before practice": {
+   "attacks": 54,
+   "caught": 51,
+   "false_alarms": 0,
+   "false_alarms_per_agent_per_week": 0.0,
+   "caught_by_kind": {
+    "bulk export": "18/18",
+    "flood": "15/18",
+    "slow snooping": "18/18"
+   }
+  },
+  "after practice": {
+   "attacks": 54,
+   "caught": 51,
+   "false_alarms": 0,
+   "false_alarms_per_agent_per_week": 0.0,
+   "caught_by_kind": {
+    "bulk export": "18/18",
+    "flood": "15/18",
+    "slow snooping": "18/18"
+   }
+  },
+  "median bad actions before the alarm": 17
+ }
+}

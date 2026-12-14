@@ -26,6 +26,13 @@ from trusthub.vault.tokens import TOKEN, TokenVault
 _MIN_REPEAT_LENGTH = 4
 
 
+# Marks nobody sees, between Latin letters and digits, where they have no use but to hide a
+# value. Other scripts and emoji need some of them
+_UNSEEN = re.compile(
+    "(?<=[!-\u024f])[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]+(?=[!-\u024f])"
+)
+
+
 def _short_but_telling(kind: str, value: str) -> bool:
     """A short name or code, such as "Bo" or a PIN. Replacing every "10" would wreck the text."""
     if kind in GENERIC_KINDS or kind == "AMOUNT" or len(value) >= _MIN_REPEAT_LENGTH:
@@ -53,7 +60,8 @@ class SemanticTokenizer:
         self._clean_keys: dict[str, str] = {}  # field names seen in the current call
 
     def tokenize_text(self, text: str) -> str:
-        """Return the text with every sensitive value replaced."""
+        """Return the text with every sensitive value replaced, and without unseen marks."""
+        text = _UNSEEN.sub("", text)
         findings = [f for r in self._resolvers for f in r.find(text)]
         findings.extend(self._repeats(text, findings))
         # Tokens already in the text stay as they are

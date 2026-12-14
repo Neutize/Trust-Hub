@@ -18,6 +18,7 @@ from trusthub.constants import (
     AARTSDecision,
     BehaviorEventType,
     EntityType,
+    PolicyEffect,
     ResponseAction,
 )
 from trusthub.exceptions import AARTSEngineFailureError, AARTSPolicyViolationError
@@ -31,6 +32,7 @@ from trusthub.aarts.models import (
     RuntimeContext,
 )
 from trusthub.identity.resolver import DIDResolver
+from trusthub.policy.engine import PolicyEngine
 from trusthub.policy.matching import allowed, blocked, check_text
 from trusthub.skillid.registry import SkillRegistry
 
@@ -62,6 +64,7 @@ class SecurityEngine:
         incident_responder: IncidentResponder | None = None,
         policy_path: Path | str | None = None,
         resolver: DIDResolver | None = None,
+        rules: PolicyEngine | None = None,
     ) -> None:
         """With ``policy_path``, policies are kept in that SQLite file and survive a restart.
 
@@ -71,7 +74,11 @@ class SecurityEngine:
         With ``resolver``, a registered identity's type comes from its DID document, not from
         the caller. Rules for agents also apply to an identity that is not registered, so
         claiming to be something else does not avoid them.
+
+        With ``rules``, a request also has to pass those access rules: which identity may do
+        which action on which resource.
         """
+        self._rules = rules
         self._resolver = resolver
         self._policies = list(policies or [])
         self._policy_path = Path(policy_path) if policy_path else None
@@ -143,6 +150,7 @@ class SecurityEngine:
         if not _IDENTITY.fullmatch(ctx.identity_did):
             raise ValueError("The identity must be one word of plain characters, without '#'")
         check_text(ctx.resource)
+        check_text(ctx.action, "action")
         if self._resolver and self._resolver.is_registered(ctx.identity_did):
             document = self._resolver.resolve(ctx.identity_did)
             if document.deactivated:
@@ -239,19 +247,38 @@ class SecurityEngine:
                 return result
             alerts.extend(result.alerts)
 
+        refusal = self._refused_by_rules(request.context)
         return AARTSResponse(
             request_id=request.request_id,
-            decision=AARTSDecision.ALLOW,
-            reason="All policies passed",
+            decision=AARTSDecision.DENY if refusal else AARTSDecision.ALLOW,
+            reason=refusal or "All policies passed",
             alerts=alerts,
             engine_version=self._version,
         )
 
-    def _active_policies(self, ctx: RuntimeContext) -> list[AARTSPolicy]:
-        """Get policies applicable to this context."""
+    def _refused_by_rules(self, ctx: RuntimeContext) -> str:
+        """Why the access rules refuse this, or nothing if they allow it."""
+        if not self._rules:
+            return ""
+        for entity_type in self._entity_types(ctx):
+            decision = self._rules.evaluate(
+                ctx.identity_did, ctx.action, ctx.resource, entity_type=entity_type.value
+            )
+            if decision.effect == PolicyEffect.DENY:
+                rule = decision.matched_rule
+                why = f"refused by rule '{rule.name}'" if rule else "no rule allows it"
+                return f"Action '{ctx.action}' on '{ctx.resource}': {why}"
+        return ""
+
+    def _entity_types(self, ctx: RuntimeContext) -> set[EntityType]:
         types = {ctx.entity_type}
         if self._resolver and not self._resolver.is_registered(ctx.identity_did):
             types.add(EntityType.AGENT)
+        return types
+
+    def _active_policies(self, ctx: RuntimeContext) -> list[AARTSPolicy]:
+        """Get policies applicable to this context."""
+        types = self._entity_types(ctx)
         return [p for p in self._policies if p.enabled and types.intersection(p.entity_types)]
 
     def _evaluate_policy(

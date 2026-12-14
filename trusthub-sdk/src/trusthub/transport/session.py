@@ -21,7 +21,9 @@ class SecureSession:
         receive_key: bytes,
         ttl_seconds: int = DEFAULT_SESSION_TTL_SECONDS,
         session_id: str | None = None,
+        peer_verified: bool = False,
     ) -> None:
+        self.peer_verified = peer_verified  # the other side proved its identity by signing
         self._session_id = session_id or str(uuid.uuid4())
         self._local_did = local_did
         self._peer_did = peer_did

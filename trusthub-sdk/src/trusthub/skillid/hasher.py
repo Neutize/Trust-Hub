@@ -43,8 +43,9 @@ class SkillHasher:
             ├── H("version:<version>")
             ├── H("return_type:<return_type>")
             ├── params_node
-            │   ├── H("param:<name>:<type>:<required>")
+            │   ├── H("param:" + JSON of name, type, required, description)
             │   └── ...
+            ├── H("description:<description>")
             └── H("source_hash:<hash>")  (if present)
         """
         # Leaf hashes
@@ -57,13 +58,18 @@ class SkillHasher:
         for param in sorted(definition.parameters, key=lambda p: p.name):
             param_hashes.append(
                 cls._sha3(
-                    f"param:{param.name}:{param.type}:{param.required}".encode("utf-8")
+                    b"param:" + json.dumps(
+                        [param.name, param.type, param.required, param.description]
+                    ).encode()
                 )
             )
         params_node = cls._hash_node(*param_hashes) if param_hashes else cls._sha3(b"params:empty")
 
+        # An agent reads the description and follows it, so a change there is a changed tool
+        description_hash = cls._hash_leaf("description", definition.description)
+
         # Optional source hash leaf
-        children = [name_hash, version_hash, return_hash, params_node]
+        children = [name_hash, version_hash, return_hash, params_node, description_hash]
         if definition.source_hash:
             children.append(cls._hash_leaf("source_hash", definition.source_hash))
 

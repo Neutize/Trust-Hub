@@ -5,8 +5,9 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import HTTPException, Request
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
+from trusthub.constants import PolicyEffect
 from trusthub.policy.matching import MAX_VALUE
 
 
@@ -14,6 +15,10 @@ def _simple_wildcards(pattern: str) -> str:
     if "[" in pattern:
         raise ValueError("use * or ? as a wildcard, not [ ]")
     return pattern
+
+
+def _lower(value: object) -> object:
+    return value.lower() if isinstance(value, str) else value
 
 
 Name = Annotated[str, Field(max_length=128)]
@@ -56,7 +61,7 @@ class AddRuleRequest(BaseModel):
     subject: Glob
     action: Glob = "*"
     resource: Glob = "*"
-    effect: str = "allow"
+    effect: Annotated[PolicyEffect, BeforeValidator(_lower)] = PolicyEffect.ALLOW
     priority: int = 100
 
 

@@ -1,19 +1,18 @@
 """Encrypted-at-rest key storage backed by SQLite.
 
 Keys are stored encrypted with AES-256-GCM. The master key is derived
-from a passphrase via HKDF. Private keys never leave the keystore unencrypted.
+from a passphrase with PBKDF2. Private keys never leave the keystore unencrypted.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
 from trusthub.constants import DEFAULT_KEYSTORE_DB, DEFAULT_KEYSTORE_DIR
-from trusthub.crypto.kdf import derive_master_key
+from trusthub.crypto.kdf import PASSPHRASE_ROUNDS, derive_master_key, derive_old_master_key
 from trusthub.crypto.keys import KeyPair
 from trusthub.crypto.symmetric import AESGCMCipher
 from trusthub.exceptions import (
@@ -98,13 +97,9 @@ class KeyStore:
         check = cipher.encrypt(_CHECK_VALUE)
 
         with self._connect() as conn:
-            conn.execute(
+            conn.executemany(
                 "INSERT INTO keystore_meta (key, value) VALUES (?, ?)",
-                ("salt", salt),
-            )
-            conn.execute(
-                "INSERT INTO keystore_meta (key, value) VALUES (?, ?)",
-                ("check", check),
+                [("salt", salt), ("check", check), ("rounds", PASSPHRASE_ROUNDS)],
             )
 
         self._cipher = cipher
@@ -122,12 +117,18 @@ class KeyStore:
             check_row = conn.execute(
                 "SELECT value FROM keystore_meta WHERE key = 'check'"
             ).fetchone()
+            rounds_row = conn.execute(
+                "SELECT value FROM keystore_meta WHERE key = 'rounds'"
+            ).fetchone()
 
         if not salt_row or not check_row:
             raise KeyStoreError("Keystore metadata corrupted")
 
         salt = salt_row[0]
-        master_key = derive_master_key(passphrase, salt)
+        if rounds_row:
+            master_key = derive_master_key(passphrase, salt, rounds=int(rounds_row[0]))
+        else:
+            master_key = derive_old_master_key(passphrase, salt)
         cipher = AESGCMCipher(master_key)
 
         try:
@@ -137,7 +138,25 @@ class KeyStore:
         except Exception:
             raise InvalidPassphraseError("Invalid passphrase")
 
-        self._cipher = cipher
+        self._cipher = cipher if rounds_row else self._upgrade(passphrase, cipher)
+
+    def _upgrade(self, passphrase: str, old: AESGCMCipher) -> AESGCMCipher:
+        """Protect the keys of an older keystore with the slow derivation, all or nothing."""
+        salt = os.urandom(_SALT_SIZE)
+        new = AESGCMCipher(derive_master_key(passphrase, salt))
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            rows = conn.execute("SELECT did, encrypted_secret_key FROM keys").fetchall()
+            conn.executemany(
+                "UPDATE keys SET encrypted_secret_key = ? WHERE did = ?",
+                [(new.encrypt(old.decrypt(secret)), did) for did, secret in rows],
+            )
+            conn.executemany(
+                "INSERT OR REPLACE INTO keystore_meta (key, value) VALUES (?, ?)",
+                [("salt", salt), ("check", new.encrypt(_CHECK_VALUE)),
+                 ("rounds", PASSPHRASE_ROUNDS)],
+            )
+        return new
 
     def lock(self) -> None:
         """Lock the keystore, zeroing the master key from memory."""

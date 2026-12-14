@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from trusthub.constants import DEFAULT_SESSION_TTL_SECONDS, SECURITY_LEVEL_TO_MLKEM, MLKEMLevel
+from trusthub.constants import DEFAULT_SESSION_TTL_SECONDS
 from trusthub.transport.handshake import PQuAKEInitiator, PQuAKEResponder
 from trusthub.transport.session import SecureSession
 
@@ -40,6 +40,7 @@ class SessionManager:
                 "session_id": sid,
                 "local_did": session.local_did,
                 "peer_did": session.peer_did,
+                "peer_verified": session.peer_verified,
                 "created_at": session.created_at.isoformat(),
                 "is_expired": session.is_expired,
             })
@@ -85,10 +86,8 @@ class SessionManager:
         if responder is None:
             raise KeyError(f"No pending handshake for session {session_id}")
 
-        complete_msg = responder.process_confirm(confirm_msg)
+        responder.process_confirm(confirm_msg)
         session = responder.finalize()
-        # Fix peer_did (responder.finalize() leaves it empty)
-        session._peer_did = peer_did
         self._sessions[session.session_id] = session
         return session
 

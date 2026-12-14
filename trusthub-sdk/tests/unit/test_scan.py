@@ -1,0 +1,97 @@
+"""The scanner finds old cryptography and attacked packages, and says what it cannot see."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from typer.testing import CliRunner
+
+from trusthub.cli.main import app
+from trusthub.scan import Package, cryptography, installed, packages
+
+
+@pytest.mark.parametrize(("name", "line", "what"), [
+    ("a.py", "key = rsa.generate_private_key(65537, 2048)", "RSA"),
+    ("a.java", 'KeyPairGenerator.getInstance("RSA")', "RSA"),
+    ("a.php", "openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA])", "RSA"),
+    ("a.js", "jwt.sign(data, key, { algorithm: 'RS256' })", "RSA"),
+    ("a.js", "jwt.sign(data, key, { algorithm: 'ES256' })", "Elliptic curve signature"),
+    ("a.go", "priv, err := ecdsa.GenerateKey(c, r)", "Elliptic curve signature"),
+    ("a.conf", "ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;", "Diffie-Hellman key exchange"),
+    ("a.conf", "ssl_protocols TLSv1 TLSv1.2;", "Old TLS"),
+    ("a.php", "$h = md5($password);", "MD5 or SHA-1"),
+    ("a.cs", "var d = TripleDES.Create();", "DES, 3DES or RC4"),
+    ("a.pem", "-----BEGIN RSA PRIVATE KEY-----", "Private key in a file"),
+])
+def test_old_cryptography_is_found(tmp_path, name, line, what):
+    (tmp_path / name).write_text("\n" + line, encoding="utf-8")
+    assert [(f.file, f.line) for f in cryptography(tmp_path) if f.what == what] == [(name, 2)]
+
+
+@pytest.mark.parametrize("line", [
+    "ML-DSA-65 and SLH-DSA", "ssl_protocols TLSv1.3;", "AES-256-GCM", "sha256(x)", "university",
+    "traversal", "node_desk", "ml_kem_768.generate()", "universal", "parsa.b",
+])
+def test_good_cryptography_and_plain_words_are_not(tmp_path, line):
+    (tmp_path / "a.py").write_text(line, encoding="utf-8")
+    assert cryptography(tmp_path) == []
+
+
+def test_other_peoples_code_and_links_are_skipped(tmp_path):
+    (tmp_path / "node_modules").mkdir()
+    (tmp_path / "node_modules/a.js").write_text("ES256")
+    assert cryptography(tmp_path) == []
+
+
+LOCK_FILES = {
+    "package-lock.json": ('{"packages": {"": {"version": "1"}, "node_modules/@a/b": '
+                          '{"version": "1.2.3"}}}', ("npm", "@a/b", "1.2.3")),
+    "pnpm-lock.yaml": ("packages:\n\n  '@a/b@1.2.3':\n    resolution: {}\n",
+                       ("npm", "@a/b", "1.2.3")),
+    "requirements.txt": ("a-b[x]==1.2.3 \\\n  --hash=sha256:00\nother>=2\n",
+                         ("PyPI", "a-b", "1.2.3")),
+    "composer.lock": ('{"packages": [{"name": "a/b", "version": "v1.2.3"}]}',
+                      ("Packagist", "a/b", "1.2.3")),
+    "uv.lock": ('[[package]]\nname = "a-b"\nversion = "1.2.3"\n', ("PyPI", "a-b", "1.2.3")),
+}
+
+
+@pytest.mark.parametrize("name", LOCK_FILES)
+def test_lock_files_are_read(tmp_path, name):
+    text, expected = LOCK_FILES[name]
+    (tmp_path / name).write_text(text, encoding="utf-8")
+    assert [(p.ecosystem, p.name, p.version) for p in installed(tmp_path)] == [expected]
+
+
+def test_a_broken_lock_file_is_an_error_not_silence(tmp_path):
+    (tmp_path / "package-lock.json").write_text("{")
+    with pytest.raises(ValueError, match="package-lock.json"):
+        installed(tmp_path)
+
+
+def test_packages_under_attack_come_first():
+    def ask(url, body=None):
+        if body:
+            return {"results": [{}, {"vulns": [{"id": "GHSA-1"}]}, {"vulns": [{"id": "GHSA-2"}]}]}
+        if "cisa" in url:
+            return {"vulnerabilities": [{"cveID": "CVE-2"}]}
+        return {"aliases": ["CVE-" + url[-1]]}
+
+    found = [Package("npm", n, "1", "f") for n in ("fine", "known", "used")]
+    result = packages(found, ask)
+    assert [(b.package.name, b.attacked) for b in result] == [("used", True), ("known", False)]
+
+
+def test_a_short_answer_is_an_error_not_a_clean_result():
+    with pytest.raises(ValueError):
+        packages([Package("npm", "a", "1", "f")], lambda url, body=None: {"results": []})
+
+
+def test_command_line(tmp_path):
+    (tmp_path / "a.py").write_text("ES256")
+    out = tmp_path / "out.json"
+    result = CliRunner().invoke(app, ["scan", str(tmp_path), "--out", str(out)])
+    assert result.exit_code == 0 and "Elliptic curve signature: 1 lines" in result.output
+    assert "not checked" in result.output
+    assert json.loads(out.read_text())["packages_with_known_weaknesses"] is None

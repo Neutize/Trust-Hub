@@ -8,25 +8,16 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-import base58
 
 from trusthub.agent.trust_agent import TrustAgent
 from trusthub.constants import LedgerEntryType
-from trusthub.crypto.signing import PQCSigner, verifier_for
 from trusthub.exceptions import LedgerIntegrityError, TrustHubError
-from trusthub.identity.resolver import DIDResolver
+from trusthub.identity.resolver import DIDResolver, signer_for
 from trusthub.ledger.integrity import build_merkle_root, verify_ledger_chain
 from trusthub.ledger.models import LedgerEntry
 from trusthub.ledger.store import LedgerStore, signed_statement
 
 VAULT_EVENTS = (LedgerEntryType.VAULT_TOKENIZE, LedgerEntryType.VAULT_DETOKENIZE)
-
-def signer_for(did: str, resolver: DIDResolver) -> tuple[PQCSigner, bytes]:
-    """Return the verifier and public key for a registered identity."""
-    method = resolver.resolve(did).verification_method[0]
-    public_key = base58.b58decode(method.public_key_multibase[1:])
-    return verifier_for(public_key), public_key
-
 
 class VaultAudit:
     """Writes vault events, signed with ML-DSA by the service identity."""

@@ -6,7 +6,7 @@ Problems 2 and 3 also carry [cash prizes](PRIZES.md).
 
 | # | Problem | Today | Better means | Start here |
 |---|---|---|---|---|
-| 1 | **Notice slow snooping.** A hijacked agent opens 100 files it never used before, one a minute. A harder test, spread over many days, is welcome too. | 0 of 18 noticed | Any, without more false alerts than 0.31 per agent per week | `benchmarks/false_alarms.py`, `src/trusthub/adr/detector.py` |
+| 1 | **Notice quiet misuse of everyday things.** A hijacked agent slowly takes more of what it is allowed to use, such as customer records. | The experimental defense loop noticed 62 of 81, and 31 of 67 for kinds of agent it never practiced on | More, with no more than 0.02 false alarms per agent per week | `benchmarks/defense_loop.py`, `src/trusthub/defense/watch.py` |
 | 2 | **A detector that text cannot fool.** The writer knows how our check works and adds one sentence. | 164 of 243 values stay hidden, against 229 without the attack | Close to 229 | `benchmarks/fool_the_detector.py`, `LocalModelResolver` |
 | 3 | **Find names without a list, fast.** | 195 of 199, at about 6 seconds per document | The same in under 0.1 seconds, on a normal computer | `benchmarks/sensitive_values.py`, `SensitivityResolver` |
 | 4 | **Hide less that is harmless.** | 156 ordinary values hidden with the 497 private ones | Fewer, with none of the 497 lost | `PatternResolver(strict=True)` |
@@ -15,6 +15,7 @@ Problems 2 and 3 also carry [cash prizes](PRIZES.md).
 | 7 | **FIPS 140-3.** ML-DSA and ML-KEM run in standard OpenSSL, not a validated build. | Not validated | A back end that uses a validated module, with a test proving which one ran | `src/trusthub/crypto/` |
 | 8 | **Guessing.** Equal values get equal codes, so a model whose own guesses pass through the session can find a birth date. | 365 guesses in one message | A limit that stops this and still lets a 5,000-row table through | `src/trusthub/vault/tokenizer.py` |
 | 9 | **Other languages.** Finding private values is tested in English only. | No score | A labelled test set and rules for your language | `benchmarks/corpus/` |
+| 10 | **Values inside encoded text**, such as base64 in an e-mail attachment. | Not found | Found, with no more ordinary text hidden | `src/trusthub/vault/tokenizer.py` |
 
 Paths are inside `trusthub-sdk/`. Found something worse than all of these? See
 [SECURITY.md](SECURITY.md) if it could hurt a user, or [CHALLENGE.md](CHALLENGE.md) if not.

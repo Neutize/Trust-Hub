@@ -6,6 +6,9 @@ Future versions will support remote resolution via the Trust Hub network.
 
 from __future__ import annotations
 
+import base58
+
+from trusthub.crypto.signing import PQCSigner, verifier_for
 from trusthub.exceptions import DIDNotFoundError
 from trusthub.identity.document import TrustHubDIDDocument
 
@@ -54,3 +57,10 @@ class DIDResolver:
     def is_registered(self, did_string: str) -> bool:
         """Check if a DID is registered."""
         return did_string in self._cache
+
+
+def signer_for(did: str, resolver: DIDResolver) -> tuple[PQCSigner, bytes]:
+    """Return the verifier and public key for a registered identity."""
+    method = resolver.resolve(did).verification_method[0]
+    public_key = base58.b58decode(method.public_key_multibase[1:])
+    return verifier_for(public_key), public_key

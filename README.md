@@ -39,7 +39,8 @@ smarter or safer. It limits what a wrong or hijacked one can reach.
 [Open problems](OPEN-PROBLEMS.md) ·
 [Contribute](CONTRIBUTING.md) ·
 [Contributors](CONTRIBUTORS.md) ·
-[For government](docs/government-readiness.md)
+[For government](docs/government-readiness.md) ·
+[Real attacks](docs/real-attacks.md)
 
 ## Does it work?
 
@@ -53,8 +54,12 @@ Three small open models acted as office agents, ten runs each. We wrote and ran 
 In 100 documents it had never seen, Trust Vault hid 497 of 503 private values, with lists of
 customer and vendor names loaded. We wrote the documents too.
 
-The limits are real. An agent that goes around the checks is not stopped. Detection noticed none
-of 18 slow, quiet takeovers, and a sentence written to fool the name detector still works too often. Those are [open problems](OPEN-PROBLEMS.md).
+The limits are real. An agent that goes around the checks is not stopped. The hosted
+service noticed none of 18 slow, quiet takeovers. A new, experimental [defense
+loop](trusthub-sdk/src/trusthub/defense/README.md) noticed all 18 of those, but 217 of 240 in a harder
+test and 179 of 240 for kinds of agent it had never practiced on. All of these were simulated. A
+sentence written to fool the name detector still works too often. These are
+[open problems](OPEN-PROBLEMS.md).
 
 ## Try it
 
@@ -66,6 +71,23 @@ pip install -e "./trusthub-sdk[gateway,dev]"
 cd trusthub-sdk
 python examples/trust_vault.py
 ```
+
+## Find old cryptography and attacked packages
+
+```bash
+trusthub scan path/to/your/project                  # stays on your computer
+trusthub scan path/to/your/project --online         # also checks your packages
+```
+
+It lists where code and settings name methods that a large quantum computer could break, such as RSA,
+and with `--online` the packages that have known weaknesses, starting with those used in attacks now.
+`--online` sends package names and versions to osv.dev.
+
+US federal agencies must move their most important systems to post-quantum key exchange by the end of
+2030 and signatures by the end of 2031, under [Executive Order
+14412](https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks).
+A list like this is a first step. It reads text files, so it cannot see compiled code, services or
+devices.
 
 ## Let your coding agent add it
 

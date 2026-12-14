@@ -6,7 +6,7 @@ from __future__ import annotations
 from trusthub.constants import PolicyEffect
 from trusthub.exceptions import PolicyDeniedError
 from trusthub.identity.resolver import DIDResolver
-from trusthub.policy.matching import matches
+from trusthub.policy.matching import allowed, blocked, matches
 from trusthub.policy.models import PolicyDecision, PolicyRule, PolicySet, RoleBinding
 
 
@@ -47,24 +47,29 @@ class PolicyEngine:
         agent_did: str,
         action: str,
         resource: str,
+        entity_type: str | None = None,
     ) -> PolicyDecision:
         """Evaluate policy rules for the given agent, action, and resource.
+
+        A rule that refuses also fits other spellings of the same name, such as upper case or
+        ``a/../b``. A rule that allows has to fit exactly.
 
         Args:
             agent_did: The agent's DID string.
             action: The action being attempted (e.g., "tool_call").
             resource: The target resource (e.g., "tool:payment_api").
+            entity_type: What to treat the agent as if it has no DID document.
 
         Returns:
             A PolicyDecision with the effect and matched rule.
         """
-        agent_roles = self._resolve_roles(agent_did)
-        agent_entity_type = self._resolve_entity_type(agent_did)
+        agent_entity_type = self._resolve_entity_type(agent_did) or entity_type
+        agent_roles = self._resolve_roles(agent_did, agent_entity_type)
 
         for rule in self._sorted_rules:
             if self._matches_subject(rule.subject, agent_did, agent_roles, agent_entity_type):
-                if self._matches_pattern(rule.action, action):
-                    if self._matches_pattern(rule.resource, resource):
+                if self._matches_pattern(rule, rule.action, action):
+                    if self._matches_pattern(rule, rule.resource, resource):
                         return PolicyDecision(
                             effect=rule.effect,
                             matched_rule=rule,
@@ -116,10 +121,9 @@ class PolicyEngine:
                 return False
         return True
 
-    def _resolve_roles(self, agent_did: str) -> set[str]:
+    def _resolve_roles(self, agent_did: str, agent_entity_type: str | None) -> set[str]:
         """Resolve which roles apply to this agent DID."""
         roles: set[str] = set()
-        agent_entity_type = self._resolve_entity_type(agent_did)
 
         for binding in self._policy_set.bindings:
             for subject_pattern in binding.subjects:
@@ -186,6 +190,8 @@ class PolicyEngine:
         return matches(agent_did, pattern)
 
     @staticmethod
-    def _matches_pattern(pattern: str, value: str) -> bool:
+    def _matches_pattern(rule: PolicyRule, pattern: str, value: str) -> bool:
         """Match a glob pattern against a value."""
-        return matches(value, pattern)
+        if rule.effect == PolicyEffect.DENY:
+            return blocked(value, pattern)
+        return allowed(value, [pattern])

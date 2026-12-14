@@ -157,6 +157,7 @@ def create_gateway(
             incident_responder=app.state.incident_responder,
             policy_path=config.policy_db_path,
             resolver=resolver,
+            rules=policy_engine,
         )
         aarts_adapter = AARTSAdapter(engine=security_engine)
         app.state.security_engine = security_engine

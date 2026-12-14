@@ -2,12 +2,14 @@
 FROM python:3.12-slim AS builder
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
+# Exact, checksummed versions, so a hijacked new release of a package cannot get in by itself.
+# To update, see the first lines of requirements.lock
+COPY trusthub-gateway/requirements.lock ./
+RUN pip install --no-cache-dir --require-hashes --only-binary :all: -r requirements.lock
 
 COPY start-gateway.py ./
 COPY trusthub-sdk/ ./trusthub-sdk/
-
-RUN pip install --no-cache-dir "./trusthub-sdk[gateway]"
+RUN pip install --no-cache-dir --no-deps --no-build-isolation --no-index ./trusthub-sdk
 
 # ── Stage 2: Production runner ──
 FROM python:3.12-slim AS runner
