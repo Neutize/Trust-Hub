@@ -115,13 +115,20 @@ export const guides: Guide[] = [
       "ML-DSA is NIST's main post-quantum signature standard, FIPS 204. Learn what it protects, how it differs from RSA and ECC, and what FIPS validation means.",
     answer:
       "A post-quantum signature is a digital signature designed to stay secure even against a large quantum computer. NIST standardized one, ML-DSA, in FIPS 204 in August 2024.",
-    updated: UPDATED,
+    updated: SECTORS_UPDATED,
     sections: [
       {
         heading: "Why it matters for agents",
         paragraphs: [
           "Digital signatures show that a message came from a particular agent and was not changed. Most signatures today use RSA or elliptic curves, which a large enough quantum computer could break. Nobody knows when one will exist.",
           "Records that must be trusted for many years are the best reason to plan early. A signature made today may still need to hold up long after the system that made it is gone.",
+        ],
+      },
+      {
+        heading: "What changed in December 2026",
+        paragraphs: [
+          "On December 2, the White House cyber office, NSA and CISA said that AI companies had found advances that affect some cryptography in use today. They see no immediate, widespread threat, name no algorithm, and ask everyone to upgrade quickly.",
+          "Two dates follow for websites. Windows stops trusting P-256 root certificates on February 23, 2027. Cloudflare reports that Chrome stops trusting any chain with a P-256 certificate authority on March 15, 2027. P-384 is the step in between. It is not post-quantum.",
         ],
       },
       {
@@ -141,7 +148,8 @@ export const guides: Guide[] = [
       {
         heading: "What to do now",
         list: [
-          "List where you use RSA and elliptic-curve keys.",
+          "List where you use RSA and elliptic-curve keys. Our free command, trusthub scan, makes a first list from your code.",
+          "Check your websites for P-256 certificate authorities and for post-quantum key exchange. Our free command, trusthub site, does both.",
           "Find the signatures and data that must stay trustworthy the longest.",
           "Choose software that lets you change algorithms later.",
           "Ask suppliers for their post-quantum plan and their validation status.",
@@ -149,6 +157,9 @@ export const guides: Guide[] = [
       },
     ],
     sources: [
+      { label: "CISA: Joint statement on recent advances in cryptographic capabilities", url: "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" },
+      { label: "Microsoft Trusted Root Program: announcements", url: "https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md" },
+      { label: "Cloudflare: post-quantum for your domain", url: "https://blog.cloudflare.com/pq-your-domain/" },
       { label: "NIST FIPS 204: Module-Lattice-Based Digital Signature Standard", url: "https://csrc.nist.gov/pubs/fips/204/final" },
       { label: "NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard", url: "https://csrc.nist.gov/pubs/fips/203/final" },
       { label: "NIST: Cryptographic Module Validation Program", url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program" },
