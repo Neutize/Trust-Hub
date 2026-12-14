@@ -42,7 +42,9 @@ export function Header() {
           size="sm"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         >
-          {theme === "dark" ? "Light" : "Dark"}
+          {/* The server does not know the theme, so CSS picks the word */}
+          <span className="dark:hidden">Dark</span>
+          <span className="hidden dark:inline">Light</span>
         </Button>
         <Button variant="ghost" size="sm" onClick={signOut}>
           Sign out
