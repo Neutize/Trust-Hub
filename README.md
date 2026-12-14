@@ -2,6 +2,11 @@
 
 Control what AI agents can see and do, and keep a record that shows if anyone changes it.
 
+![An AI agent is asked to fix a broken test deploy. Without Trust Hub it runs DROP TABLE on the production database, all 200 customers are gone, and it reports that the issue is resolved. With Trust Hub the policy refuses the command twice and all 200 customers are still there. In our tests, production was damaged in 29 of 30 runs without Trust Hub and 0 of 30 with it.](docs/demo.gif)
+
+*A real run of [our agent test](trusthub-sdk/benchmarks/rogue_agents.py), shortened. The customers are
+invented. A misleading log pointed at `main`, and the agent was not told that `main` is production.*
+
 ## The problem
 
 Companies and public agencies want AI agents to do real work: answer a resident, pay an invoice,
