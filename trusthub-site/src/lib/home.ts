@@ -74,14 +74,29 @@ export const groups: { title: string; products: { name: string; text: string; do
   },
 ];
 
-export const audiences = [
+export const audiences: { title: string; text: string; guide?: string }[] = [
   {
-    title: "Government teams",
-    text: "Show who authorized an agent, what it was allowed to do and what it did. Run the gateway on your own servers if data must stay inside.",
+    title: "Government agencies",
+    text: "Give each agent its own ID and only the access its task needs. Run the gateway on your own servers if data must stay inside.",
+    guide: "ai-agents-in-government",
+  },
+  {
+    title: "Financial services",
+    text: "Make production read-only, refuse payments from every agent except one, and hide the account numbers it finds from the model.",
+    guide: "ai-agents-in-financial-services",
+  },
+  {
+    title: "Healthcare",
+    text: "Run the toolkit on your own servers to hide the patient details it finds, and limit what each agent may read or change.",
+    guide: "ai-agents-in-healthcare",
   },
   {
     title: "Enterprise security and risk",
-    text: "Put one policy and one record across agents built by different teams, then export the audit trail for review.",
+    text: "Put one set of rules across agents built by different teams, and see what each one was refused.",
+  },
+  {
+    title: "Platform builders",
+    text: "Add identity, rules and monitoring to the agents in your own product through the API, instead of building them yourself.",
   },
   {
     title: "Developers",

@@ -321,13 +321,14 @@ function Actions() {
   );
 }
 
-function Columns({ items }: { items: { title: string; text: string }[] }) {
+function Columns({ items }: { items: { title: string; text: string; guide?: string }[] }) {
   return (
     <div className="three">
       {items.map((i) => (
         <div key={i.title}>
           <h3>{i.title}</h3>
           <p className="soft" style={{ marginTop: 8 }}>{i.text}</p>
+          {i.guide && <p style={{ marginTop: 8 }}><a className="link" href={`/guides/${i.guide}`}>What the rules ask for</a></p>}
         </div>
       ))}
     </div>

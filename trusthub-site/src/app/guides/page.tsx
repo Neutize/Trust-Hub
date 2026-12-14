@@ -5,7 +5,7 @@ import { guides } from "@/lib/guides";
 
 export const metadata: Metadata = {
   title: "Guides to AI agent identity and audit",
-  description: "Short, plain-English guides to AI agent identity, audit trails and post-quantum signatures.",
+  description: "Plain-English guides to AI agent identity, control and audit, and to using agents in government, financial services and healthcare.",
   alternates: { canonical: "/guides" },
 };
 

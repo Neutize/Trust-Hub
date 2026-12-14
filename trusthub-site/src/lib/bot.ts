@@ -50,6 +50,7 @@ export function createBot(entries: Entry[]) {
     const asked = words(
       question
         .replace(/\bhow much\b/i, "price")
+        .replace(/\bbanks\b/i, "brokers") // the customers, not "bank details"
         .replace(/^\s*what(?:'s| is| does)?\s+(?:universal )?trust ?hub(?: do)?\W*$/i, "explain overview"),
     );
     const total = asked.reduce((sum, w) => sum + weight(w), 0);

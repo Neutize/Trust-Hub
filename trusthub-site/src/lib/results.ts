@@ -44,7 +44,7 @@ export const hidden = {
 
 export const monitoring = [
   "We simulated 108 honest agents for 14 days: 2,982,564 ordinary events. They raised 67 false alerts, about one per agent every three weeks, and 63 of those came from the busiest kind of agent. No honest agent was quarantined by mistake.",
-  "Then we simulated takeovers. Threat detection noticed all 18 bulk exports, typically after 5 actions, and all 18 floods of requests, typically after about 70. It noticed none of the 18 slow, quiet ones. Limit what an agent can reach with policies and approvals, because watching it is not enough.",
+  "Then we simulated takeovers. Threat detection noticed all 18 bulk exports, typically after 5 actions, and all 18 floods of requests, typically after about 70. It noticed none of the 18 slow, quiet ones. A new, experimental part of the Python SDK, the defense loop, noticed all 18 of those, 217 of 240 in a harder test, and 179 of 240 for kinds of agent it had never practiced on. The hosted service does not use it yet. Limit what an agent can reach with policies and approvals, because watching it is not enough.",
 ];
 
 export const limits = [

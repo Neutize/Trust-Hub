@@ -1,12 +1,13 @@
 # ── Stage 1: Install dependencies ──
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+# Exact versions only, and no package may run its own code during the install
+RUN npm ci --ignore-scripts
 
 # ── Stage 2: Build the application ──
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -15,7 +16,7 @@ ENV NODE_OPTIONS="--max_old_space_size=4096"
 RUN npm run build
 
 # ── Stage 3: Production runner ──
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 

@@ -9,6 +9,7 @@ export interface Guide {
 }
 
 const UPDATED = "2026-12-13";
+const SECTORS_UPDATED = "2026-12-14";
 
 export const guides: Guide[] = [
   {
@@ -246,6 +247,162 @@ export const guides: Guide[] = [
     sources: [
       { label: "NIST SP 800-188: De-Identifying Government Datasets", url: "https://csrc.nist.gov/pubs/sp/800/188/final" },
       { label: "OWASP Top 10 for LLM Applications: Sensitive Information Disclosure", url: "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/" },
+    ],
+  },
+  {
+    slug: "ai-agents-in-government",
+    title: "AI agents in government: what agencies need in place",
+    description:
+      "What CISA, NSA and OMB ask of government agencies that use AI agents, what Trust Hub covers today and what an agency still has to add before production.",
+    answer:
+      "A government agency that uses AI agents needs a separate identity for each agent, the least access that works, human oversight of high-impact actions, and records that show what happened. Trust Hub helps with each of these. It has no FedRAMP authorization, so start with invented or low-risk data.",
+    updated: SECTORS_UPDATED,
+    sections: [
+      {
+        heading: "What the guidance asks for",
+        paragraphs: [
+          "CISA, NSA and partner agencies abroad publish joint guidance, Careful Adoption of Agentic AI Services, updated in December 2026. It warns about agents with too much privilege, weak identity and unclear accountability, and asks for layered defenses, monitoring and human oversight. Some federal documents now say super intelligence, or SI, where they used to say AI.",
+          "OMB memorandum M-25-21 tells federal agencies to apply minimum risk practices to high-impact AI. They include ongoing monitoring, human oversight, accountability and, where practicable, a fail-safe.",
+          "NIST's cybersecurity center is preparing a practice guide on agent identity and authorization. It is not finished.",
+        ],
+      },
+      {
+        heading: "What Trust Hub does today",
+        list: [
+          "Gives each agent its own ID, and a key that can only speak for that agent.",
+          "Checks each action against your rules: which agent, which action, which resource. If the check fails, the answer is no.",
+          "Hides the Social Security numbers, case numbers and names it finds before text reaches a model, with the Python toolkit on your own servers.",
+          "Quarantines an agent, so every later check is refused until a person releases it.",
+        ],
+      },
+      {
+        heading: "What is missing",
+        list: [
+          "No FedRAMP or GovRAMP authorization for the hosted service. You can run the gateway inside your own environment, and your own approval process still applies.",
+          "The cryptography is not FIPS 140-3 validated, and there has been no outside security audit.",
+          "The console has no approval step for a person yet. The toolkit has one for putting hidden values back.",
+          "The hosted service keeps its answers to agents as activity, not yet in the tamper-evident log.",
+          "Trust Hub only controls actions that are sent to it for a check.",
+        ],
+      },
+      {
+        heading: "A safe first pilot",
+        list: [
+          "Pick one task and use invented records.",
+          "Make the important systems read-only for agents, and watch what is refused.",
+          "Let your own security team try to get around it, and keep what they find.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "CISA: Careful Adoption of Agentic AI Services", url: "https://www.cisa.gov/resources-tools/resources/careful-adoption-agentic-ai-services" },
+      { label: "OMB M-25-21: Accelerating Federal Use of AI (PDF)", url: "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf" },
+      { label: "NIST NCCoE: agent identity and authorization project", url: "https://pages.nist.gov/nccoe-ai-identity/index.html" },
+      { label: "Trust Hub: how we line up with the guidance", url: "https://github.com/smaan712gb/Trust-Hub/blob/main/docs/government-readiness.md" },
+    ],
+  },
+  {
+    slug: "ai-agents-in-financial-services",
+    title: "AI agents in financial services: what banks and brokers need",
+    description:
+      "US bank model-risk guidance leaves AI agents out, and FINRA lists what firms should consider. See what that means, what Trust Hub covers and what is missing.",
+    answer:
+      "Banks and brokers need their own controls for AI agents: limits on what each agent may do, a person at the right points, and a record of its actions. US bank regulators left agentic AI out of their 2026 model-risk guidance and expect each bank's own risk management to decide the controls.",
+    updated: SECTORS_UPDATED,
+    sections: [
+      {
+        heading: "What the regulators say",
+        paragraphs: [
+          "In April 2026 the Federal Reserve, OCC and FDIC replaced SR 11-7 with new model-risk guidance, SR 26-2. A footnote says generative and agentic AI models are not in its scope, and that a bank's risk management and governance practices should guide the controls for tools it does not cover.",
+          "FINRA's 2026 oversight report suggests what broker-dealers may consider for AI agents: how to monitor their system access and data handling, where to keep a person in the loop, how to track their actions and decisions, and how to set guardrails that limit them.",
+          "In the European Union, AI used to judge a person's creditworthiness is generally high-risk. The duties for such systems, including automatic event logs, apply from 2 December 2027.",
+        ],
+      },
+      {
+        heading: "What Trust Hub does today",
+        list: [
+          "Access: each agent has its own ID and key, and rules say which agent may do which action on which resource.",
+          "Guardrails: make a production database read-only, or refuse payments from every agent except one. If the check fails, the answer is no.",
+          "Data: hides the account, card and Social Security numbers it finds before text reaches a model, with the Python toolkit on your own servers.",
+          "Monitoring: unusual behavior raises an alert, and a serious threat quarantines the agent.",
+        ],
+      },
+      {
+        heading: "What is missing",
+        list: [
+          "The console has no approval step for a person yet. The toolkit has one for putting hidden values back.",
+          "The hosted service keeps its answers to agents as activity, not yet in the tamper-evident log. It is not a books-and-records archive.",
+          "No SOC 2 report, no outside security audit and no FIPS 140-3 validation.",
+          "Trust Hub does not judge whether a model's advice, trade or credit decision is right or fair.",
+        ],
+      },
+      {
+        heading: "Where to start",
+        list: [
+          "List your agents, who owns each one and which systems it can reach.",
+          "Pick an internal task with no customer money and no customer data.",
+          "Set the rules, then give the refusals to your risk team. They show what the agent tried.",
+        ],
+        paragraphs: ["This page is general information, not legal advice."],
+      },
+    ],
+    sources: [
+      { label: "Federal Reserve: SR 26-2, Revised Guidance on Model Risk Management", url: "https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm" },
+      { label: "FINRA: 2026 Annual Regulatory Oversight Report, generative AI", url: "https://www.finra.org/rules-guidance/guidance/reports/2026-finra-annual-regulatory-oversight-report/gen-ai" },
+      { label: "EU AI Act, Article 12: record-keeping", url: "https://artificialintelligenceact.eu/article/12/" },
+      { label: "EU AI Act, Annex III: high-risk uses", url: "https://artificialintelligenceact.eu/annex/3/" },
+    ],
+  },
+  {
+    slug: "ai-agents-in-healthcare",
+    title: "AI agents in healthcare: what HIPAA asks for",
+    description:
+      "HIPAA already applies when an AI agent touches patient data: a unique ID, limited access, audit controls. See what Trust Hub covers and what it does not.",
+    answer:
+      "When an AI agent touches patient records, HIPAA's existing rules apply: give it access only to what it has been granted, limit data to the minimum necessary, and record activity. Do not send real patient data to Trust Hub's hosted service: we do not offer the business associate agreement that needs.",
+    updated: SECTORS_UPDATED,
+    sections: [
+      {
+        heading: "What the rules say",
+        paragraphs: [
+          "The HIPAA Security Rule covers software as well as people. It asks for access only for persons or software programs that have been granted it, unique identification, and mechanisms that record and examine activity.",
+          "The Privacy Rule asks for reasonable efforts to use only the minimum necessary information. Treatment is one of the exceptions.",
+          "The Privacy Rule also lets a covered entity give de-identified records a code so it can link them again. The code must not come from information about the person, and the way back must stay secret.",
+        ],
+      },
+      {
+        heading: "What Trust Hub does today",
+        list: [
+          "Gives each agent its own ID and key, and rules on which records or systems it may read or change.",
+          "With the Python toolkit on your own servers, swaps the names, birth dates and record numbers it finds for random codes before text reaches a model. The codes do not come from the patient's details.",
+          "Puts the real values back only for the people and uses your policy allows.",
+          "Signs each event of hiding or restoring a value, so a changed record shows.",
+        ],
+      },
+      {
+        heading: "What is missing",
+        list: [
+          "Hiding values is not HIPAA de-identification. Ages, dates, rare conditions and values it misses can still point to a person.",
+          "Our medical test is small. In strict mode it hid all 21 values in a set of invented hospital notes, only 2 of them record numbers. Test it on your own notes first.",
+          "No business associate agreement for the hosted service, no SOC 2 report and no outside security audit.",
+          "Trust Hub does not check whether medical advice is right. Keep a clinician in charge of care.",
+        ],
+      },
+      {
+        heading: "Where to start",
+        list: [
+          "Start with office work, such as scheduling or billing questions, using invented patients.",
+          "Run the toolkit on your own servers, and measure what it misses on your own kinds of notes.",
+          "Let agents read what the task needs, and refuse every change until you trust the results.",
+        ],
+        paragraphs: ["This page is general information, not legal advice. Trust Hub does not make an organization HIPAA compliant."],
+      },
+    ],
+    sources: [
+      { label: "45 CFR 164.312: technical safeguards", url: "https://www.law.cornell.edu/cfr/text/45/164.312" },
+      { label: "45 CFR 164.502(b): minimum necessary", url: "https://www.law.cornell.edu/cfr/text/45/164.502" },
+      { label: "45 CFR 164.514(c): codes for de-identified records", url: "https://www.law.cornell.edu/cfr/text/45/164.514" },
+      { label: "Trust Hub: our test results", url: "https://www.universaltrusthub.com/tests" },
     ],
   },
 ];

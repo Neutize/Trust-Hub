@@ -9,7 +9,7 @@ import { CONSOLE_URL, DOCS_URL, REPO_URL } from "./site";
 const ALSO: Record<string, string> = {
   "What is Universal": "explain overview product company purpose",
   "Can it stop a rogue": "misbehave dangerous delete database out of control block prevent harm",
-  "Can an AI model work on": "private personal pii redact mask hide anonymize chatgpt leak without seeing",
+  "Can an AI model work on": "private personal pii redact mask hide anonymize chatgpt leak without seeing miss",
   "Why does an AI agent need": "shared api key separate id",
   "Can we run it": "self-hosted self host on-premise on-prem private cloud docker container deploy install servers",
   "Is it FIPS": "certified certification compliance compliant hipaa cjis govramp stateramp soc2 audit approved quantum-safe",
@@ -24,6 +24,13 @@ const product: Record<string, string> = {
   Ledger: "log record history merkle",
 };
 
+const guideWords: Record<string, string> = {
+  "post-quantum-signatures": "ml-dsa ml-kem quantum",
+  "ai-agents-in-government": "agency federal state city county public sector cisa omb nist",
+  "ai-agents-in-financial-services": "bank banking broker finra occ federal reserve insurance fintech credit union",
+  "ai-agents-in-healthcare": "hospital clinic doctor patient medical phi baa business associate agreement health",
+};
+
 /** Everything Trust Bot can say. All of it is already on this site. */
 export const entries: Entry[] = [
   ...faqs.map((f) => ({
@@ -35,7 +42,7 @@ export const entries: Entry[] = [
     link: { label: `${p.name} in the docs`, url: `${DOCS_URL}/docs/${p.doc}` },
   })),
   ...guides.map((g) => ({
-    title: g.title, also: `${g.slug.replace(/-/g, " ")} ${g.slug === "post-quantum-signatures" ? "ml-dsa ml-kem quantum" : ""}`, answer: g.answer, link: { label: "Read the guide", url: `/guides/${g.slug}` },
+    title: g.title, also: `${g.slug.replace(/-/g, " ")} ${guideWords[g.slug] ?? ""}`, answer: g.answer, link: { label: "Read the guide", url: `/guides/${g.slug}` },
   })),
   {
     title: "Test results and evidence", also: "proof prove benchmark accuracy accurate tested measured result show miss fail limits",
