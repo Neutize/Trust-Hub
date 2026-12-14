@@ -35,14 +35,20 @@ def scan(
         False, help="Also look up your packages. Sends their names and versions to osv.dev"
     ),
     out: Path | None = typer.Option(None, help="Save the full inventory as JSON"),
+    cbom: Path | None = typer.Option(
+        None, help="Save the cryptography as a CycloneDX bill of materials"
+    ),
 ):
     """Find old cryptography, and with --online packages that are known to be attacked."""
     import json
     from collections import Counter
 
-    from trusthub.scan import report
+    from trusthub.scan import Found, bill_of_materials, report
 
     result = report(folder, online)
+    if cbom:
+        materials = bill_of_materials([Found(**f) for f in result["cryptography"]])
+        cbom.write_text(json.dumps(materials, indent=1), encoding="utf-8")
     if out:
         out.write_text(json.dumps(result, indent=1), encoding="utf-8")
     found = result["cryptography"]
@@ -66,6 +72,26 @@ def scan(
 
 
 @app.command()
+def site(hosts: list[str] = typer.Argument(..., help="Such as www.example.com")):
+    """Check whether websites are ready for the end of P-256, and for quantum computers."""
+    from trusthub.website import check_website
+
+    problems = False
+    for host in hosts:
+        try:
+            result = check_website(host)
+        except (OSError, ValueError) as e:
+            problems = True
+            typer.echo(f"{host}: could not be checked ({e})")
+            continue
+        typer.echo(host)
+        for line in result.lines():
+            typer.echo(f"    {line}")
+        problems = problems or bool(result.old_authorities) or not result.post_quantum
+    raise typer.Exit(1 if problems else 0)
+
+
+@app.command()
 def version():
     """Show Trust Hub SDK version."""
     from rich.console import Console
@@ -75,7 +101,7 @@ def version():
     console.print(f"  PQC Signing: ML-DSA-44/65/87 (OpenSSL)")
     console.print(f"  PQC KEM:     ML-KEM-768/1024 (OpenSSL), ML-KEM-512 (kyber-py)")
     console.print(f"  Symmetric:   AES-256-GCM")
-    console.print(f"  Hybrid:      ECC P-256/P-384 + ML-DSA")
+    console.print(f"  Hybrid:      ECC P-384 + ML-DSA")
 
 
 if __name__ == "__main__":

@@ -16,8 +16,11 @@ from trusthub.scan import Package, cryptography, installed, packages
     ("a.java", 'KeyPairGenerator.getInstance("RSA")', "RSA"),
     ("a.php", "openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA])", "RSA"),
     ("a.js", "jwt.sign(data, key, { algorithm: 'RS256' })", "RSA"),
-    ("a.js", "jwt.sign(data, key, { algorithm: 'ES256' })", "Elliptic curve signature"),
-    ("a.go", "priv, err := ecdsa.GenerateKey(c, r)", "Elliptic curve signature"),
+    ("a.js", "jwt.sign(data, key, { algorithm: 'ES256' })", "256-bit elliptic curve"),
+    ("a.go", "curve := elliptic.P256()  // P-256", "256-bit elliptic curve"),
+    ("a.py", "x25519.X25519PrivateKey.generate()", "256-bit elliptic curve"),
+    ("a.conf", "ssl_ecdh_curve secp384r1;", "Other elliptic curve signature"),
+    ("a.go", "priv, err := ecdsa.GenerateKey(c, r)", "Other elliptic curve signature"),
     ("a.conf", "ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;", "Diffie-Hellman key exchange"),
     ("a.conf", "ssl_protocols TLSv1 TLSv1.2;", "Old TLS"),
     ("a.php", "$h = md5($password);", "MD5 or SHA-1"),
@@ -90,8 +93,12 @@ def test_a_short_answer_is_an_error_not_a_clean_result():
 
 def test_command_line(tmp_path):
     (tmp_path / "a.py").write_text("ES256")
-    out = tmp_path / "out.json"
-    result = CliRunner().invoke(app, ["scan", str(tmp_path), "--out", str(out)])
-    assert result.exit_code == 0 and "Elliptic curve signature: 1 lines" in result.output
+    out, cbom = tmp_path / "out.json", tmp_path / "cbom.json"
+    result = CliRunner().invoke(
+        app, ["scan", str(tmp_path), "--out", str(out), "--cbom", str(cbom)])
+    assert result.exit_code == 0 and "256-bit elliptic curve: 1 lines" in result.output
     assert "not checked" in result.output
     assert json.loads(out.read_text())["packages_with_known_weaknesses"] is None
+    (part,) = json.loads(cbom.read_text())["components"]
+    assert part["type"] == "cryptographic-asset"
+    assert part["evidence"]["occurrences"] == [{"location": "a.py", "line": 1}]

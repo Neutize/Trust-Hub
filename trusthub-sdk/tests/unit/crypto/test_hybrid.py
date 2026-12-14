@@ -69,3 +69,11 @@ class TestHybridSigner:
         sig = signer.sign(message, kp1)
         with pytest.raises(InvalidSignatureError):
             signer.verify(message, sig, kp2)
+
+    def test_new_keys_do_not_use_p256_but_older_ones_still_verify(self):
+        from trusthub.constants import ECCCurve
+
+        new, old = HybridSigner(), HybridSigner(ecc_curve=ECCCurve.P256)
+        keys, old_keys = new.generate_keypair(), old.generate_keypair()
+        assert keys.ecc_keypair.algorithm != old_keys.ecc_keypair.algorithm
+        assert new.verify(b"hello", old.sign(b"hello", old_keys), old_keys)

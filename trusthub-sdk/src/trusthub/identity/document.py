@@ -115,7 +115,7 @@ def build_did_document(
     entity_type: EntityType,
     security_level: int,
     ecc_public_key_multibase: str | None = None,
-    ecc_curve: ECCCurve = ECCCurve.P256,
+    ecc_curve: ECCCurve = ECCCurve.P384,
     hybrid_mode: bool = True,
     parent_did: str | None = None,
     capabilities: list[str] | None = None,

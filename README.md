@@ -77,6 +77,8 @@ python examples/trust_vault.py
 ```bash
 trusthub scan path/to/your/project                  # stays on your computer
 trusthub scan path/to/your/project --online         # also checks your packages
+trusthub scan path/to/your/project --cbom cbom.json # an inventory other tools can read
+trusthub site www.example.com                       # is your website ready for 2027?
 ```
 
 It lists where code and settings name methods that a large quantum computer could break, such as RSA,

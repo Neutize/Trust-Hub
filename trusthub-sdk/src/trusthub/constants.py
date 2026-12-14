@@ -57,8 +57,8 @@ SECURITY_LEVEL_TO_MLKEM: dict[int, MLKEMLevel] = {
 
 # Map NIST security levels to ECC curves for hybrid mode
 SECURITY_LEVEL_TO_ECC: dict[int, ECCCurve] = {
-    2: ECCCurve.P256,
-    3: ECCCurve.P256,
+    2: ECCCurve.P384,  # not P-256: browsers stop trusting authorities that use it in 2027
+    3: ECCCurve.P384,
     5: ECCCurve.P384,
 }
 

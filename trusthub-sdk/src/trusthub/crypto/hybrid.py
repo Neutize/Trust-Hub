@@ -1,6 +1,6 @@
 """Hybrid ECC + PQC signing for transition-period security.
 
-Combines classical ECC (P-256/P-384) signatures with ML-DSA post-quantum
+Combines classical ECC (P-384) signatures with ML-DSA post-quantum
 signatures. Both signatures must verify for the overall verification to pass.
 This "belt and suspenders" approach ensures security even if one scheme is broken.
 """
@@ -26,6 +26,9 @@ _ECC_CURVE_MAP = {
     ECCCurve.P256: ec.SECP256R1(),
     ECCCurve.P384: ec.SECP384R1(),
 }
+
+# Keys made before 15 December 2026 may use P-256
+_HASH_FOR = {"secp256r1": hashes.SHA256(), "secp384r1": hashes.SHA384()}
 
 _ECC_HASH_MAP = {
     ECCCurve.P256: hashes.SHA256(),
@@ -134,7 +137,7 @@ class HybridSigner:
             ecc_public.verify(  # type: ignore[union-attr]
                 signature.ecc_signature,
                 message,
-                ec.ECDSA(_ECC_HASH_MAP[self._ecc_curve]),
+                ec.ECDSA(_HASH_FOR[ecc_public.curve.name]),  # type: ignore[union-attr]
             )
         except InvalidSignatureError:
             raise

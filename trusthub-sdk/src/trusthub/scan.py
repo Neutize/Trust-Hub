@@ -31,6 +31,7 @@ LOCKS = {"package-lock.json", "pnpm-lock.yaml", "requirements.txt", "requirement
 MAX_FILE = 2 * 1024 * 1024
 
 _BREAKABLE = "A large quantum computer could break it"
+_FIRST = "Move these first: browsers drop certificate authorities with P-256 in early 2027"
 _WEAK = "Weak today"
 # (what, why, what to use instead, how it looks)
 _METHODS: list[tuple[str, str, str, re.Pattern[str]]] = [
@@ -39,11 +40,13 @@ _METHODS: list[tuple[str, str, str, re.Pattern[str]]] = [
         ("RSA", _BREAKABLE, "ML-KEM to exchange keys, ML-DSA to sign",
          r"\bRSA\b|\brsa[._-]|\bgenrsa\b|\b[RP]S(?:256|384|512)\b|ssh-rsa|['\"]rsa['\"]"
          r"|OPENSSL_KEYTYPE_RSA|RSACryptoServiceProvider|KeyPairGenerator\.getInstance\(\"RSA"),
-        ("Elliptic curve signature", _BREAKABLE, "ML-DSA, or both together while you move",
-         r"\bECDSA\b|\becdsa\b|\bES(?:256|384|512)\b|\b[Ee]d25519\b|\bEdDSA\b|\bsecp\w*r1\b"
-         r"|\bSECP\w*[RK]1\b|\bsecp256k1\b|\bprime256v1\b"),
+        ("256-bit elliptic curve", _FIRST, "ML-DSA to sign, X25519MLKEM768 to exchange keys",
+         r"\bP-?256\b|\bES256K?\b|\b[Ee][Dd]25519\b|\bEdDSA\b|\b[Xx]25519\b|\bcurve25519\b"
+         r"|\b(?i:secp256[rk]1)\b|\bprime256v1\b"),
+        ("Other elliptic curve signature", _BREAKABLE, "ML-DSA, or both together while you move",
+         r"\bECDSA\b|\becdsa\b|\bES(?:384|512)\b|\b(?i:secp(?:384|521)r1)\b|\bP-(?:384|521)\b"),
         ("Diffie-Hellman key exchange", _BREAKABLE, "ML-KEM, or both together while you move",
-         r"\bECDHE?\b|\becdhe?\b|\b[Xx]25519\b|\bDiffie-?Hellman\b|\bcreateDiffieHellman\b"
+         r"\bECDHE?\b|\becdhe?\b|\bDiffie-?Hellman\b|\bcreateDiffieHellman\b"
          r"|\bcreateECDH\b|\bDHE-"),
         ("DSA", _WEAK, "ML-DSA", r"(?<![-\w])DSA(?![-\w])|ssh-dss"),
         ("MD5 or SHA-1", _WEAK, "SHA-256 or SHA-3",
@@ -108,6 +111,30 @@ def cryptography(folder: str | Path) -> list[Found]:
                 if looks.search(line[:2_000]):
                     found.append(Found(name, number, what, why, instead))
     return found
+
+
+_PRIMITIVES = {
+    "RSA": "pke", "256-bit elliptic curve": "other", "Other elliptic curve signature": "signature",
+    "Diffie-Hellman key exchange": "key-agree", "DSA": "signature", "MD5 or SHA-1": "hash",
+    "DES, 3DES or RC4": "other",
+}
+
+
+def bill_of_materials(found: list[Found]) -> dict:
+    """The cryptography that was found, as a CycloneDX 1.6 file other tools can read."""
+    places: dict[str, list[dict]] = {}
+    for f in found:
+        places.setdefault(f.what, []).append({"location": f.file, "line": f.line})
+    return {
+        "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+        "components": [
+            {"type": "cryptographic-asset", "name": what, "bom-ref": f"crypto/{n}",
+             "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {
+                 "primitive": _PRIMITIVES[what], "nistQuantumSecurityLevel": 0}},
+             "evidence": {"occurrences": places[what]}}
+            for n, what in enumerate(sorted(places)) if what in _PRIMITIVES
+        ],
+    }
 
 
 def installed(folder: str | Path) -> list[Package]:
