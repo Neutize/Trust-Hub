@@ -70,6 +70,31 @@ def ssn_ok(text: str) -> bool:
     return area not in ("000", "666") and area < "900" and group != "00" and serial != "0000"
 
 
+# Numeric positions may use the letters LMNPQRSTUV in omocodia variants.
+_CF_SHAPE = (
+    r"[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST]"
+    r"[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]"
+)
+_CF_ODD = (
+    1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18,
+    20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23,
+)
+
+
+def codice_fiscale_ok(text: str) -> bool:
+    """Check the shape and control letter of a personal Italian fiscal code."""
+    code = text.upper()
+    if not re.fullmatch(_CF_SHAPE, code, flags=re.ASCII):
+        return False
+    total = 0
+    for index, char in enumerate(code[:-1]):
+        value = ord(char) - ord("0") if char.isdigit() else ord(char) - ord("A")
+        # The official table uses one-based odd positions and the literal
+        # omocodia letters (not their numeric substitutions).
+        total += _CF_ODD[value] if index % 2 == 0 else value
+    return code[-1] == chr(ord("A") + total % 26)
+
+
 def cpf_ok(text: str) -> bool:
     """Validate the two Brazilian CPF check digits, rejecting repeated digits."""
     digits = [int(c) for c in text if c in "0123456789"]
@@ -295,6 +320,8 @@ PERSONAL_PATTERNS = (
 )
 
 GOVERNMENT_PATTERNS = (
+    _p("GOVID", "codice-fiscale",
+       rf"(?<![\w-])(?ai:{_CF_SHAPE})(?![\w-])", codice_fiscale_ok),
     _p("GOVID", "cpf",
        r"(?<![\w.-])[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}(?![\w-]|\.[0-9])", cpf_ok),
     _p("TAXID", "tax-id", _labelled(r"ein|fein|tin|itin|vat|tax(?:payer)?(?: id(?:entification)?)?(?: number)?|p\.? ?iva|partita iva"
