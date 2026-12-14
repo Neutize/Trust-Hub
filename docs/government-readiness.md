@@ -12,12 +12,18 @@ of the May 2026 edition, so check the current one before relying on this table.
 | The guidance asks for | Trust Hub today | Gap |
 |---|---|---|
 | A verifiable identity for each agent | Own ID and ML-DSA signing key per agent. `TrustAgent.open` keeps the same identity after a restart, in a file encrypted with your passphrase | The key is in your program's memory while it runs. Hardware key storage is not supported |
-| Only the access each task needs | Rules for which agent may do which action on which resource. If the check fails, the answer is no | Only covers actions sent through Trust Hub |
+| Only the access each task needs | Rules for which agent may do which action on which resource. If the check fails, the answer is no | Only covers actions sent through Trust Hub. The [guard](guard.md) sends those of Claude Code and of MCP servers on the same computer, and an administrator can make it mandatory. It is new, and not a sandbox |
 | Human approval for high-impact actions | A rule can say "ask a person". The request waits in the console, and a yes counts once, for 15 minutes, for exactly that request. A rule can need two people | You decide which actions need it. The console has no accounts for single people: two approvals need two keys and two names, so someone who can create keys could act as both. Give approvers their own keys |
 | Careful handling of sensitive data | Values are hidden before the model call | Detection is not complete: see the [results](https://www.universaltrusthub.com/tests) |
 | Monitoring that does not rely on the agent | Threat detection and quarantine. New: the hosted service also warns about slow, quiet misuse. It noticed 18 of 18 in our test, typically after 17 actions | All simulated. In harder tests the same method noticed 179 to 217 of 240. It learns for at least three days first, and it warns by default: you choose whether it may stop an agent |
-| Audit records | Every answer to an agent, every approval and every rule change goes into one signed record. If an answer cannot be recorded, it is no. Export it and check it offline with `trusthub decisions` | Save a receipt outside the service from time to time. Without one, whoever runs the server could cut off the end or write a new record. Up to 100 of the newest entries may not be signed yet. The general audit log and ledger are hash-chained, not signed, apart from vault events |
+| Audit records | Every answer to an agent, every approval and every rule change goes into one signed record. If an answer cannot be recorded, it is no. Export it and check it offline with `trusthub decisions`, or copy it to your security system in OCSF format with `trusthub forward` | Save a receipt outside the service from time to time. Without one, whoever runs the server could cut off the end or write a new record. Up to 100 of the newest entries may not be signed yet. The general audit log and ledger are hash-chained, not signed, apart from vault events |
 | Defenses against prompt injection | Limits the harm: a fooled agent still needs a rule, or a person, that allows the action | It does not detect every injection |
+
+## Networks without internet
+
+The gateway, the [guard](guard.md) and the check of the record need no service of ours, so they can
+run on your own network. We have not yet tested the whole set-up, with the console, on a network
+that is cut off. The agent's model is a separate question: it has to run there too.
 
 ## Post-quantum deadlines
 

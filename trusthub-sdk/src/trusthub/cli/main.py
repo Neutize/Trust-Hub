@@ -8,7 +8,7 @@ import typer
 
 from trusthub._version import __version__
 from trusthub.cli.commands import (
-    audit, console, credentials, federation, identity, keys, ledger, sign, transport,
+    audit, console, credentials, federation, guard, identity, keys, ledger, sign, transport,
 )
 
 app = typer.Typer(
@@ -25,6 +25,7 @@ app.add_typer(audit.app, name="audit", help="Audit log management")
 app.add_typer(ledger.app, name="ledger", help="Trust ledger management")
 app.add_typer(console.app, name="console", help="Console API management")
 app.add_typer(credentials.app, name="credential", help="W3C Verifiable Credentials")
+app.add_typer(guard.app, name="guard", help="Check coding agents and MCP servers first")
 app.add_typer(federation.app, name="federation", help="Federation management")
 
 
@@ -130,6 +131,48 @@ def decisions(
     if not receipts:
         typer.echo("    Without a receipt you kept, newer entries could be missing at the end, or"
                    " the whole record could be rewritten by whoever runs the gateway.")
+
+
+@app.command()
+def forward(
+    out: Path = typer.Argument(..., help="The file your security system's collector reads"),
+    url: str = typer.Option(..., help="The gateway's address"),
+    key_file: Path = typer.Option(..., exists=True, help="A file with a read-only record key"),
+    every: int = typer.Option(0, min=0, help="Seconds between looks. 0 looks once"),
+):
+    """Copy the decision record to a file for a SIEM, as OCSF events. Run it again to continue."""
+    import json
+    import time
+    import urllib.request
+
+    from trusthub.audit.siem import follow
+    from trusthub.guard.checkpoint import GuardError, Settings, opener
+
+    try:
+        settings = Settings(url, "forward", key_file.read_text(encoding="utf-8").strip())
+    except GuardError as e:
+        raise typer.BadParameter(str(e)) from None
+    get = opener(settings)
+
+    def fetch(after: int) -> list[dict]:
+        address = f"{url.rstrip('/')}/console/aarts/decisions?after={after}&limit=500"
+        request = urllib.request.Request(
+            address, headers={"Authorization": f"Bearer {settings.key}"})
+        with get(request, timeout=30) as response:
+            return json.load(response)["entries"]
+
+    while True:
+        try:
+            written = follow(fetch, out, lambda text: typer.echo(text, err=True))
+            if written or not every:
+                typer.echo(f"{written} new entries")
+        except (OSError, ValueError, KeyError) as e:
+            typer.echo(f"Not copied: {e}", err=True)
+            if not every:
+                raise typer.Exit(1) from None
+        if not every:
+            return
+        time.sleep(every)
 
 
 @app.command()
