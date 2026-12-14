@@ -2,9 +2,13 @@
 
 People outside the project who made Trust Hub better.
 
-| Who | What changed | When |
-|---|---|---|
-| [SamDevlab](https://github.com/SamDevlab) | [Brazilian CPF numbers are found by their check digits](https://github.com/smaan712gb/Trust-Hub/pull/12) | December 2026 |
+| Who | What changed | When | Points |
+|---|---|---|---|
+| [SamDevlab](https://github.com/SamDevlab) | [Italian tax numbers are found by their check letter](https://github.com/smaan712gb/Trust-Hub/pull/13) | December 2026 | 3 |
+| [SamDevlab](https://github.com/SamDevlab) | [Brazilian CPF numbers are found by their check digits](https://github.com/smaan712gb/Trust-Hub/pull/12) | December 2026 | |
+
+Points belong to the [contributor share](CONTRIBUTOR-SHARE.md), which started on 14 December 2026. The 3
+points above are a one-time exception: the issue showed none yet, but we had invited SamDevlab to it.
 
 ## What you get
 
