@@ -82,9 +82,13 @@ ENTITLED_STATUSES = frozenset({"active", "trialing", "past_due"})
 
 
 class KeyScope(str, Enum):
-    """What a key may do. Give agents a CHECK key: it cannot change rules or lift a quarantine."""
+    """What a key may do. Give agents a CHECK key: it cannot change rules or lift a quarantine.
+
+    A RECORD key can only read the decision record, for a security system.
+    """
     FULL = "full"
     CHECK = "check"
+    RECORD = "record"
 
 
 class APIKey(BaseModel):

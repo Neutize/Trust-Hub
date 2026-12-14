@@ -1,5 +1,5 @@
 /** "check" keys are for agents: they can ask for a decision and report events, nothing else. */
-export type KeyScope = "full" | "check";
+export type KeyScope = "full" | "check" | "record";
 
 export interface APIKey {
   key_id: string;

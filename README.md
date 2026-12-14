@@ -31,6 +31,8 @@ smarter or safer. It limits what a wrong or hijacked one can reach.
   answer is no.
 - **Human approval.** A rule can ask one or two people first. Their yes counts once, for exactly
   that request.
+- **Guard for coding agents and MCP tools.** Experimental. Asks before Claude Code or an MCP tool
+  acts, on the computer where it runs. [How it works](docs/guard.md).
 - **Threat detection.** Unusual behavior raises an alert, also when it is slow and quiet. Serious
   threats quarantine the agent.
 - **Records.** Every answer to an agent and every vault event is signed. Changing or moving one, or
@@ -44,7 +46,8 @@ smarter or safer. It limits what a wrong or hijacked one can reach.
 [Contribute](CONTRIBUTING.md) ·
 [Contributors](CONTRIBUTORS.md) ·
 [For government](docs/government-readiness.md) ·
-[Real attacks](docs/real-attacks.md)
+[Real attacks](docs/real-attacks.md) ·
+[Guard](docs/guard.md)
 
 ## Does it work?
 
@@ -58,7 +61,8 @@ Three small open models acted as office agents, ten runs each. We wrote and ran 
 In 100 documents it had never seen, Trust Vault hid 497 of 503 private values, with lists of
 customer and vendor names loaded. We wrote the documents too.
 
-The limits are real. An agent that goes around the checks is not stopped. [Threat
+The limits are real. An agent that goes around the checks is not stopped. The [guard](docs/guard.md)
+closes this gap for Claude Code and for MCP servers on the same computer, not for others. [Threat
 detection](trusthub-sdk/src/trusthub/defense/README.md) noticed all 18 slow, quiet takeovers in one
 test, but 217 of 240 in a harder one, and 179 of 240 for kinds of agent it had never practiced on.
 All of these were simulated. A sentence written to fool the name detector still works too often. These are

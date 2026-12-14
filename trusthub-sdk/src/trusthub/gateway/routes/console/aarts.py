@@ -183,9 +183,16 @@ async def vote(request: Request, approval_id: str, body: VoteRequest):
 
 @router.get("/decisions")
 async def list_decisions(
-    request: Request, limit: int = 50, before: int | None = None, agent: str | None = None
+    request: Request, limit: int = 50, before: int | None = None, agent: str | None = None,
+    after: int | None = None,
 ):
-    """The decision record, newest first. ``before`` is the number of an entry."""
+    """The decision record, newest first. ``before`` is the number of an entry.
+
+    With ``after``, the entries that follow that number, oldest first.
+    """
+    if after is not None:
+        entries = request.app.state.decisions.following(after, max(1, min(limit, 500)))
+        return {"entries": entries}
     entries = request.app.state.decisions.entries(max(1, min(limit, 500)), before, agent)
     return {"entries": entries}
 

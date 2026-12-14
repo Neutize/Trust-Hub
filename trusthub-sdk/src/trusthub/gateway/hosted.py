@@ -70,6 +70,11 @@ PAID_MODULES: tuple[tuple[re.Pattern[str], str, str], ...] = (
 # All a CHECK key can do. Enough for an agent to ask first and to say what it did.
 CHECK_ROUTES = frozenset({("POST", "/console/aarts/check"), ("POST", "/console/adr/events")})
 
+# All a RECORD key can do: read the decision record
+RECORD_ROUTES = frozenset({("GET", "/console/aarts/decisions"),
+                           ("GET", "/console/aarts/decisions/receipt"),
+                           ("GET", "/console/aarts/decisions/export")})
+
 # Never refused for full storage: a customer must be able to stop an agent. They have own limits
 SAFETY_ROUTES = re.compile(r"^/console/(adr|aarts|policy)/")
 
@@ -231,6 +236,9 @@ class HostedGateway:
             await _refuse(403, "This key can only check actions and report events.")(
                 scope, receive, send
             )
+            return
+        if principal.scope == KeyScope.RECORD and (method, path) not in RECORD_ROUTES:
+            await _refuse(403, "This key can only read the decision record.")(scope, receive, send)
             return
         try:
             limited = await _read_body(

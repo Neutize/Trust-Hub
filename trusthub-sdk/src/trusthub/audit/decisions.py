@@ -141,6 +141,13 @@ class DecisionLog:
             ).fetchall()
         return [self._entry(row) for row in rows]
 
+    def following(self, n: int, limit: int = 500) -> list[dict]:
+        """The entries after number n, oldest first."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM entries WHERE n > ? ORDER BY n LIMIT ?", (n, limit)).fetchall()
+        return [self._entry(row) for row in rows]
+
     def lines(self) -> Iterator[str]:
         """The whole record as JSON lines, for ``verify_lines`` or ``trusthub decisions``."""
         receipt = self.receipt()

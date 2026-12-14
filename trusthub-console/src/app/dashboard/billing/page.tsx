@@ -231,6 +231,7 @@ export default function BillingPage() {
               onChange={(e) => setNewKeyScope(e.target.value as KeyScope)}
             >
               <option value="check">For an agent: check actions and report events only</option>
+              <option value="record">For a security system: read the decision record only</option>
               <option value="full">Full access: change rules, keys and quarantines</option>
             </Select>
             {newKeyScope === "check" && (
@@ -263,7 +264,7 @@ export default function BillingPage() {
               <div>
                 <span className="text-sm font-medium">{key.name}</span>
                 <Badge variant="outline" className="ml-2">
-                  {key.scope === "check" ? "Agent" : "Full access"}
+                  {{ check: "Agent", record: "Record only", full: "Full access" }[key.scope]}
                 </Badge>
                 {key.revoked && <Badge variant="destructive" className="ml-2">Revoked</Badge>}
                 <code className="block text-xs text-muted-foreground">{key.key_prefix}</code>
@@ -274,7 +275,7 @@ export default function BillingPage() {
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 {key.last_used_at && <span>Last used {formatDay(key.last_used_at)}</span>}
                 {!key.revoked &&
-                  (key.scope === "check" ||
+                  (key.scope !== "full" ||
                     keysData.keys.filter((k) => !k.revoked && k.scope === "full").length > 1) && (
                   <Button
                     size="icon"
