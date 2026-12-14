@@ -22,7 +22,7 @@ export default function PolicyTestPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Policy Tester</h1>
-        <p className="text-muted-foreground mt-1">Dry-run policy evaluation without enforcing</p>
+        <p className="text-muted-foreground mt-1">See what your access rules would answer. Security policies and threat detection are not part of this test.</p>
       </div>
 
       <Card>
@@ -47,6 +47,7 @@ export default function PolicyTestPage() {
               {testPolicy.isPending ? "Evaluating..." : "Evaluate Policy"}
             </Button>
           </form>
+          {testPolicy.error && <p role="alert" className="text-destructive text-sm mt-3">{testPolicy.error.message}</p>}
         </CardContent>
       </Card>
 
@@ -57,16 +58,16 @@ export default function PolicyTestPage() {
             <div className="flex items-center gap-3">
               <span className="text-sm font-medium">Decision:</span>
               <Badge
-                variant={testPolicy.data.effect === "ALLOW" ? "success" : testPolicy.data.effect === "DENY" ? "destructive" : "warning"}
+                variant={testPolicy.data.effect === "allow" ? "success" : testPolicy.data.effect === "deny" ? "destructive" : "warning"}
                 className="text-lg px-4 py-1"
               >
-                {testPolicy.data.effect}
+                {testPolicy.data.effect.toUpperCase()}
               </Badge>
             </div>
             {testPolicy.data.matched_rule && (
               <div>
                 <span className="text-sm font-medium">Matched Rule:</span>
-                <span className="ml-2 font-mono text-sm">{testPolicy.data.matched_rule}</span>
+                <span className="ml-2 font-mono text-sm">{testPolicy.data.matched_rule.name}</span>
               </div>
             )}
             <div>

@@ -3,7 +3,7 @@ export interface PolicyRule {
   subject: string;
   action: string;
   resource: string;
-  effect: "ALLOW" | "DENY" | "AUDIT_ONLY";
+  effect: "allow" | "deny" | "audit_only";
   priority: number;
 }
 
@@ -25,7 +25,7 @@ export interface PolicyTestRequest {
 
 export interface PolicyTestResult {
   effect: string;
-  matched_rule: string | null;
+  matched_rule: PolicyRule | null;
   reason: string;
 }
 

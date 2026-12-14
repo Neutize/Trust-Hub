@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { usePolicies, useCreatePolicy, useDeletePolicy, useCheckRequest } from "@/lib/hooks/use-aarts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { splitList } from "@/lib/policy-rules";
 
 export default function AARTSPage() {
   const [showPolicyForm, setShowPolicyForm] = useState(false);
@@ -16,6 +18,8 @@ export default function AARTSPage() {
   const [policyName, setPolicyName] = useState("");
   const [policyDesc, setPolicyDesc] = useState("");
   const [maxAnomalyScore, setMaxAnomalyScore] = useState("0.7");
+  const [allowedResources, setAllowedResources] = useState("");
+  const [blockedResources, setBlockedResources] = useState("");
   const [requireVerifiedSkills, setRequireVerifiedSkills] = useState(false);
   const [checkIdentityDid, setCheckIdentityDid] = useState("");
   const [checkEntityType, setCheckEntityType] = useState("agent");
@@ -29,12 +33,21 @@ export default function AARTSPage() {
 
   const handleCreatePolicy = async () => {
     if (!policyName) return;
-    await createPolicy.mutateAsync({
-      name: policyName,
-      description: policyDesc,
-      max_anomaly_score: parseFloat(maxAnomalyScore) || 0.7,
-      require_verified_skills: requireVerifiedSkills,
-    });
+    const allowed = splitList(allowedResources);
+    try {
+      await createPolicy.mutateAsync({
+        name: policyName,
+        description: policyDesc,
+        max_anomaly_score: maxAnomalyScore === "" ? 0.7 : Number(maxAnomalyScore),
+        allowed_resources: allowed.length ? allowed : ["*"],
+        blocked_resources: splitList(blockedResources),
+        require_verified_skills: requireVerifiedSkills,
+      });
+    } catch {
+      return; // the message is shown below the form
+    }
+    setAllowedResources("");
+    setBlockedResources("");
     setPolicyName("");
     setPolicyDesc("");
     setMaxAnomalyScore("0.7");
@@ -87,6 +100,8 @@ export default function AARTSPage() {
                 value={maxAnomalyScore}
                 onChange={(e) => setMaxAnomalyScore(e.target.value)}
               />
+              <Input placeholder="Only these resources (empty means all): crm:*, files/public/*" value={allowedResources} onChange={(e) => setAllowedResources(e.target.value)} />
+              <Input placeholder="Never these resources: db:production*, payroll:*" value={blockedResources} onChange={(e) => setBlockedResources(e.target.value)} />
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -96,6 +111,11 @@ export default function AARTSPage() {
                 Require verified skills
               </label>
             </div>
+            <p className="text-sm text-muted-foreground mt-3">
+              These limits cover every action. To allow reading but not writing, add rules on the{" "}
+              <Link className="underline" href="/dashboard/policy">Policy page</Link>.
+            </p>
+            {createPolicy.error && <p role="alert" className="text-destructive text-sm mt-2">{createPolicy.error.message}</p>}
             <Button className="mt-4" onClick={handleCreatePolicy} disabled={createPolicy.isPending}>
               {createPolicy.isPending ? "Creating..." : "Create Policy"}
             </Button>
@@ -165,6 +185,7 @@ export default function AARTSPage() {
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Name</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Entity Types</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Max Anomaly</th>
+                    <th className="text-left py-3 px-2 font-medium text-muted-foreground">Resources</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Enabled</th>
                     <th className="text-left py-3 px-2 font-medium text-muted-foreground">Actions</th>
                   </tr>
@@ -186,6 +207,10 @@ export default function AARTSPage() {
                         </div>
                       </td>
                       <td className="py-3 px-2">{policy.max_anomaly_score}</td>
+                      <td className="py-3 px-2 text-xs">
+                        <div>Only: {policy.allowed_resources.includes("*") ? "all" : policy.allowed_resources.join(", ")}</div>
+                        {policy.blocked_resources.length > 0 && <div>Never: {policy.blocked_resources.join(", ")}</div>}
+                      </td>
                       <td className="py-3 px-2">
                         <Badge variant={policy.enabled ? "success" : "secondary"}>
                           {policy.enabled ? "Enabled" : "Disabled"}
