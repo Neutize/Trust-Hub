@@ -328,7 +328,7 @@ print(f"Trust with globex: {trust}")`}</Code>
       <H1>Policy Engine</H1>
       <P>The policy engine provides rule-based access control with RBAC, pattern matching on DIDs, actions, and resources.</P>
       <H2>Rules</H2>
-      <P>Rules match requests by subject (DID pattern), action, and resource, with priorities for conflict resolution.</P>
+      <P>Rules match requests by subject (DID pattern), action, and resource, with priorities for conflict resolution. On the gateway, they decide proxied requests and every <a href="/docs/aarts-endpoints">agent check</a>.</P>
       <Code>{`from trusthub import PolicyRule, PolicySet, PolicyEngine
 from trusthub.constants import PolicyEffect
 
@@ -426,15 +426,16 @@ if incident:
       <H1>Skill IDs</H1>
       <P>Skill IDs provide content-addressable fingerprinting for agent tools using SHA3-256 tree hashing. This prevents slopsquatting — where a malicious tool impersonates a legitimate one by using the same name but a different implementation.</P>
       <H2>How It Works</H2>
-      <P>A skill&apos;s interface (name, version, parameter types, return type) is hashed into a deterministic tree structure. Two skills with the same interface always produce the same Skill ID.</P>
+      <P>A skill&apos;s interface (name, version, description, parameters and return type) is hashed into a deterministic tree structure. If any of it changes, so does the Skill ID, so a tool that rewrites its own description after you trusted it is refused.</P>
       <H2>Tree Structure</H2>
       <Code>{`root
 ├── H("name:<name>")
 ├── H("version:<version>")
 ├── H("return_type:<type>")
 ├── params_node
-│   ├── H("param:<name>:<type>:<required>")
+│   ├── H("param:" + JSON of name, type, required, description)
 │   └── ...
+├── H("description:<description>")
 └── H("source_hash:<hash>")  (optional)`}</Code>
       <H2>Usage</H2>
       <Code>{`from trusthub import SkillHasher, SkillRegistry, SkillDefinition
@@ -969,7 +970,7 @@ http://localhost:8700/console/               # your own gateway`}</Code>
     <>
       <H1>Policy Endpoints</H1>
       <Table headers={["Method", "Path", "Description"]} rows={[
-        ["GET", "/console/policy/rules", "List all rules"],
+        ["GET", "/console/policy/rules", "List all rules, and the answer when none fits"],
         ["POST", "/console/policy/rules", "Add a rule"],
         ["DELETE", "/console/policy/rules/{name}", "Remove a rule"],
         ["GET", "/console/policy/roles", "List roles"],
@@ -979,6 +980,13 @@ http://localhost:8700/console/               # your own gateway`}</Code>
         ["POST", "/console/policy/test", "Dry-run policy evaluation"],
         ["GET", "/console/policy/export", "Export policy as JSON"],
       ]} />
+      <P>Every call to <code>/console/aarts/check</code> follows these rules. Without any rules, they refuse nothing. Once you have added one, anything that no rule allows is refused, for every agent, even if you delete all rules again.</P>
+      <H2>Example: production is read-only</H2>
+      <Code>{`POST /console/policy/rules
+{"name": "everything else", "subject": "*", "effect": "allow", "priority": 0}
+{"name": "protect production", "subject": "*", "resource": "db:production*", "effect": "deny", "priority": 200}
+{"name": "read production", "subject": "*", "action": "read", "resource": "db:production*", "effect": "allow", "priority": 300}`}</Code>
+      <P>Send one request per rule, in this order. The rule with the highest priority that fits decides. A rule that refuses also fits other spellings, such as upper case. A rule that allows has to fit exactly.</P>
     </>
   ),
   "audit-endpoints": (
@@ -1086,6 +1094,7 @@ http://localhost:8700/console/               # your own gateway`}</Code>
         ["DELETE", "/console/aarts/policies/{id}", "Remove a policy"],
       ]} />
       <H2>AARTS Check</H2>
+      <P>The answer is <code>allow</code> only if the agent is not quarantined, your security policies pass, and your <a href="/docs/policy-endpoints">access rules</a> allow this agent this action on this resource.</P>
       <Code>{`POST /console/aarts/check
 {
   "identity_did": "did:trusthub:acme:abc123",
@@ -2194,6 +2203,15 @@ history = store.get_governance_chain(token_id=token_id)`}</Code>
 
       <H2>December 2026</H2>
       <ul>
+        <li>Fixed: access rules saved on the hosted service were not used when an agent asked for a check. Only the dry run used them. Every check now follows them, so please review your rules. If you have any, whatever no rule allows is refused</li>
+        <li>Fixed: adding an access rule in the console failed, and a rule with a slash in its name could not be deleted</li>
+        <li>Fixed: a tool could rewrite its own description and keep its Skill ID. The ID now covers the description and all parameters, so register your tools again</li>
+        <li>Fixed: agents that opened an encrypted connection to each other did not prove who they were. Give each side its identity and a resolver, and both now sign the whole exchange. Check <code>session.peer_verified</code>. Older and newer versions cannot connect to each other</li>
+        <li>Fixed: the passphrase of a keystore file could be guessed quickly by someone who copied the file. Older files are upgraded the next time you unlock them. Replace keys if an old file may have been copied</li>
+        <li>Fixed: invisible characters inside a number could hide it from Trust Vault, and look-alike letters could get past a rule that refuses</li>
+        <li><strong>Scan</strong>: <code>trusthub scan</code> lists where a project names cryptography that a large quantum computer could break, and with <code>--online</code> the packages with known weaknesses, those used in attacks first</li>
+        <li><strong>Defense loop</strong>, experimental, in the Python SDK: <code>trusthub.defense</code> learns each agent&apos;s usual work, stops one that leaves it, checks that it stopped, and practices against its own attacker. The hosted service does not use it yet</li>
+        <li><strong>Read-only in one step</strong>: the console&apos;s Policy page can protect a system from changes by agents. Security policies can now list allowed and blocked resources there too</li>
         <li><strong>Trust Vault</strong>, first release in the Python SDK: hides the sensitive values it finds from a model, and restores them only inside your systems, for the people and uses your policy allows. Strict mode is on by default, and read-only look-ups let an agent use a hidden customer number without seeing it</li>
         <li>The code is <a href="https://github.com/smaan712gb/Trust-Hub">on GitHub</a></li>
         <li>Fixed: someone able to write to the ledger file could reorder, copy or remove vault events and redo the hashes without being noticed. Signatures now cover each event&apos;s place. Vault events written before this change no longer pass <code>verify_vault_audit</code></li>
