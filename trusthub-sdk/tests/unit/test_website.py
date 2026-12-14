@@ -75,7 +75,7 @@ def answer(data: bytes) -> bool:
             connection, _ = server.accept()
             with connection:
                 greeting = connection.recv(4096)
-                assert greeting[:1] == b"\x16" and b"www.example.com" in greeting
+                assert greeting[:1] == b"\x16" and greeting.count(b"www.example.com") == 1
                 connection.sendall(data)
 
         thread = threading.Thread(target=serve)

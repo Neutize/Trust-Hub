@@ -67,6 +67,7 @@ def check_website(host: str, port: int = 443, timeout: float = 15) -> Website:
 def _chain(host: str, port: int, timeout: float) -> list[x509.Certificate]:
     """The site's certificate and every authority above it, up to the trusted root."""
     context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     with (
         socket.create_connection((host, port), timeout) as raw,
         context.wrap_socket(raw, server_hostname=host) as connection,
