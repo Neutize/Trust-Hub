@@ -36,6 +36,7 @@ class PolicyRule(BaseModel):
     resource: str = "*"
     effect: PolicyEffect = PolicyEffect.ALLOW
     priority: int = 100
+    approvals: int = Field(default=1, ge=1, le=2)  # people needed, if effect is ASK
 
 
 class RoleBinding(BaseModel):

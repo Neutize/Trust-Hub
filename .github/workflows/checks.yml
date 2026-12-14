@@ -29,6 +29,22 @@ jobs:
       - run: pnpm audit --prod
       - run: pnpm build
       - run: pnpm test:console
+  fips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker build -f trusthub-gateway/Dockerfile.fips -t fips .
+      - run: docker run --rm fips trusthub fips
+      - name: The gateway, a saved identity and the vault work on the module alone
+        run: |
+          docker run --rm -v "$PWD/trusthub-sdk:/sdk:ro" fips python /sdk/examples/trust_vault.py
+          docker run -d --name gateway -p 8080:8080 -e TRUSTHUB_SERVICE_TOKEN=test-only-not-a-secret-000000000000 -e TRUSTHUB_DATA_DIR=/home/gateway/data fips
+          curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8080/signing-key || { docker logs gateway; exit 1; }
+      - name: It refuses to start without the module
+        run: |
+          if docker run --rm -e OPENSSL_CONF=/dev/null -e TRUSTHUB_SERVICE_TOKEN=test-only-not-a-secret-000000000000 -e TRUSTHUB_DATA_DIR=/home/gateway/data fips > out.txt 2>&1; then exit 1; fi
+          grep "Not running on the validated FIPS module" out.txt
   images:
     runs-on: ubuntu-latest
     steps:

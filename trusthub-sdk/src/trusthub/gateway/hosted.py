@@ -21,7 +21,9 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import re
+import secrets
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -34,6 +36,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from trusthub._version import __version__
+from trusthub.agent.trust_agent import TrustAgent
 from trusthub.billing.keys import APIKeyManager
 from trusthub.billing.models import TIER_LIMITS, BillingTier, KeyScope, TierLimits
 from trusthub.billing.usage import UsageMeter
@@ -51,6 +54,7 @@ PUBLIC_ROUTES = frozenset({
     ("GET", "/health"),
     ("GET", "/ready"),
     ("GET", f"{BILLING_PREFIX}/pricing"),
+    ("GET", "/signing-key"),
 })
 
 # Console modules that a plan has to include: path pattern, limits field, name.
@@ -100,11 +104,13 @@ class OrganizationGateways:
         key_manager: APIKeyManager,
         usage_meter: UsageMeter,
         max_loaded: int,
+        identity: TrustAgent,
     ) -> None:
         self._data_dir = data_dir
         self._key_manager = key_manager
         self._usage_meter = usage_meter
         self._max_loaded = max_loaded
+        self._identity = identity
         self._apps: dict[str, FastAPI] = {}  # least recently used first
         self._in_use: dict[str, int] = {}
 
@@ -134,7 +140,8 @@ class OrganizationGateways:
         )
         state = self._apps.pop(org_id).state
         self._in_use.pop(org_id, None)
-        for store in (state.behavior_monitor, state.skill_registry, state.beacon_store,
+        state.incident_responder.slow.save()
+        for store in (state.decisions, state.approvals, state.behavior_monitor, state.skill_registry, state.beacon_store,
                       state.incident_responder):
             connection = getattr(store, "_conn", None)
             if connection is not None:
@@ -143,7 +150,8 @@ class OrganizationGateways:
 
     def _load(self, org_id: str) -> FastAPI:
         # Hashed, so no org id can ever point outside the data directory.
-        folder = self._data_dir / "orgs" / hashlib.sha256(org_id.encode()).hexdigest()[:32]
+        name = hashlib.sha256(org_id.encode()).hexdigest()[:32]
+        folder = self._data_dir / "orgs" / name
         folder.mkdir(parents=True, exist_ok=True)
         config = GatewayConfig(
             audit_path=folder / "audit.db",
@@ -154,6 +162,8 @@ class OrganizationGateways:
             skill_registry_path=folder / "skillid.db",
             beacon_path=folder / "beacon.db",
             console_path=folder / "console.db",
+            decisions_path=folder / "decisions.db",
+            approvals_path=folder / "approvals.db",
         )
         # DIDs live in the registry file; the resolver is in memory, so refill it.
         resolver = DIDResolver()
@@ -161,7 +171,7 @@ class OrganizationGateways:
         for did in registry.list_dids(include_deactivated=True):
             resolver.register(registry.get(did))
 
-        app = create_gateway(config, resolver=resolver)
+        app = create_gateway(config, resolver=resolver, identity=self._identity, record_name=name)
         app.state.key_manager = self._key_manager
         app.state.usage_meter = self._usage_meter
         app.state.folder = folder
@@ -380,10 +390,22 @@ def _refuse(status: int, detail: str) -> ASGIApp:
     return JSONResponse({"detail": detail}, status_code=status)
 
 
+def _kept_passphrase(root: Path) -> str:
+    path = root / "service-identity.key"
+    try:
+        handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return path.read_text(encoding="ascii")
+    with os.fdopen(handle, "w", encoding="ascii") as file:
+        file.write(secrets.token_hex(32))
+    return path.read_text(encoding="ascii")
+
+
 def create_hosted_gateway(
     service_token: str = "",
     data_dir: Path | None = None,
     max_loaded_orgs: int = 500,
+    key_passphrase: str = "",
 ) -> HostedGateway:
     """Create the multi-customer gateway.
 
@@ -394,6 +416,9 @@ def create_hosted_gateway(
             temporary folder and the session endpoint reports
             ``persistent_storage: false`` so the console does not sell plans.
         max_loaded_orgs: How many organizations one server keeps in memory.
+        key_passphrase: Encrypts the key that signs decision records. Without it, a random one
+            is kept in a file next to the key, which protects nothing from whoever can read
+            that folder. It has to stay the same: with another one the gateway does not start.
     """
     persistent = data_dir is not None
     root = data_dir if data_dir is not None else Path(tempfile.mkdtemp(prefix="trusthub-"))
@@ -410,7 +435,13 @@ def create_hosted_gateway(
     billing_app.state.usage_meter = usage_meter
     billing_app.state.persistent_storage = persistent
     billing_app.include_router(health.router)
+    billing_app.include_router(health.signing_router)
     billing_app.include_router(console_billing.router)
 
-    organizations = OrganizationGateways(root, key_manager, usage_meter, max_loaded_orgs)
+    identity = TrustAgent.open(
+        root / "service-identity.db", key_passphrase or _kept_passphrase(root),
+        org="trusthub-gateway", entity_type="organization", audit_path=root / "service-audit.db")
+    billing_app.state.gateway_agent = identity
+    organizations = OrganizationGateways(
+        root, key_manager, usage_meter, max_loaded_orgs, identity)
     return HostedGateway(billing_app, organizations, key_manager, usage_meter, service_token)

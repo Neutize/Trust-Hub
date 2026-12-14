@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from trusthub.aarts.approvals import Approval, ApprovalError
 from trusthub.constants import EntityType
 from trusthub.gateway.routes.console.models import (
     Globs,
@@ -12,6 +16,8 @@ from trusthub.gateway.routes.console.models import (
     Pattern,
     Patterns,
     Value,
+    key_of,
+    note,
     require_own_identity,
 )
 
@@ -31,6 +37,9 @@ class AARTSCheckRequest(BaseModel):
     skill_ids: list[Pattern] = Field(default_factory=list, max_length=20)
     session_id: Name | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
+    # Shown to the person who has to approve, and part of what they approve. No private data
+    details: str = Field(default="", max_length=4_000)
+    approval_id: Name | None = None
 
 
 class AddPolicyRequest(BaseModel):
@@ -63,6 +72,9 @@ async def aarts_check(request: Request, body: AARTSCheckRequest):
         skill_ids=body.skill_ids,
         session_id=body.session_id,
         metadata=body.metadata,
+        details=body.details,
+        approval_id=body.approval_id,
+        key_id=key_of(request),
     )
     return response.model_dump(mode="json")
 
@@ -116,6 +128,7 @@ async def add_policy(request: Request, body: AddPolicyRequest):
         require_verified_skills=body.require_verified_skills,
     )
     engine.add_policy(policy)
+    note(request, "runtime policy saved", policy=policy.model_dump(mode="json"))
     return {"status": "created", "policy_id": policy.policy_id, "name": policy.name}
 
 
@@ -128,4 +141,67 @@ async def remove_policy(request: Request, policy_id: str):
     removed = engine.remove_policy(policy_id)
     if not removed:
         raise HTTPException(status_code=404, detail="Policy not found")
+    note(request, "runtime policy removed", policy_id=policy_id)
     return {"status": "removed", "policy_id": policy_id}
+
+
+def _shown(approval: Approval, request: Request) -> dict:
+    mine = key_of(request)
+    return {
+        **asdict(approval),
+        "votes": [{"person": v["person"], "approve": v["approve"], "at": v["at"],
+                   "this_key": bool(mine) and v["key"] == mine} for v in approval.votes],
+    }
+
+
+class VoteRequest(BaseModel):
+    person: str = Field(min_length=1, max_length=100)
+    approve: bool
+
+
+@router.get("/approvals")
+async def list_approvals(request: Request, limit: int = 50):
+    """Requests that wait for a person, oldest first, and the latest answers."""
+    store, limit = request.app.state.approvals, max(1, min(limit, 500))
+    return {"waiting": [_shown(a, request) for a in store.waiting(500)],
+            "answered": [_shown(a, request) for a in store.answered(limit)]}
+
+
+@router.post("/approvals/{approval_id}")
+async def vote(request: Request, approval_id: str, body: VoteRequest):
+    """Say yes or no to one exact request. An agent's own key cannot use this."""
+    store = request.app.state.approvals
+    try:
+        approval = store.vote(approval_id, body.person, body.approve, key_of(request))
+    except ApprovalError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    note(request, "approved" if body.approve else "refused", person=approval.votes[-1]["person"],
+         approval=approval_id, agent=approval.agent, action=approval.action,
+         resource=approval.resource, state=approval.state)
+    return _shown(approval, request)
+
+
+@router.get("/decisions")
+async def list_decisions(
+    request: Request, limit: int = 50, before: int | None = None, agent: str | None = None
+):
+    """The decision record, newest first. ``before`` is the number of an entry."""
+    entries = request.app.state.decisions.entries(max(1, min(limit, 500)), before, agent)
+    return {"entries": entries}
+
+
+@router.get("/decisions/receipt")
+async def decision_receipt(request: Request):
+    """A signature over everything up to now. Keep it outside Trust Hub."""
+    receipt = request.app.state.decisions.receipt()
+    if receipt is None:
+        raise HTTPException(status_code=404, detail="Nothing is recorded yet")
+    return asdict(receipt)
+
+
+@router.get("/decisions/export")
+def export_decisions(request: Request):
+    """The whole record, for ``trusthub decisions FILE``."""
+    return StreamingResponse(
+        request.app.state.decisions.lines(), media_type="application/x-ndjson",
+        headers={"Content-Disposition": 'attachment; filename="decisions.jsonl"'})

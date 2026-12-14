@@ -47,6 +47,12 @@ class GatewayConfig(BaseModel):
     beacon_path: Path | None = None
     # Federation and RWA settings. Without a file they last until the gateway stops.
     console_path: Path | None = None
+    # Decision record and approvals. Without files they last until the gateway stops
+    decisions_path: Path | None = None
+    approvals_path: Path | None = None
+    # Keeps the gateway's own identity, and so its signatures, the same after a restart
+    identity_path: Path | None = None
+    identity_passphrase: str = Field(default="", repr=False)
     adr_enabled: bool = True
     aarts_enabled: bool = True
     beacon_enabled: bool = True

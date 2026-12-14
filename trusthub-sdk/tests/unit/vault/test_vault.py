@@ -1,6 +1,7 @@
 """Who may restore values, what is recorded, and that nothing leaks."""
 
 import json
+import re
 import logging
 import sqlite3
 
@@ -253,6 +254,11 @@ def may_look_up(name):
     return policy
 
 
+def without_codes(value):
+    """A random code such as [PIN_A4810C] can hold the digits 481 by chance."""
+    return re.sub(r"\[[A-Z_]+_[0-9A-F]+\]", "[]", str(value))
+
+
 def test_agent_looks_something_up_without_seeing_it(world):
     asked = []
 
@@ -264,10 +270,10 @@ def test_agent_looks_something_up_without_seeing_it(world):
     vault = world.vault(policy=may_look_up("find_customer"), resolvers=resolvers)
     with vault.session(world.agent) as session:
         arguments = session.tokenize({"customer_name": "Maria Delgado", "pin": "481"})
-        assert "Maria" not in str(arguments) and "481" not in str(arguments)
+        assert "Maria" not in without_codes(arguments) and "481" not in without_codes(arguments)
         result = session.look_up(world.service, "find_customer", find_customer, arguments)
         assert asked == [("Maria Delgado", "481")]
-        assert not any(v in str(result) for v in ("Maria", "219-09-9999", "481"))
+        assert not any(v in without_codes(result) for v in ("Maria", "219-09-9999", "481"))
         assert result["customer_name"] == arguments["customer_name"] and result["orders"] == 3
     assert ("vault_detokenize", "looked up") in outcomes(world)
     verify_vault_audit(world.dir / "ledger.db", world.resolver, world.service.did)

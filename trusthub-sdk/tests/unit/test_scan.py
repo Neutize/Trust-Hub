@@ -102,3 +102,27 @@ def test_command_line(tmp_path):
     (part,) = json.loads(cbom.read_text())["components"]
     assert part["type"] == "cryptographic-asset"
     assert part["evidence"]["occurrences"] == [{"location": "a.py", "line": 1}]
+
+
+def test_the_parts_list_names_every_locked_package(tmp_path):
+    from trusthub.scan import Package, installed, parts_list
+
+    (tmp_path / "requirements.lock").write_text("Some_Package.x==1.2 \\\n    --hash=sha256:00\n")
+    (tmp_path / "pnpm-lock.yaml").write_text("packages:\n  '@scope/name@3.0.1':\n    x: y\n")
+    found = [*installed(tmp_path), Package("Packagist", "a/b", "1+2", "composer.lock")]
+    result = parts_list(found, "my app", "2.0", "2026-12-14T00:00:00+00:00")
+    assert [c["purl"] for c in result["components"]] == [
+        "pkg:composer/a/b@1%2B2", "pkg:npm/%40scope/name@3.0.1", "pkg:pypi/some-package-x@1.2"]
+    assert result["metadata"]["component"]["purl"] == "pkg:generic/my%20app@2.0"
+    assert result["dependencies"][0]["dependsOn"] == [c["bom-ref"] for c in result["components"]]
+    assert result["compositions"][0]["aggregate"] == "incomplete"
+
+
+def test_our_own_parts_list_is_complete_for_the_lock_file():
+    from pathlib import Path
+
+    from trusthub.scan import installed
+
+    folder = Path(__file__).parents[3] / "trusthub-gateway"
+    lines = (folder / "requirements.lock").read_text("utf-8").splitlines()
+    assert len(installed(folder)) == sum("==" in line for line in lines) > 20

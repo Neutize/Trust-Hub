@@ -47,3 +47,10 @@ export interface Incident {
   resolution_notes: string;
   created_at: string;
 }
+
+/** Agents that quietly leave their usual work. */
+export interface SlowMisuse {
+  mode: "off" | "warn" | "stop";
+  agents: number;
+  learned: number;
+}

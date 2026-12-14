@@ -17,11 +17,10 @@ from collections import deque
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
-from trusthub.defense.watch import DAY, Rules, Watcher
+from trusthub.defense.watch import Rules, Swarm, Watcher
 
 logger = logging.getLogger(__name__)
 
-SWARM = 5  # this many agents entering one new area in a day is worth a look
 KEPT_EVENTS = 20_000  # per agent, to learn from once a person has judged a case
 
 Event = tuple[float, str, bool]
@@ -68,7 +67,7 @@ class DefenseLoop:
         self._watchers: dict[str, Watcher] = {}
         self._events: dict[str, deque[Event]] = {}
         self._held: dict[str, Incident] = {}
-        self._entered: dict[str, dict[str, float]] = {}
+        self._swarm = Swarm()
         self._cases: list[tuple[list[Event], bool]] = []
         self._lock = threading.RLock()
 
@@ -90,16 +89,11 @@ class DefenseLoop:
     def _look_for_swarm(self, name: str, agent: str, at: float) -> None:
         """Several agents may each take too little to be noticed. A person is warned, and nobody
         is stopped, because a new project looks the same."""
-        recent = {a: t for a, t in self._entered.get(name, {}).items() if at - t < DAY}
-        warned = len(recent) >= SWARM
-        recent[agent] = at
-        self._entered[name] = recent
-        if len(self._entered) > KEPT_EVENTS:
-            self._entered = {n: a for n, a in self._entered.items() if at - max(a.values()) < DAY}
-        if len(recent) >= SWARM and not warned:
+        agents = self._swarm.see(name, agent, at)
+        if agents:
             self._tell("several agents entered a new area", Incident(
-                uuid.uuid4().hex, ", ".join(sorted(recent)),
-                f"{len(recent)} agents used {name} for the first time within a day", at, False,
+                uuid.uuid4().hex, ", ".join(self._swarm.agents(name)),
+                f"{agents} agents used {name} for the first time within a day", at, False,
                 "nobody was stopped"))
 
     def _contain(self, agent: str, reason: str, at: float) -> Incident:
@@ -138,6 +132,8 @@ class DefenseLoop:
             if was_attack:
                 # What a hijacked agent did must not become its usual work
                 self._watchers.pop(agent, None)
+            elif agent in self._watchers:
+                self._watchers[agent].forgive()
         self._tell("attack confirmed" if was_attack else "false alarm", incident)
         return incident
 

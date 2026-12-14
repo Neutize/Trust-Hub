@@ -40,6 +40,17 @@ def require_own_identity(request: Request, identity_did: str) -> None:
         )
 
 
+def key_of(request: Request) -> str:
+    """What the caller signed in with. Empty on a gateway without sign-in."""
+    principal = getattr(request.state, "principal", None)
+    return principal.key_id if principal is not None else ""
+
+
+def note(request: Request, kind: str, **facts) -> None:
+    """Put a change that a person made in the decision record, signed at once."""
+    request.app.state.decisions.add(kind, seal=True, key=key_of(request), **facts)
+
+
 class CreateDIDRequest(BaseModel):
     """Request to create a new DID."""
     org: Name
@@ -63,6 +74,7 @@ class AddRuleRequest(BaseModel):
     resource: Glob = "*"
     effect: Annotated[PolicyEffect, BeforeValidator(_lower)] = PolicyEffect.ALLOW
     priority: int = 100
+    approvals: int = Field(default=1, ge=1, le=2)
 
 
 class AddRoleRequest(BaseModel):

@@ -10,11 +10,14 @@ from trusthub.policy.matching import allowed, blocked, matches
 from trusthub.policy.models import PolicyDecision, PolicyRule, PolicySet, RoleBinding
 
 
+_ORDER = {PolicyEffect.DENY: 0, PolicyEffect.ASK: 1}  # at the same priority
+
+
 class PolicyEngine:
     """Evaluates policy rules to determine if an agent can perform an action.
 
     Rules are evaluated in priority order (highest first). At the same priority,
-    deny rules take precedence over allow rules.
+    deny rules come first, then rules that ask a person, then allow rules.
     """
 
     def __init__(
@@ -27,7 +30,7 @@ class PolicyEngine:
         # Pre-sort rules: highest priority first, deny before allow at same priority
         self._sorted_rules = sorted(
             policy_set.rules,
-            key=lambda r: (-r.priority, 0 if r.effect == PolicyEffect.DENY else 1),
+            key=lambda r: (-r.priority, _ORDER.get(r.effect, 2)),
         )
 
     @property
@@ -39,7 +42,7 @@ class PolicyEngine:
         self._policy_set = policy_set
         self._sorted_rules = sorted(
             policy_set.rules,
-            key=lambda r: (-r.priority, 0 if r.effect == PolicyEffect.DENY else 1),
+            key=lambda r: (-r.priority, _ORDER.get(r.effect, 2)),
         )
 
     def evaluate(
@@ -51,7 +54,7 @@ class PolicyEngine:
     ) -> PolicyDecision:
         """Evaluate policy rules for the given agent, action, and resource.
 
-        A rule that refuses also fits other spellings of the same name, such as upper case or
+        A rule that refuses or asks also fits other spellings of the same name, such as upper case or
         ``a/../b``. A rule that allows has to fit exactly.
 
         Args:
@@ -91,7 +94,7 @@ class PolicyEngine:
     ) -> PolicyDecision:
         """Like evaluate(), but raises PolicyDeniedError if denied."""
         decision = self.evaluate(agent_did, action, resource)
-        if decision.effect == PolicyEffect.DENY:
+        if decision.effect in (PolicyEffect.DENY, PolicyEffect.ASK):
             raise PolicyDeniedError(
                 f"Policy denied: agent={agent_did}, action={action}, "
                 f"resource={resource}. {decision.reason}"
@@ -192,6 +195,6 @@ class PolicyEngine:
     @staticmethod
     def _matches_pattern(rule: PolicyRule, pattern: str, value: str) -> bool:
         """Match a glob pattern against a value."""
-        if rule.effect == PolicyEffect.DENY:
+        if rule.effect in (PolicyEffect.DENY, PolicyEffect.ASK):
             return blocked(value, pattern)
         return allowed(value, [pattern])

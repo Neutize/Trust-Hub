@@ -23,6 +23,9 @@ class RuntimeContext(BaseModel):
     action: str = ""
     ip_address: str | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
+    details: str = ""  # shown to the person who has to approve, such as the exact SQL
+    approval_id: str | None = None  # a yes that was given for exactly this request
+    key_id: str = ""  # what the caller signed in with
 
 
 class AARTSRequest(BaseModel):
@@ -49,6 +52,7 @@ class AARTSResponse(BaseModel):
     reason: str = ""
     modified_payload: dict | None = None  # only set when decision is MODIFY
     alerts: list[str] = Field(default_factory=list)  # alert IDs generated
+    approval_id: str | None = None  # set when a person has to decide, or has decided
     engine_version: str = ""
     evaluated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

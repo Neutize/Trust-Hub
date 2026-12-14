@@ -1,0 +1,57 @@
+# The gateway on the OpenSSL FIPS provider 3.5.9: FIPS 140-3 level 1, NIST certificate 5586.
+# Built the way its security policy, section 11.1, says, on Debian 12, one of its tested systems.
+# Your own hardware may differ from the tested machines: ask your assessor whether that matters.
+# It does not start if its signatures, key exchange or hashes would run outside the module.
+# What is not covered: trusthub-sdk/src/trusthub/crypto/fips.py
+#
+#   docker build -f trusthub-gateway/Dockerfile.fips -t trusthub-gateway-fips .
+#   docker run --rm trusthub-gateway-fips trusthub fips
+
+FROM debian:12-slim AS module
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gcc libc6-dev make perl
+WORKDIR /src
+# The only source the validation covers, with the checksum openssl.org and GitHub publish
+RUN curl -fsSLo openssl.tar.gz https://www.openssl.org/source/openssl-3.5.9.tar.gz && \
+    echo "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a  openssl.tar.gz" | sha256sum -c - && \
+    tar xzf openssl.tar.gz --strip-components=1
+RUN ./Configure enable-fips && make -j"$(nproc)" && make install_sw install_ssldirs install_fips
+
+FROM rust:1-slim-bookworm AS rust
+
+# The ready-made cryptography package brings its own OpenSSL, which cannot load a module.
+# This one is built to use the OpenSSL above.
+FROM python:3.12-slim-bookworm AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libffi-dev pkg-config
+COPY --from=rust /usr/local/cargo /usr/local/cargo
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+COPY --from=module /usr/local/include/openssl /usr/local/include/openssl
+COPY --from=module /usr/local/lib64 /usr/local/lib64
+ENV PATH=/usr/local/cargo/bin:$PATH CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup \
+    OPENSSL_LIB_DIR=/usr/local/lib64 OPENSSL_INCLUDE_DIR=/usr/local/include OPENSSL_STATIC=0
+WORKDIR /app
+COPY trusthub-gateway/requirements.lock trusthub-gateway/fips-build.lock trusthub-gateway/fips-source.lock ./
+RUN python -m venv /build && \
+    /build/bin/pip install --no-cache-dir --require-hashes --only-binary :all: -r fips-build.lock && \
+    PATH=/build/bin:$PATH /build/bin/pip wheel --no-cache-dir --require-hashes --no-deps --no-binary :all: \
+        --no-build-isolation -w /wheel -r fips-source.lock
+RUN pip install --no-cache-dir --require-hashes --only-binary :all: -r requirements.lock && \
+    pip install --no-cache-dir --no-deps --no-index --force-reinstall /wheel/cryptography-*.whl
+COPY trusthub-sdk/ ./trusthub-sdk/
+RUN pip install --no-cache-dir --no-deps --no-build-isolation --no-index ./trusthub-sdk
+
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+RUN groupadd --system --gid 1001 trusthub && \
+    useradd --system --uid 1001 --gid trusthub --create-home gateway
+COPY --from=module /usr/local/lib64/libcrypto.so.3 /usr/local/lib64/libssl.so.3 /usr/local/lib64/
+COPY --from=module /usr/local/lib64/ossl-modules/fips.so /usr/local/lib64/ossl-modules/fips.so
+COPY --from=module /usr/local/ssl/fipsmodule.cnf /usr/local/ssl/fipsmodule.cnf
+COPY trusthub-gateway/openssl-fips.cnf /usr/local/ssl/openssl.cnf
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/trusthub /usr/local/bin/
+COPY start-gateway.py ./
+# Python's own hashlib and TLS use this OpenSSL too, instead of Debian's
+ENV LD_LIBRARY_PATH=/usr/local/lib64 CRYPTOGRAPHY_OPENSSL_NO_LEGACY=1 TRUSTHUB_REQUIRE_FIPS=1
+USER gateway
+EXPOSE 8080
+CMD ["uvicorn", "start-gateway:app", "--host", "0.0.0.0", "--port", "8080"]

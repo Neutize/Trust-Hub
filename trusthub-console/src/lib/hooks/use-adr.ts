@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adrApi } from "../api/adr";
+import type { SlowMisuse } from "../types/adr";
 
 export function useAdrStats() {
   return useQuery({
@@ -45,10 +46,23 @@ export function useQuarantineIdentity() {
 export function useUnquarantineIdentity() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (identityDid: string) => adrApi.unquarantineIdentity(identityDid),
+    mutationFn: ({ identityDid, wasAttack }: { identityDid: string; wasAttack: boolean }) =>
+      adrApi.unquarantineIdentity(identityDid, wasAttack),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["adr"] });
     },
+  });
+}
+
+export function useSlowMisuse() {
+  return useQuery({ queryKey: ["adr", "slow-misuse"], queryFn: () => adrApi.getSlowMisuse() });
+}
+
+export function useSetSlowMisuse() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (mode: SlowMisuse["mode"]) => adrApi.setSlowMisuse(mode),
+    onSuccess: (data) => qc.setQueryData(["adr", "slow-misuse"], data),
   });
 }
 

@@ -12,7 +12,7 @@ import { TableSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ALLOW_THE_REST, readOnlyRules } from "@/lib/policy-rules";
 
-const EMPTY = { name: "", subject: "*", action: "*", resource: "*", effect: "allow", priority: 100 };
+const EMPTY = { name: "", subject: "*", action: "*", resource: "*", effect: "allow", priority: 100, approvals: 1 };
 
 export default function PolicyPage() {
   const { data, isLoading } = useRules();
@@ -28,7 +28,7 @@ export default function PolicyPage() {
     e.preventDefault();
     try {
       // First, so that other work is not refused in between
-      if (isFirst && form.effect === "deny" && allowRest) await addRule.mutateAsync(ALLOW_THE_REST);
+      if (isFirst && form.effect !== "allow" && allowRest) await addRule.mutateAsync(ALLOW_THE_REST);
       await addRule.mutateAsync({ ...form, priority: Number(form.priority) });
     } catch {
       return; // the message is shown below the form
@@ -106,18 +106,33 @@ export default function PolicyPage() {
                   <Select className="mt-1" value={form.effect} onChange={(e) => setForm({ ...form, effect: e.target.value })}>
                     <option value="allow">Allow</option>
                     <option value="deny">Refuse</option>
+                    <option value="ask">Ask a person</option>
                   </Select>
                 </label>
+                {form.effect === "ask" && (
+                  <label className="text-sm">How many people
+                    <Select className="mt-1" value={form.approvals} onChange={(e) => setForm({ ...form, approvals: Number(e.target.value) })}>
+                      <option value={1}>One</option>
+                      <option value={2}>Two, each with their own key</option>
+                    </Select>
+                  </label>
+                )}
                 <label className="text-sm">Priority (the highest decides)
                   <Input className="mt-1" type="number" value={form.priority} onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} required />
                 </label>
                 <Button type="submit" disabled={addRule.isPending}>Add</Button>
               </form>
-              {isFirst && form.effect === "deny" && (
+              {isFirst && form.effect !== "allow" && (
                 <label className="flex items-center gap-2 text-sm mt-3">
                   <input type="checkbox" checked={allowRest} onChange={(e) => setAllowRest(e.target.checked)} />
                   Keep allowing everything else
                 </label>
+              )}
+              {form.effect === "ask" && (
+                <p className="text-sm text-muted-foreground mt-3">
+                  Requests wait under Approvals. Give each agent a key of its own that can only check: a key that
+                  asked cannot approve.
+                </p>
               )}
               <p className="text-sm text-muted-foreground mt-3">
                 {isFirst
@@ -161,7 +176,7 @@ export default function PolicyPage() {
                     <td className="py-3 px-2">{rule.resource}</td>
                     <td className="py-3 px-2">
                       <Badge variant={rule.effect === "allow" ? "success" : rule.effect === "deny" ? "destructive" : "warning"}>
-                        {rule.effect.toUpperCase()}
+                        {rule.effect === "ask" ? `ASK ${rule.approvals === 2 ? "TWO PEOPLE" : "A PERSON"}` : rule.effect.toUpperCase()}
                       </Badge>
                     </td>
                     <td className="py-3 px-2">{rule.priority}</td>

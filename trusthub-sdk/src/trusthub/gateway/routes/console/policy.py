@@ -13,6 +13,7 @@ from trusthub.gateway.routes.console.models import (
     AddRuleRequest,
     PolicyTestRequest,
     RemoveBindingRequest,
+    note,
 )
 from trusthub.policy.models import PolicyRule, Role, RoleBinding
 
@@ -52,9 +53,11 @@ async def add_rule(request: Request, body: AddRuleRequest):
         resource=body.resource,
         effect=body.effect,
         priority=body.priority,
+        approvals=body.approvals,
     )
     store.add_rule(rule)
     _reload_engine(request)
+    note(request, "rule saved", rule=rule.model_dump(mode="json"))
     return {"status": "added", "rule": rule.model_dump()}
 
 
@@ -64,6 +67,7 @@ async def remove_rule(request: Request, name: str):
     store = request.app.state.policy_store
     store.remove_rule(name)
     _reload_engine(request)
+    note(request, "rule removed", name=name)
     return {"status": "removed", "name": name}
 
 
@@ -85,6 +89,7 @@ async def add_role(request: Request, body: AddRoleRequest):
     role = Role(name=body.name, capabilities=body.capabilities)
     store.add_role(role)
     _reload_engine(request)
+    note(request, "role saved", role=role.model_dump(mode="json"))
     return {"status": "added", "role": role.model_dump()}
 
 
@@ -94,6 +99,7 @@ async def remove_role(request: Request, name: str):
     store = request.app.state.policy_store
     store.remove_role(name)
     _reload_engine(request)
+    note(request, "role removed", name=name)
     return {"status": "removed", "name": name}
 
 
@@ -117,6 +123,7 @@ async def add_binding(request: Request, body: AddBindingRequest):
     for subject in body.subjects:
         store.add_binding(body.role, subject)
     _reload_engine(request)
+    note(request, "role given", role=body.role, subjects=body.subjects)
     binding = RoleBinding(role=body.role, subjects=body.subjects)
     return {"status": "added", "binding": binding.model_dump()}
 
@@ -128,6 +135,7 @@ async def remove_binding(request: Request, body: RemoveBindingRequest):
     for subject in body.subjects:
         store.remove_binding(body.role, subject)
     _reload_engine(request)
+    note(request, "role taken away", role=body.role, subjects=body.subjects)
     return {"status": "removed"}
 
 

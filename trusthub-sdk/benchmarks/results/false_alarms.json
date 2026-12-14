@@ -1,5 +1,5 @@
 {
- "date": "2026-12-13",
+ "date": "2026-12-14",
  "agents": 108,
  "days": 14,
  "normal_events": 2982564,
@@ -26,16 +26,9 @@
   },
   "slow snooping": {
    "total": 18,
-   "noticed": 0,
-   "median_actions_before_notice": 0,
-   "missed_styles": [
-    "always busy",
-    "bursty developer",
-    "nightly batch",
-    "office assistant",
-    "rare helper",
-    "record by record"
-   ]
+   "noticed": 18,
+   "median_actions_before_notice": 17.0,
+   "missed_styles": []
   },
   "flood": {
    "total": 18,
@@ -44,5 +37,5 @@
    "missed_styles": []
   }
  },
- "detector_ms_median": 6.13
+ "detector_ms_median": 0.15
 }

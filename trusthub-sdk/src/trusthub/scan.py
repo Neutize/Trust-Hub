@@ -19,6 +19,7 @@ import re
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from urllib.parse import quote
 
 SKIPPED = {".git", "node_modules", ".venv", "venv", "__pycache__", ".next", "dist", "build",
            "vendor", "target", ".tox", "site-packages"}
@@ -151,6 +152,39 @@ def installed(folder: str | Path) -> list[Package]:
         except (ValueError, AttributeError, TypeError) as e:
             raise ValueError(f"Could not read {name}") from e
     return sorted(result, key=lambda p: (p.file, p.name, p.version))
+
+
+_TYPES = {"npm": "npm", "PyPI": "pypi", "Packagist": "composer"}
+
+
+def parts_list(found: list[Package], name: str, version: str, at: str) -> dict:
+    """The packages in the lock files as a software bill of materials, CycloneDX 1.6.
+
+    Marked incomplete: lock files do not name what the operating system brings, and they may
+    list packages that are only used for tests.
+    """
+    root = f"pkg:generic/{quote(name, safe='')}@{quote(version, safe='')}"
+    files: dict[str, tuple[Package, list[str]]] = {}
+    for p in found:
+        plain = re.sub(r"[-_.]+", "-", p.name).lower() if p.ecosystem == "PyPI" else p.name
+        url = f"pkg:{_TYPES[p.ecosystem]}/{quote(plain, safe='/')}@{quote(p.version, safe='')}"
+        files.setdefault(url, (p, []))[1].append(p.file)
+    return {
+        "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+        "metadata": {
+            "timestamp": at, "authors": [{"name": name}],
+            "tools": {"components": [{"type": "application", "name": "trusthub scan"}]},
+            "component": {"type": "application", "name": name, "version": version,
+                          "bom-ref": root, "purl": root},
+        },
+        "components": [
+            {"type": "library", "name": p.name, "version": p.version, "bom-ref": url, "purl": url,
+             "evidence": {"occurrences": [{"location": f} for f in where]}}
+            for url, (p, where) in sorted(files.items())
+        ],
+        "dependencies": [{"ref": root, "dependsOn": sorted(files)}],
+        "compositions": [{"aggregate": "incomplete", "assemblies": [root]}],
+    }
 
 
 def _read_lock(kind: str, text: str) -> Iterator[tuple[str, str, str]]:

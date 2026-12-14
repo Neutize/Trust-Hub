@@ -11,6 +11,7 @@ const titles: Record<string, string> = {
   "/dashboard/ledger": "Trust Ledger",
   "/dashboard/credentials": "Credentials",
   "/dashboard/policy": "Policy Engine",
+  "/dashboard/approvals": "Approvals",
   "/dashboard/audit": "Audit Log",
   "/dashboard/federation": "Federation",
   "/dashboard/billing": "Billing",
@@ -19,7 +20,7 @@ const titles: Record<string, string> = {
 
 export function Header() {
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme: theme, setTheme } = useTheme();
   const { data: session } = useSession();
 
   const signOut = async () => {

@@ -13,6 +13,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric import mldsa
 
 from trusthub.constants import MLDSALevel
+from trusthub.crypto.fips import refuse_outside_module
 from trusthub.crypto.keys import KeyPair, SignedMessage
 from trusthub.exceptions import (
     InvalidSignatureError,
@@ -39,6 +40,7 @@ _SEED_SIZE = 32
 
 def _sign_with_expanded_key(level: MLDSALevel, secret_key: bytes, message: bytes) -> bytes:
     """Sign with an older key. Create a new identity to stop relying on this."""
+    refuse_outside_module("Signing with a key from before December 2026")
     from dilithium_py import ml_dsa
 
     impl = {

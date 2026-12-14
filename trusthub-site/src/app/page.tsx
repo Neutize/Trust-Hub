@@ -223,7 +223,7 @@ export default function Home() {
                 standardized in FIPS 204 and FIPS 203.
               </p>
               <p style={{ marginTop: 16, maxWidth: "64ch" }}>
-                They run in OpenSSL. The build we use is not a FIPS 140-3 validated module, and Trust
+                They run in OpenSSL. The build we host is not a FIPS 140-3 validated module, and Trust
                 Hub has not had an outside security audit. Runtime checks protect only the systems
                 where your software asks Trust Hub before it acts.
               </p>

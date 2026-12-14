@@ -8,6 +8,10 @@ Environment:
                             "local" has no sign-in: only for your own machine.
     TRUSTHUB_SERVICE_TOKEN  Secret shared with the console server (hosted mode).
     TRUSTHUB_DATA_DIR       Folder on storage that survives restarts (hosted mode).
+    TRUSTHUB_KEY_PASSPHRASE Optional, hosted mode. Encrypts the key that signs decision records.
+                            Set it before the first start, and keep it the same.
+    TRUSTHUB_REQUIRE_FIPS   "1" stops the gateway unless it runs on the validated FIPS module.
+                            Set in trusthub-gateway/Dockerfile.fips.
     CORS_ORIGINS            Extra allowed browser origins, comma-separated.
 """
 
@@ -25,6 +29,11 @@ if mode not in ("hosted", "local"):
 if mode == "local" and os.environ.get("RAILWAY_ENVIRONMENT"):
     raise SystemExit("TRUSTHUB_GATEWAY_MODE=local has no sign-in and cannot run on Railway")
 
+if os.environ.get("TRUSTHUB_REQUIRE_FIPS", "").strip() == "1":
+    from trusthub.crypto import fips
+
+    fips.require()
+
 if mode == "local":
     gateway = create_gateway()
 else:
@@ -32,6 +41,7 @@ else:
     gateway = create_hosted_gateway(
         service_token=os.environ.get("TRUSTHUB_SERVICE_TOKEN", "").strip(),
         data_dir=Path(data_dir) if data_dir else None,
+        key_passphrase=os.environ.get("TRUSTHUB_KEY_PASSPHRASE", "").strip(),
     )
 
 # Allow CORS from local dev and Railway production domains

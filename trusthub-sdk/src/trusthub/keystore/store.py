@@ -6,6 +6,7 @@ from a passphrase with PBKDF2. Private keys never leave the keystore unencrypted
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 from datetime import datetime, timezone
@@ -25,6 +26,11 @@ from trusthub.keystore.models import KeyMetadata
 
 _SALT_SIZE = 32
 _CHECK_VALUE = b"TRUSTHUB_KEYSTORE_V1"
+
+
+def _identity_context(label: str, document_json: str) -> bytes:
+    """Bound to the keys, so nobody can swap the document or the label of a stored identity."""
+    return json.dumps(["trusthub-identity-v1", label, document_json]).encode()
 
 
 class KeyStore:
@@ -62,6 +68,14 @@ class KeyStore:
                     metadata_json TEXT NOT NULL,
                     created_at TEXT NOT NULL,
                     status TEXT DEFAULT 'active'
+                )
+            """)
+            # Whole identities: signing key, key-exchange key and DID document, by label
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS identities (
+                    label TEXT PRIMARY KEY,
+                    document_json TEXT NOT NULL,
+                    encrypted_keys BLOB NOT NULL
                 )
             """)
         # Check if already initialized
@@ -248,6 +262,25 @@ class KeyStore:
         with self._connect() as conn:
             rows = conn.execute("SELECT metadata_json FROM keys").fetchall()
         return [KeyMetadata.model_validate_json(row[0]) for row in rows]
+
+    def store_identity(self, label: str, document_json: str, keys: bytes) -> bool:
+        """Encrypt and store an identity. Returns False if the label is already taken."""
+        sealed = self._require_unlocked().encrypt(keys, _identity_context(label, document_json))
+        with self._connect() as conn:
+            return conn.execute(
+                "INSERT OR IGNORE INTO identities VALUES (?, ?, ?)", (label, document_json, sealed)
+            ).rowcount == 1
+
+    def get_identity(self, label: str) -> tuple[str, bytes] | None:
+        """The DID document and keys stored under a label, or None."""
+        cipher = self._require_unlocked()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT document_json, encrypted_keys FROM identities WHERE label = ?", (label,)
+            ).fetchone()
+        if row is None:
+            return None
+        return row[0], cipher.decrypt(row[1], _identity_context(label, row[0]))
 
     def delete_key(self, did: str) -> None:
         """Permanently delete key material."""

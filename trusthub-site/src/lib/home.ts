@@ -11,7 +11,7 @@ export const steps = [
   },
   {
     title: "Check the action",
-    text: "Your policy says which agent may do what, and to which resource. If the check cannot run, the action is refused.",
+    text: "Your policy says which agent may do what, and to which resource. A rule can also ask a person first, for that one request. If the check cannot run, the action is refused.",
   },
   {
     title: "Stop a suspect agent",
@@ -19,22 +19,22 @@ export const steps = [
   },
   {
     title: "Keep the record",
-    text: "Entries are linked by hash, so an edit to past history shows up when the chain is verified.",
+    text: "Every answer to an agent and every approval goes into a signed record. Export it and check it yourself, offline.",
   },
 ];
 
 export const news = [
   {
-    title: "Trust Vault, first release",
-    text: "Hides sensitive values from the model and restores them only inside your systems, for the people and uses your policy allows. In the Python SDK, on request.",
+    title: "Ask a person first",
+    text: "A rule can send a payment or a deletion to one or two people. Their yes counts once, for exactly that request. You see what is waiting in the console.",
   },
   {
-    title: "Threat detection in the console",
-    text: "Runtime checks now feed the detector. Send it events from your own filters too, and see alerts, incidents and quarantined agents in one place.",
+    title: "Slow, quiet misuse",
+    text: "Threat detection learns each agent's usual work and warns you when it drifts away a little at a time. New, and tested with simulated agents.",
   },
   {
-    title: "New cryptography",
-    text: "Post-quantum signatures and key exchange now run in OpenSSL, in place of two educational Python libraries.",
+    title: "A record you can check",
+    text: "Every decision is signed with a post-quantum key. Keep a receipt outside Trust Hub, and nobody can change the past without you noticing.",
   },
 ];
 
@@ -135,7 +135,7 @@ export const faqs = [
   },
   {
     q: "Is it FIPS validated, FedRAMP authorized or SOC 2 audited?",
-    a: "No, not today. Trust Hub uses ML-DSA and ML-KEM, the algorithms NIST standardized in FIPS 204 and FIPS 203, through OpenSSL. The build we use is not a FIPS 140-3 validated module, and Trust Hub has not had an outside security audit.",
+    a: "No, not today. Trust Hub uses ML-DSA and ML-KEM, the algorithms NIST standardized in FIPS 204 and FIPS 203, through OpenSSL. The build we host is not a FIPS 140-3 validated module. For your own servers there is an image that runs signatures, key exchange and hashes in a validated OpenSSL module, certificate 5586. Trust Hub itself is not validated and has not had an outside security audit.",
   },
   {
     q: "How much does it cost?",

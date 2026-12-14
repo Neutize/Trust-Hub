@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import random
 
@@ -109,7 +110,26 @@ class TestFutureThreats:
         watcher = Watcher()
         for i in range(50_000):
             watcher.see(i * 10.0, f"/crm/{i}")
-        assert len(watcher._areas["/crm"].places) <= 5_000
+        assert watcher._places <= 5_000
+        for i in range(50_000):
+            watcher.see(i * 10.0, f"/area-{i % 9_000}/{i}")
+        assert watcher._places <= 20_000 and len(watcher._areas) <= 2_000
+
+    def test_saving_and_loading_changes_nothing(self):
+        events = hijacked()
+        through, saved = Watcher(), Watcher()
+        for i, event in enumerate(events):
+            if i % 97 == 0:
+                saved = Watcher.load(json.loads(json.dumps(saved.dump())))
+            assert through.see(*event) == saved.see(*event)
+            assert through.entered == saved.entered
+
+    def test_a_person_who_clears_an_agent_is_not_asked_again_at_once(self):
+        loop = DefenseLoop([lambda a: None])
+        events = hijacked()
+        incident = feed(loop, events)
+        loop.judge(A, "sam", was_attack=False)
+        assert loop.see(A, "/crm/notes", at=incident.at + 60) is None
 
 
 class TestPeopleDecide:
