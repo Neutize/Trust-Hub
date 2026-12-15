@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import http.server
 import json
+import os
+import subprocess
 import threading
 
 import pytest
@@ -195,3 +197,34 @@ def test_json_is_sent_as_is(gateway):
     point = gateway.checkpoint()
     for text in ("\ud800", "\x00", "emoji 🙂", "a b"):
         assert point.ask("run", "shell:(complex)", {"c": text}).allowed, json.dumps(text)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes")
+def test_only_the_owner_can_read_the_key_on_linux_and_macos(tmp_path):
+    path = tmp_path / "guard.json"
+    settings().save(path)
+    assert path.stat().st_mode & 0o077 == 0
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows permissions")
+def test_only_the_signed_in_user_can_open_the_key_on_windows(tmp_path):
+    path = tmp_path / "guard.json"
+    settings().save(path)
+    rules = subprocess.run(["icacls", str(path)], capture_output=True, text=True).stdout
+    assert len([line for line in rules.splitlines() if ":(" in line]) == 1, rules
+    assert "(I)" not in rules  # nothing inherited from the folder
+    assert Settings.load(path) == settings()
+    settings("https://other.example.com").save(path)  # saving again keeps it private
+    assert "(I)" not in subprocess.run(["icacls", str(path)], capture_output=True,
+                                       text=True).stdout
+
+
+def test_a_key_that_cannot_be_kept_private_is_not_saved(tmp_path, monkeypatch):
+    def fail(path):
+        raise GuardError("no")
+    monkeypatch.setattr(checkpoint, "only_me", fail)
+    monkeypatch.setattr(checkpoint, "WINDOWS", True)
+    path = tmp_path / "guard.json"
+    with pytest.raises(GuardError):
+        settings().save(path)
+    assert list(tmp_path.iterdir()) == []
