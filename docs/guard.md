@@ -9,8 +9,10 @@ the tools are started, on the computer where the agent runs:
   VS Code: before every use of a server you put behind it.
 
 Each action is checked against your rules. The answer is yes, no, or "a person has to approve
-this first". Every answer goes into the [signed record](government-readiness.md). **If the check
-cannot run, the answer is no.**
+this first". Every answer of the gateway goes into the [signed record](government-readiness.md).
+**If the check cannot run, the answer is no.** That no comes from the computer itself, so the agent
+sees it but the record does not: for example when the gateway cannot be reached, or when the guard
+cannot tell what an action would touch.
 
 Experimental, December 2026. A check takes about 0.8 seconds on our Windows computer, 1.3 at worst, with
 the gateway on the same machine.
@@ -26,7 +28,9 @@ pip install -e "./trusthub-sdk"     # from this repository
 trusthub guard setup --url https://your-gateway --agent did:trusthub:acme:ana-laptop
 ```
 
-It asks for the key and keeps it in `~/.trusthub/guard.json`.
+It asks for the key and keeps it in `~/.trusthub/guard.json`, which only you can open, also on
+Windows. If you ran `setup` on Windows before December 15, 2026, run it again: until then, other
+accounts on the computer could read the file.
 
 ### Claude Code
 
@@ -123,6 +127,7 @@ that Trust Vault recognizes are hidden first, but **it does not recognize all of
   you would run code from.
 - Between the answer and the action, a file or link can still be exchanged by another program.
 - Files on other computers, such as `\\server\share`, are refused.
+- Refusals that happen on the computer, before the gateway is asked, are not in the record.
 - The guard itself does not run in the FIPS validated module.
 - It sees only Claude Code and the MCP servers behind it. The built-in tools of Cursor, Codex and
   others, and MCP servers reached over the web, are not checked.

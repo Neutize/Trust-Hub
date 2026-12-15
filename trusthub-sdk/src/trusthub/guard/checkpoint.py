@@ -8,6 +8,7 @@ import json
 import os
 import re
 import ssl
+import subprocess
 import time
 import unicodedata
 import urllib.error
@@ -23,6 +24,7 @@ TIMEOUT = 10.0  # for one answer of the gateway
 POLL_SECONDS = 10.0  # every look at a waiting approval is one check in the record
 MAX_DETAILS = 4_000
 MAX_ANSWER = 64 * 1024
+WINDOWS = os.name == "nt"
 
 
 class GuardError(TrustHubError):
@@ -61,10 +63,36 @@ class Settings:
         path.parent.mkdir(parents=True, exist_ok=True)
         new = path.with_name(f"{path.name}.new")
         new.unlink(missing_ok=True)
-        with os.fdopen(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w",
-                       encoding="utf-8") as f:
-            json.dump(asdict(self), f, indent=1)
-        new.replace(path)
+        os.close(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        try:
+            if WINDOWS:
+                only_me(new)  # Windows ignores 0o600: lock it before the key goes in
+            with open(new, "w", encoding="utf-8") as f:
+                json.dump(asdict(self), f, indent=1)
+            new.replace(path)  # a renamed file keeps its permissions
+        except BaseException:
+            new.unlink(missing_ok=True)
+            raise
+
+
+def only_me(path: Path) -> None:
+    """Windows: only the signed-in user may open the file, not other accounts or groups."""
+    try:
+        import ctypes  # Windows' own folder, not a variable that someone else could set
+
+        buffer = ctypes.create_unicode_buffer(260)
+        if not ctypes.windll.kernel32.GetSystemDirectoryW(buffer, 260):
+            raise OSError("Windows' folder is unknown")
+        system = Path(buffer.value)
+        who = subprocess.run([str(system / "whoami.exe"), "/user", "/fo", "csv", "/nh"],
+                             capture_output=True, text=True, check=True, timeout=30).stdout
+        sid = who.strip().rsplit(",", 1)[-1].strip('"')
+        if not re.fullmatch(r"S-1-[0-9-]+", sid):
+            raise OSError("could not tell who is signed in")
+        subprocess.run([str(system / "icacls.exe"), str(path), "/inheritance:r",
+                        "/grant:r", f"*{sid}:F"], capture_output=True, check=True, timeout=30)
+    except (OSError, AttributeError, subprocess.SubprocessError) as e:
+        raise GuardError(f"Could not keep {path} private, so the key was not saved") from e
 
 
 @dataclass(frozen=True)

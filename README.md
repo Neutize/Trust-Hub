@@ -35,8 +35,8 @@ smarter or safer. It limits what a wrong or hijacked one can reach.
   acts, on the computer where it runs. [How it works](docs/guard.md).
 - **Threat detection.** Unusual behavior raises an alert, also when it is slow and quiet. Serious
   threats quarantine the agent.
-- **Records.** Every answer to an agent and every vault event is signed. Changing or moving one, or
-  removing one from the middle, makes the check fail.
+- **Records.** Every answer the gateway gives an agent, and every vault event, is signed. Changing
+  or moving one, or removing one from the middle, makes the check fail.
 
 [Website](https://www.universaltrusthub.com) ·
 [Documentation](https://docs.universaltrusthub.com) ·
