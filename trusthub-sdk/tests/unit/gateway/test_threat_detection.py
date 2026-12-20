@@ -118,14 +118,20 @@ async def test_quarantine_and_incidents_survive_a_restart(client, data_dir):
 
 async def test_batch_is_checked_per_event_and_counted_in_the_plan(client):
     key = await _key(client, "acme")
+
+    async def requests_so_far() -> int:
+        usage = (await client.get("/console/billing/usage/acme", headers=key)).json()
+        return usage["totals"]["total_requests"]
+
+    before = await requests_so_far()
     r = await client.post("/console/adr/events", headers=key, json={"events": [
         {"identity_did": DID, "event_type": "login_attempt", "metadata": {"success": False}}
         for _ in range(6)
     ]})
     body = r.json()
     assert (body["recorded"], body["threats"]) == (6, 1)
-    usage = (await client.get("/console/billing/session", headers=key)).json()
-    assert "6" in str(usage)
+    # One call with six events counts as six requests. Billing calls are not counted
+    assert await requests_so_far() - before == 6
 
 
 @pytest.mark.parametrize("bad", [
