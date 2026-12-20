@@ -102,6 +102,7 @@ def test_command_line(tmp_path):
     (part,) = json.loads(cbom.read_text())["components"]
     assert part["type"] == "cryptographic-asset"
     assert part["evidence"]["occurrences"] == [{"location": "a.py", "line": 1}]
+    assert json.loads(cbom.read_text())["serialNumber"].startswith("urn:uuid:")
 
 
 def test_the_parts_list_names_every_locked_package(tmp_path):
@@ -116,6 +117,8 @@ def test_the_parts_list_names_every_locked_package(tmp_path):
     assert result["metadata"]["component"]["purl"] == "pkg:generic/my%20app@2.0"
     assert result["dependencies"][0]["dependsOn"] == [c["bom-ref"] for c in result["components"]]
     assert result["compositions"][0]["aggregate"] == "incomplete"
+    # GitHub refuses to sign a CycloneDX file without one
+    assert result["serialNumber"].startswith("urn:uuid:")
 
 
 def test_our_own_parts_list_is_complete_for_the_lock_file():
