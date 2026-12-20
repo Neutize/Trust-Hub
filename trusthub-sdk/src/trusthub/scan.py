@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -128,6 +129,7 @@ def bill_of_materials(found: list[Found]) -> dict:
         places.setdefault(f.what, []).append({"location": f.file, "line": f.line})
     return {
         "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+        "serialNumber": f"urn:uuid:{uuid.uuid4()}",
         "components": [
             {"type": "cryptographic-asset", "name": what, "bom-ref": f"crypto/{n}",
              "cryptoProperties": {"assetType": "algorithm", "algorithmProperties": {
@@ -171,6 +173,7 @@ def parts_list(found: list[Package], name: str, version: str, at: str) -> dict:
         files.setdefault(url, (p, []))[1].append(p.file)
     return {
         "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+        "serialNumber": f"urn:uuid:{uuid.uuid4()}",
         "metadata": {
             "timestamp": at, "authors": [{"name": name}],
             "tools": {"components": [{"type": "application", "name": "trusthub scan"}]},
